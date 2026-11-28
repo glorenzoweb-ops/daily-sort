@@ -218,7 +218,7 @@ void _story(Canvas c, Size s, ShareCardData d) {
   final cap = tubes.fold<int>(0, (m, t) => math.max(m, t.length)).clamp(3, 6);
   const ballR = 34.0;
   final gap = math.min(150.0, (w - 160) / n);
-  final shelfY = 1560.0;
+  const shelfY = 1560.0;
   final x0 = w / 2 - gap * (n - 1) / 2;
   for (var i = 0; i < n; i++) {
     final x = x0 + gap * i;

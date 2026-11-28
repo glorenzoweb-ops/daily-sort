@@ -97,9 +97,9 @@ class PerfLogPanel extends StatelessWidget {
                     children: [
                       const Text('Slowest (ms) · tap to reset', style: TextStyle(fontWeight: FontWeight.w900)),
                       // A debug build is many times slower than the real app.
-                      Text(
+                      const Text(
                         kReleaseMode ? 'release build' : (kProfileMode ? 'profile build' : 'DEBUG build (slow)'),
-                        style: TextStyle(color: kDebugMode ? const Color(0xFFFFD27A) : Colors.white70),
+                        style: TextStyle(color: kDebugMode ? Color(0xFFFFD27A) : Colors.white70),
                       ),
                       if (rows.isEmpty) const Text('play a few moves…'),
                       for (final r in rows)

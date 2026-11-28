@@ -7,6 +7,7 @@ import '../services/analytics.dart';
 import '../services/storage.dart';
 import 'board_view.dart';
 import 'palette.dart';
+import 'squish.dart';
 import 'sheets.dart';
 
 /// A tiny board for the guided first puzzle: two colors, three tubes,
@@ -71,14 +72,39 @@ class _TutorialViewState extends State<TutorialView> {
           children: [
             Align(
               alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: () {
-                  Analytics.send('Tutorial.skipped', {'step': step});
-                  widget.onDone();
-                },
-                child: Text(
-                  'Skip',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Palette.inkSoft),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(0, 6, 12, 0),
+                child: Semantics(
+                  button: true,
+                  label: 'Skip the tutorial',
+                  excludeSemantics: true,
+                  child: Squish(
+                    child: Material(
+                      color: Palette.card,
+                      shape: StadiumBorder(side: BorderSide(color: Palette.line, width: 1.5)),
+                      child: InkWell(
+                        customBorder: const StadiumBorder(),
+                        onTap: () {
+                          Analytics.send('Tutorial.skipped', {'step': step});
+                          widget.onDone();
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Skip',
+                                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Palette.ink),
+                              ),
+                              const SizedBox(width: 2),
+                              Icon(Icons.chevron_right_rounded, size: 20, color: Palette.ink),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),

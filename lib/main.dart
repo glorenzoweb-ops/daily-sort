@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,20 +21,21 @@ import 'ui/palette.dart';
 import 'ui/perf.dart';
 import 'ui/perf_log.dart';
 import 'ui/warmup.dart';
+import 'ui/toast.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Fonts are bundled in assets/google_fonts: never download them.
   GoogleFonts.config.allowRuntimeFetching = false;
-  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  unawaited(SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]));
   final fonts = preloadFonts();
   final storage = await Storage.open();
   // A new iPhone or a reinstall: bring the streak back from iCloud.
   final fromCloud = await CloudSync.restoreIfNew(storage);
   applySoundAndHaptics(storage);
   Haptics.prepare();
-  Analytics.start(storage); // never awaited
-  DailyReminder.reschedule(storage); // never awaited
+  unawaited(Analytics.start(storage));
+  unawaited(DailyReminder.reschedule(storage));
   final premium = _premium();
   final appearance = Appearance(storage)..owns = premium.ownsTheme;
   // A purchase or a lapsed subscription can change which theme shows.
@@ -125,11 +128,9 @@ class _DailySortAppState extends State<DailySortApp> with WidgetsBindingObserver
   void _toastCloud() {
     final s = widget.storage.stats;
     _messenger.currentState?.showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        content: Text(
-          'Welcome back! Your ${s.solved} solves${s.streak > 0 ? ' and your ${s.streak}-day streak' : ''} came back from iCloud.',
-        ),
+      cozyToast(
+        'Welcome back! Your ${s.solved} solves${s.streak > 0 ? ' and your ${s.streak}-day streak' : ''} came back from iCloud.',
+        icon: Icons.cloud_done_rounded,
       ),
     );
   }
@@ -191,7 +192,7 @@ class _DailySortAppState extends State<DailySortApp> with WidgetsBindingObserver
         showPerformanceOverlay: perf,
         builder: (context, child) => Stack(children: [child!, if (perf) const PerfLogPanel()]),
         debugShowCheckedModeBanner: false,
-        theme: base.copyWith(textTheme: GoogleFonts.nunitoTextTheme(base.textTheme)),
+        theme: base.copyWith(textTheme: bundledWeights(GoogleFonts.nunitoTextTheme(base.textTheme))),
         home: GameScreen(
           key: _screenKey,
           onRestored: _restored,
@@ -203,4 +204,35 @@ class _DailySortAppState extends State<DailySortApp> with WidgetsBindingObserver
       ),
     );
   }
+}
+
+/// Material's buttons, tabs and labels ask for a medium weight (500), which
+/// isn't bundled: they fell back to the phone's default font. Medium and
+/// lighter weights become the bundled SemiBold and Regular.
+TextTheme bundledWeights(TextTheme t) {
+  TextStyle? fix(TextStyle? s) {
+    final w = s?.fontWeight;
+    if (s == null || w == null) return s;
+    if (w == FontWeight.w500) return s.merge(GoogleFonts.nunito(fontWeight: FontWeight.w600));
+    if (w.value < 400) return s.merge(GoogleFonts.nunito(fontWeight: FontWeight.w400));
+    return s;
+  }
+
+  return t.copyWith(
+    displayLarge: fix(t.displayLarge),
+    displayMedium: fix(t.displayMedium),
+    displaySmall: fix(t.displaySmall),
+    headlineLarge: fix(t.headlineLarge),
+    headlineMedium: fix(t.headlineMedium),
+    headlineSmall: fix(t.headlineSmall),
+    titleLarge: fix(t.titleLarge),
+    titleMedium: fix(t.titleMedium),
+    titleSmall: fix(t.titleSmall),
+    bodyLarge: fix(t.bodyLarge),
+    bodyMedium: fix(t.bodyMedium),
+    bodySmall: fix(t.bodySmall),
+    labelLarge: fix(t.labelLarge),
+    labelMedium: fix(t.labelMedium),
+    labelSmall: fix(t.labelSmall),
+  );
 }

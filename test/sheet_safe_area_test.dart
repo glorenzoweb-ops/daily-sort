@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:daily_sort/ui/sheets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,7 +24,7 @@ void main() {
         ),
       ),
     );
-    showCozySheet<void>(ctx, const SizedBox(key: Key('tall'), height: 3000));
+    unawaited(showCozySheet<void>(ctx, const SizedBox(key: Key('tall'), height: 3000)));
     await tester.pumpAndSettle();
 
     final scroll = find.ancestor(of: find.byKey(const Key('tall')), matching: find.byType(SingleChildScrollView));

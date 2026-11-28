@@ -76,7 +76,9 @@ class _StreakFlameState extends State<StreakFlame> with SingleTickerProviderStat
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: '${widget.streak} day streak, ${widget.freezes} streak freezes',
+      label: widget.streak == 0
+          ? 'No streak yet. Solve today to start one. ${widget.freezes} streak freezes'
+          : '${widget.streak} day streak, ${widget.freezes} streak freezes',
       child: Squish(
         child: GestureDetector(
           onTap: widget.onTap,
@@ -110,13 +112,20 @@ class _StreakFlameState extends State<StreakFlame> with SingleTickerProviderStat
                     children: [
                       _flameIcon(28, lit: widget.litToday),
                       const SizedBox(width: 2),
-                      RollingNumber(
-                        widget.streak,
-                        style: Palette.display(
-                          size: 22,
-                          color: widget.litToday ? const Color(0xFFE5602B) : Palette.inkSoft,
+                      // No streak yet: an invitation instead of a lonely 0.
+                      if (widget.streak == 0 && !widget.litToday)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 2),
+                          child: Text('Start', style: Palette.display(size: 18, color: Palette.inkSoft)),
+                        )
+                      else
+                        RollingNumber(
+                          widget.streak,
+                          style: Palette.display(
+                            size: 22,
+                            color: widget.litToday ? const Color(0xFFE5602B) : Palette.inkSoft,
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),
@@ -257,7 +266,7 @@ class StreakSheet extends StatelessWidget {
       children: [
         Center(child: _flameIcon(72, lit: solvedToday)),
         Text(
-          streak == 1 ? '1-day streak' : '$streak-day streak',
+          streak == 0 ? 'Start a streak' : (streak == 1 ? '1-day streak' : '$streak-day streak'),
           textAlign: TextAlign.center,
           style: Palette.display(size: 30),
         ),
@@ -266,17 +275,19 @@ class StreakSheet extends StatelessWidget {
           solvedToday
               ? 'Done for today. Come back tomorrow to keep it going.'
               : (streak == 0
-                    ? 'Solve today\'s puzzle to start a streak.'
+                    ? 'Solve today\'s puzzle and your flame lights up. Keep it lit day after day.'
                     : 'Solve today\'s puzzle to keep your streak alive.'),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Palette.inkSoft),
         ),
-        const SizedBox(height: 4),
-        Text(
-          'Best: ${stats.maxStreak} ${stats.maxStreak == 1 ? 'day' : 'days'}',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Palette.inkSoft),
-        ),
+        if (stats.maxStreak > 0) ...[
+          const SizedBox(height: 4),
+          Text(
+            'Best: ${stats.maxStreak} ${stats.maxStreak == 1 ? 'day' : 'days'}',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Palette.inkSoft),
+          ),
+        ],
         const SizedBox(height: 18),
         FreezeProgress(stats: stats),
         const SizedBox(height: 14),
@@ -288,7 +299,7 @@ class StreakSheet extends StatelessWidget {
                 backgroundColor: const Color(0xFF2EA383),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
-                textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+                textStyle: Palette.body(size: 16, weight: FontWeight.w900),
               ),
               onPressed: onUnwind,
               icon: const Icon(Icons.spa_rounded),
@@ -399,7 +410,7 @@ class _MilestoneState extends State<_Milestone> with SingleTickerProviderStateMi
                       backgroundColor: const Color(0xFFFF7A3D),
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
-                      textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+                      textStyle: Palette.body(size: 17, weight: FontWeight.w900),
                     ),
                     onPressed: () => Navigator.of(context).pop(),
                     child: const Text('Keep it going'),

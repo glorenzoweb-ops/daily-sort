@@ -15,6 +15,10 @@ class Palette {
   /// Dark menus and a night sky.
   static bool dark = false;
 
+  /// Goes up whenever the look changes (theme, ball colors, dark mode), so
+  /// drawings cached as images know to redraw.
+  static int look = 0;
+
   /// Colors that stay apart for every kind of color blindness, and a shape on
   /// every ball.
   static bool colorblind = false;
@@ -95,6 +99,11 @@ class Palette {
   /// Rounded, playful display font for titles and big numbers.
   static TextStyle display({double size = 26, Color? color, double spacing = 0}) =>
       GoogleFonts.fredoka(fontSize: size, fontWeight: FontWeight.w700, color: color ?? ink, letterSpacing: spacing);
+
+  /// The body font at a given weight. Button styles need it spelled out: a
+  /// button's own text style replaces the app's, font family included.
+  static TextStyle body({double size = 15, FontWeight weight = FontWeight.w700, Color? color}) =>
+      GoogleFonts.nunito(fontSize: size, fontWeight: weight, color: color);
 
   static const emoji = <String>['🟥', '🟨', '🟩', '🟦', '🟪', '🟧'];
 

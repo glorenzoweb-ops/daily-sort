@@ -6,6 +6,7 @@ import '../services/storage.dart';
 import 'palette.dart';
 import 'sheets.dart';
 import 'squish.dart';
+import 'toast.dart';
 
 /// The advent calendar runs in this December, and stays open to replay
 /// until Epiphany.
@@ -57,12 +58,7 @@ class _AdventSheetState extends State<AdventSheet> {
   Future<void> _buy() async {
     final premium = widget.premium;
     if (!premium.canPurchase) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          behavior: SnackBarBehavior.floating,
-          content: Text('The advent calendar is sold in the iPhone app.', style: TextStyle(color: Colors.white)),
-        ),
-      );
+      showToast(context, 'The advent calendar is sold in the iPhone app.', icon: Icons.phone_iphone_rounded);
       return;
     }
     setState(() => _busy = true);
@@ -72,12 +68,7 @@ class _AdventSheetState extends State<AdventSheet> {
 
   void _tap(int n, bool open, bool unlocked) {
     if (!open) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          content: Text('Door $n opens on December $n.', style: const TextStyle(color: Colors.white)),
-        ),
-      );
+      showToast(context, 'Door $n opens on December $n.', icon: Icons.lock_clock_rounded);
       return;
     }
     if (!unlocked) {
@@ -183,7 +174,7 @@ class _Door extends StatelessWidget {
                   ),
                 ),
                 if (solved || (open && !unlocked))
-                  Text(solved ? '✓' : '🔒', style: TextStyle(fontSize: 10, color: Palette.navy)),
+                  Text(solved ? '✓' : '🔒', style: const TextStyle(fontSize: 10, color: Palette.navy)),
               ],
             ),
           ),

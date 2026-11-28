@@ -25,6 +25,8 @@ import 'streak.dart';
 
 import 'package:google_fonts/google_fonts.dart';
 
+import 'toast.dart';
+
 Future<T?> showCozySheet<T>(BuildContext context, Widget child) {
   // The board behind the sheet stops its idle animation while it's covered.
   AmbientClock.instance.hold();
@@ -386,9 +388,7 @@ class _ResultSheetState extends State<ResultSheet> {
   void _toast(ShareOutcome r) {
     if (!mounted) return;
     if (r == ShareOutcome.copied) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Result copied. Paste it anywhere!'), behavior: SnackBarBehavior.floating),
-      );
+      showToast(context, 'Result copied. Paste it anywhere!', icon: Icons.content_copy_rounded);
     }
   }
 
@@ -711,7 +711,7 @@ class SmallButton extends StatelessWidget {
         minimumSize: const Size(0, 48),
         side: BorderSide(color: Palette.tubeStroke, width: 2),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+        textStyle: Palette.body(size: 14, weight: FontWeight.w800),
       ),
       onPressed: onTap,
       icon: Icon(icon, size: 18),
@@ -751,7 +751,7 @@ class BigButton extends StatelessWidget {
             backgroundColor: Palette.ink,
             foregroundColor: Palette.onInk,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-            textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+            textStyle: Palette.body(size: 18, weight: FontWeight.w800),
           ),
           onPressed: onTap,
           child: Row(

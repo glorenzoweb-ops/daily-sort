@@ -6,6 +6,7 @@ import 'archive.dart';
 import 'palette.dart';
 import 'squish.dart';
 import 'themes.dart';
+import 'toast.dart';
 
 /// Extras you buy once: ball themes, the advent calendar, and a tip jar.
 /// All cosmetic: nothing here makes a puzzle easier.
@@ -48,12 +49,7 @@ class _ShopSheetState extends State<ShopSheet> {
   Future<bool> _buy(Product p) async {
     final premium = widget.premium;
     if (!premium.canPurchase) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          behavior: SnackBarBehavior.floating,
-          content: Text('Extras are sold in the iPhone app.', style: TextStyle(color: Colors.white)),
-        ),
-      );
+      showToast(context, 'Extras are sold in the iPhone app.', icon: Icons.phone_iphone_rounded);
       return false;
     }
     setState(() => _buying = p.id);
@@ -73,16 +69,7 @@ class _ShopSheetState extends State<ShopSheet> {
 
   Future<void> _tip(Product p) async {
     if (!await _buy(p) || !mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: Palette.navy,
-        content: const Text(
-          'Thank you! That really helps. 💛',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
-        ),
-      ),
-    );
+    showToast(context, 'Thank you! That really helps. 💛', icon: Icons.favorite_rounded);
   }
 
   @override
