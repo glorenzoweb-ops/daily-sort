@@ -120,15 +120,12 @@ class _HomeViewState extends State<HomeView> {
                     ),
                     const SizedBox(height: 10),
                     WeekDots(storage: widget.storage, today: today, now: now),
-                    const SizedBox(height: 14),
-                    TextButton.icon(
-                      onPressed: widget.onUnwind,
-                      icon: Icon(Icons.spa_rounded, color: Palette.ink),
-                      label: Text(
-                        'Unwind: endless calm puzzles',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Palette.ink),
-                      ),
-                    ),
+                    const SizedBox(height: 22),
+                    _UnwindCard(solved: widget.storage.practiceSolved, onTap: widget.onUnwind),
+                    if (_yesterday(widget.storage, today) case final y?) ...[
+                      const SizedBox(height: 14),
+                      Text(y, textAlign: TextAlign.center, style: soft.copyWith(fontSize: 14)),
+                    ],
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -408,6 +405,73 @@ class _DroppingLogoState extends State<DroppingLogo> with SingleTickerProviderSt
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// How yesterday's puzzle went, or null when it wasn't played.
+String? _yesterday(Storage storage, int today) {
+  final r = storage.day(today - 1);
+  if (r == null) return null;
+  final moves = r.solvedMoves;
+  if (r.solved && moves != null) {
+    final par = r.par;
+    final stars = par == null ? '' : ' ${'⭐' * GameController.starsFor(moves, par)}';
+    return 'Yesterday: sorted in $moves$stars';
+  }
+  return r.moves.isEmpty ? null : 'Yesterday\'s puzzle is still open in the archive';
+}
+
+/// The way into Unwind: a soft card with how many calm puzzles are behind you.
+class _UnwindCard extends StatelessWidget {
+  final int solved;
+  final VoidCallback onTap;
+  const _UnwindCard({required this.solved, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: Squish(
+        child: Material(
+          color: Palette.card.withValues(alpha: 0.85),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+            side: BorderSide(color: Palette.line, width: 1.5),
+          ),
+          child: InkWell(
+            customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+              child: Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: const BoxDecoration(color: Color(0xFFDDF2E8), shape: BoxShape.circle),
+                    child: const Icon(Icons.spa_rounded, color: Color(0xFF2E9E78)),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Unwind', style: Palette.display(size: 20)),
+                        Text(
+                          solved == 0 ? 'Endless calm puzzles, no move limit' : 'Endless calm puzzles · $solved solved',
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Palette.inkSoft),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.chevron_right_rounded, color: Palette.inkSoft),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

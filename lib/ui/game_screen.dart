@@ -681,24 +681,22 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 520),
-                child: _tutorial
-                    ? TutorialView(storage: widget.storage, onDone: _tutorialDone)
-                    : _home
-                    ? HomeView(
-                        storage: widget.storage,
-                        daily: _daily,
-                        onPlay: _playFromHome,
-                        onUnwind: () => _setMode(true),
-                        onArchive: _openArchive,
-                        onExtras: _openShop,
-                        onStats: () => _openResults(statsOnly: _daily?.status != GameStatus.won),
-                        onSettings: _openSettings,
-                        onHowTo: () => showCozySheet(context, const HowToSheet()),
-                        onStreak: _openStreak,
-                      )
-                    : g == null || (_loadingArchive && !_inUnwind)
-                    ? _Loading(unwind: _inUnwind, onBack: _daily == null ? null : () => _setMode(false))
-                    : _buildGame(g),
+                // Screens cross-fade with a small rise instead of cutting.
+                child: AnimatedSwitcher(
+                  duration: Duration(milliseconds: Motion.reduced ? 0 : 280),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, anim) => FadeTransition(
+                    opacity: anim,
+                    child: SlideTransition(
+                      position: Tween(begin: const Offset(0, 0.025), end: Offset.zero).animate(anim),
+                      child: child,
+                    ),
+                  ),
+                  layoutBuilder: (current, previous) =>
+                      Stack(alignment: Alignment.topCenter, children: [...previous, ?current]),
+                  child: KeyedSubtree(key: ValueKey(_screenName(g)), child: _screen(g)),
+                ),
               ),
             ),
           ),
@@ -706,6 +704,35 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         ],
       ),
     );
+  }
+
+  /// Which screen shows: the switch animates when this changes.
+  Object _screenName(GameController? g) {
+    if (_tutorial) return 'tutorial';
+    if (_home) return 'home';
+    if (g == null || (_loadingArchive && !_inUnwind)) return 'loading';
+    return g;
+  }
+
+  Widget _screen(GameController? g) {
+    return _tutorial
+        ? TutorialView(storage: widget.storage, onDone: _tutorialDone)
+        : _home
+        ? HomeView(
+            storage: widget.storage,
+            daily: _daily,
+            onPlay: _playFromHome,
+            onUnwind: () => _setMode(true),
+            onArchive: _openArchive,
+            onExtras: _openShop,
+            onStats: () => _openResults(statsOnly: _daily?.status != GameStatus.won),
+            onSettings: _openSettings,
+            onHowTo: () => showCozySheet(context, const HowToSheet()),
+            onStreak: _openStreak,
+          )
+        : g == null || (_loadingArchive && !_inUnwind)
+        ? _Loading(unwind: _inUnwind, onBack: _daily == null ? null : () => _setMode(false))
+        : _buildGame(g);
   }
 
   Widget _buildGame(GameController g) {
@@ -1478,19 +1505,26 @@ class _SettingsSheetState extends State<SettingsSheet> {
           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Palette.inkSoft),
         ),
         const SizedBox(height: 18),
-        GridView.count(
-          crossAxisCount: 3,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 10,
-          crossAxisSpacing: 10,
-          childAspectRatio: 1.25,
-          children: [
-            for (final a in Ambience.values)
-              Squish(
-                child: _AmbienceTile(ambience: a, selected: Sounds.ambience == a, onTap: () => _pick(a)),
-              ),
-          ],
+        // Three per row; a shorter last row sits in the middle, not with a gap.
+        LayoutBuilder(
+          builder: (context, box) {
+            final w = (box.maxWidth - 20) / 3;
+            return Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final a in Ambience.values)
+                  SizedBox(
+                    width: w,
+                    height: w / 1.25,
+                    child: Squish(
+                      child: _AmbienceTile(ambience: a, selected: Sounds.ambience == a, onTap: () => _pick(a)),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
         const SizedBox(height: 14),
         _switch('Calm music', 'A soft pad and a wandering kalimba, never the same twice', Sounds.music, (v) {
