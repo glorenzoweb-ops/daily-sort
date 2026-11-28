@@ -95,6 +95,7 @@ class Appearance extends ChangeNotifier {
     Palette.dark = dark;
     Palette.colorblind = colorblind;
     Motion.reduced = reduceMotion;
+    if (changed) Palette.look++;
     if (changed && notify) notifyListeners();
   }
 }

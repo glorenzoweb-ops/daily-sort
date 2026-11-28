@@ -16,7 +16,12 @@ void main() {
     PerfLog.reset();
     await tester.pumpWidget(
       MaterialApp(
-        home: Stack(children: [CustomPaint(painter: _Timed(), size: const Size(10, 10)), const PerfLogPanel()]),
+        home: Stack(
+          children: [
+            CustomPaint(painter: _Timed(), size: const Size(10, 10)),
+            const PerfLogPanel(),
+          ],
+        ),
       ),
     );
     await tester.pump(const Duration(milliseconds: 150));

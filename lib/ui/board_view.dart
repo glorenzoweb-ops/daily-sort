@@ -22,7 +22,7 @@ class BoardLayout {
   late final double tubeW, gap, ball, tubeH, tubeTop, x0, liftY;
 
   BoardLayout(this.size, this.tubes, this.capacity) {
-    final maxTube = 74.0;
+    const maxTube = 74.0;
     tubeW = math.min(
       math.min(maxTube, (size.width - 12) / (tubes + (tubes - 1) * 0.26)),
       size.height / (capacity * 0.8 + 1.5), // fits short phones too
@@ -366,8 +366,16 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
     return parts.join('. ');
   }
 
+  int _look = Palette.look;
+
   @override
   Widget build(BuildContext context) {
+    // A new look (theme, ball colors, dark mode): redraw the cached images,
+    // keeping the board and its animations as they are.
+    if (_look != Palette.look) {
+      _look = Palette.look;
+      _sprites.dispose();
+    }
     final game = widget.game;
     return LayoutBuilder(
       builder: (context, c) {
@@ -674,7 +682,7 @@ class _BoardPainter extends CustomPainter {
     _tubeShape(layout.tubeRect(0)).inflate(2),
     Paint()
       ..color = Colors.white
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 12),
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12),
   );
 
   /// A wooden shelf the tubes stand on, with a soft shadow under each tube.

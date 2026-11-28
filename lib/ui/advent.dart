@@ -183,7 +183,7 @@ class _Door extends StatelessWidget {
                   ),
                 ),
                 if (solved || (open && !unlocked))
-                  Text(solved ? '✓' : '🔒', style: TextStyle(fontSize: 10, color: Palette.navy)),
+                  Text(solved ? '✓' : '🔒', style: const TextStyle(fontSize: 10, color: Palette.navy)),
               ],
             ),
           ),

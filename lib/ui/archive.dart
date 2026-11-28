@@ -387,7 +387,7 @@ class _PaywallSheetState extends State<PaywallSheet> {
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: const Color(0xFF2EC4A0), width: 1.5),
                   ),
-                  child: Text(
+                  child: const Text(
                     'Daily Sort+ is sold in the iPhone app. '
                     'Here on the web, the last few days of the archive are free for everyone.',
                     textAlign: TextAlign.center,

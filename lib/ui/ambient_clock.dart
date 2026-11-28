@@ -24,16 +24,28 @@ class AmbientClock extends ChangeNotifier {
   @override
   void addListener(VoidCallback listener) {
     super.addListener(listener);
-    if (_timer == null) {
+    _lifecycle ??= AppLifecycleListener(
+      onStateChange: (s) {
+        _foreground = s == AppLifecycleState.resumed;
+        _run();
+      },
+    );
+    _run();
+  }
+
+  /// The timer runs only while someone listens and the app is in front: in
+  /// the background it would wake the phone 20 times a second for nothing.
+  void _run() {
+    final want = hasListeners && _foreground;
+    if (want && _timer == null) {
       _sw.start();
       _timer = Timer.periodic(const Duration(microseconds: 1000000 ~/ fps), (_) {
-        if (_holds == 0 && _foreground) notifyListeners();
+        if (_holds == 0) notifyListeners();
       });
-      _lifecycle ??= AppLifecycleListener(
-        onStateChange: (s) {
-          _foreground = s == AppLifecycleState.resumed;
-        },
-      );
+    } else if (!want && _timer != null) {
+      _timer!.cancel();
+      _timer = null;
+      _sw.stop();
     }
   }
 
@@ -50,10 +62,6 @@ class AmbientClock extends ChangeNotifier {
   @override
   void removeListener(VoidCallback listener) {
     super.removeListener(listener);
-    if (!hasListeners) {
-      _timer?.cancel();
-      _timer = null;
-      _sw.stop();
-    }
+    _run();
   }
 }

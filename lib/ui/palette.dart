@@ -15,6 +15,10 @@ class Palette {
   /// Dark menus and a night sky.
   static bool dark = false;
 
+  /// Goes up whenever the look changes (theme, ball colors, dark mode), so
+  /// drawings cached as images know to redraw.
+  static int look = 0;
+
   /// Colors that stay apart for every kind of color blindness, and a shape on
   /// every ball.
   static bool colorblind = false;

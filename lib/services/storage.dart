@@ -175,15 +175,27 @@ class Storage {
 
   Future<void> saveDay(int number, DayRecord r) => _prefs.setString('day_$number', jsonEncode(r.toJson()));
 
+  /// A fresh copy each time (callers change it and save it), built from the
+  /// saved text that is decoded only when it changed: the stats are read on
+  /// every redraw of the game header.
   Stats get stats {
     final raw = _prefs.getString('stats');
     if (raw == null) return Stats();
-    try {
-      return Stats.fromJson(jsonDecode(raw) as Map<String, dynamic>);
-    } catch (_) {
-      return Stats();
+    if (!identical(raw, _statsRaw) && raw != _statsRaw) {
+      try {
+        _statsJson = jsonDecode(raw) as Map<String, dynamic>;
+      } catch (_) {
+        _statsJson = null;
+      }
+      _statsRaw = raw;
     }
+    final j = _statsJson;
+    return j == null ? Stats() : Stats.fromJson(j);
   }
+
+  int _prunedBelow = -1;
+  String? _statsRaw;
+  Map<String, dynamic>? _statsJson;
 
   Future<void> saveStats(Stats s) => _prefs.setString('stats', jsonEncode(s.toJson()));
 
@@ -195,6 +207,9 @@ class Storage {
   Future<void> cachePuzzle(int number, String raw, {int? today}) async {
     await _prefs.setString('puzzle_$number', raw);
     final keepFrom = (today ?? number) - 1;
+    // Old puzzles only need clearing once per new day, not on every save.
+    if (keepFrom <= _prunedBelow) return;
+    _prunedBelow = keepFrom;
     for (final k in _prefs.getKeys().where((k) => k.startsWith('puzzle_')).toList()) {
       final n = int.tryParse(k.substring(7));
       if (n != null && n < keepFrom) await _prefs.remove(k);

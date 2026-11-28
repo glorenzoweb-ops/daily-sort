@@ -336,8 +336,8 @@ class _EmptyBoard extends StatelessWidget {
     decoration: BoxDecoration(color: Palette.background, borderRadius: BorderRadius.circular(20)),
     child: Column(
       children: [
-        Text('👋', style: TextStyle(fontSize: 34)),
-        SizedBox(height: 6),
+        const Text('👋', style: TextStyle(fontSize: 34)),
+        const SizedBox(height: 6),
         Text(
           'Send your result to a friend or a group chat. When they solve and share back, they show up here, ranked.',
           textAlign: TextAlign.center,

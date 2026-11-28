@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,15 +26,15 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Fonts are bundled in assets/google_fonts: never download them.
   GoogleFonts.config.allowRuntimeFetching = false;
-  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  unawaited(SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]));
   final fonts = preloadFonts();
   final storage = await Storage.open();
   // A new iPhone or a reinstall: bring the streak back from iCloud.
   final fromCloud = await CloudSync.restoreIfNew(storage);
   applySoundAndHaptics(storage);
   Haptics.prepare();
-  Analytics.start(storage); // never awaited
-  DailyReminder.reschedule(storage); // never awaited
+  unawaited(Analytics.start(storage));
+  unawaited(DailyReminder.reschedule(storage));
   final premium = _premium();
   final appearance = Appearance(storage)..owns = premium.ownsTheme;
   // A purchase or a lapsed subscription can change which theme shows.

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:in_app_review/in_app_review.dart';
@@ -108,7 +110,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       // First time: the guided puzzle teaches the rules by playing.
       setState(() => _tutorial = true);
     } else if (d.status == GameStatus.won) {
-      _openResults();
+      unawaited(_openResults());
     }
   }
 
@@ -179,7 +181,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (!widget.storage.seenHowTo && !_home) {
       await Future<void>.delayed(const Duration(milliseconds: 400));
       if (!mounted) return;
-      widget.storage.setSeenHowTo();
+      unawaited(widget.storage.setSeenHowTo());
       await showCozySheet(context, const HowToSheet());
     }
     if (fromFriend != null) _toastFriend(fromFriend, puzzle.number);
@@ -566,7 +568,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         if (!mounted) return;
       }
       await _openResults();
-      if (mounted && freshDaily && identical(g, won)) _afterDailyResults(won);
+      if (mounted && freshDaily && identical(g, won)) unawaited(_afterDailyResults(won));
     });
   }
 
@@ -683,7 +685,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final g = _game;
     if (g == null || g.status != GameStatus.playing) return;
     if (_hintsMetered(g) && _freeHintsLeft(g) == 0) {
-      _openPaywall(reopenArchive: false);
+      unawaited(_openPaywall(reopenArchive: false));
       return;
     }
     if (!g.findHint()) return;
@@ -895,8 +897,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
             child: BoardView(
-              // A new look means new ball and glass images.
-              key: ValueKey((g, Palette.dark, Palette.ballsKey)),
+              key: ObjectKey(g),
               game: g,
               onWinAnimationDone: _onWin,
               breathe: p.isPractice,
@@ -955,12 +956,12 @@ class _TodayPill extends StatelessWidget {
         customBorder: const StadiumBorder(),
         onTap: onTap,
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.today_rounded, size: 20, color: Palette.ink),
-              SizedBox(width: 6),
+              const SizedBox(width: 6),
               Text(
                 'Today',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Palette.ink),
@@ -991,7 +992,7 @@ class _MovesPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 12),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [Color(0xFF34344F), Palette.navy],

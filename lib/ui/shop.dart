@@ -74,10 +74,10 @@ class _ShopSheetState extends State<ShopSheet> {
   Future<void> _tip(Product p) async {
     if (!await _buy(p) || !mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
+      const SnackBar(
         behavior: SnackBarBehavior.floating,
         backgroundColor: Palette.navy,
-        content: const Text(
+        content: Text(
           'Thank you! That really helps. 💛',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
         ),

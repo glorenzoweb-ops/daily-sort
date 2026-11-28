@@ -353,10 +353,10 @@ class SkyPainter extends CustomPainter {
     canvas.drawRect(
       full,
       Paint()
-        ..shader = RadialGradient(
+        ..shader = const RadialGradient(
           radius: 0.95,
-          colors: const [Color(0x00000000), Color(0x00000000), Color(0x1A3A2A1A)],
-          stops: const [0, 0.6, 1],
+          colors: [Color(0x00000000), Color(0x00000000), Color(0x1A3A2A1A)],
+          stops: [0, 0.6, 1],
         ).createShader(Rect.fromCenter(center: full.center, width: w * 1.25, height: H * 1.05)),
     );
   }
