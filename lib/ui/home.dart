@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../game/daily.dart';
 import '../game/game_controller.dart';
 import '../services/storage.dart';
-import 'game_screen.dart' show TwistChip;
+import 'game_widgets.dart' show TwistChip;
 import 'motion.dart';
 import 'palette.dart';
 import 'perf.dart';

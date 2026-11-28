@@ -100,6 +100,11 @@ class Palette {
   static TextStyle display({double size = 26, Color? color, double spacing = 0}) =>
       GoogleFonts.fredoka(fontSize: size, fontWeight: FontWeight.w700, color: color ?? ink, letterSpacing: spacing);
 
+  /// The body font at a given weight. Button styles need it spelled out: a
+  /// button's own text style replaces the app's, font family included.
+  static TextStyle body({double size = 15, FontWeight weight = FontWeight.w700, Color? color}) =>
+      GoogleFonts.nunito(fontSize: size, fontWeight: weight, color: color);
+
   static const emoji = <String>['🟥', '🟨', '🟩', '🟦', '🟪', '🟧'];
 
   /// What a screen reader calls each ball color.
