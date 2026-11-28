@@ -8,6 +8,7 @@ import '../services/storage.dart';
 import 'palette.dart';
 import 'sheets.dart';
 import 'squish.dart';
+import 'toast.dart';
 
 /// Every past daily puzzle, with your stars on the ones you solved. The last
 /// few days are free; the rest is Daily Sort+.
@@ -248,12 +249,7 @@ class _PaywallSheetState extends State<PaywallSheet> {
     if (widget.premium.isPremium) {
       Navigator.pop(context, true);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          behavior: SnackBarBehavior.floating,
-          content: Text('No Daily Sort+ purchase found on this account.', style: TextStyle(color: Colors.white)),
-        ),
-      );
+      showToast(context, 'No Daily Sort+ purchase found on this account.', icon: Icons.info_outline_rounded);
     }
   }
 

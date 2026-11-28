@@ -22,12 +22,14 @@ class BoardLayout {
   late final double tubeW, gap, ball, tubeH, tubeTop, x0, liftY;
 
   BoardLayout(this.size, this.tubes, this.capacity) {
-    const maxTube = 74.0;
+    // Width decides on busy days: tighter gaps and edges make every tube
+    // (and ball) a little bigger. Fewer tubes may grow a bit larger too.
+    const maxTube = 80.0, gapRatio = 0.2;
     tubeW = math.min(
-      math.min(maxTube, (size.width - 12) / (tubes + (tubes - 1) * 0.26)),
+      math.min(maxTube, (size.width - 6) / (tubes + (tubes - 1) * gapRatio)),
       size.height / (capacity * 0.8 + 1.5), // fits short phones too
     );
-    gap = tubeW * 0.26;
+    gap = tubeW * gapRatio;
     ball = tubeW * 0.8;
     tubeH = capacity * ball + ball * 0.42;
     final rowW = tubes * tubeW + (tubes - 1) * gap;
@@ -747,7 +749,9 @@ class _BoardPainter extends CustomPainter {
   void _hint(Canvas canvas, Move m) {
     final L = layout;
     final pulse = 0.5 + 0.5 * math.sin(time * 5);
-    final ring = L.tubeRect(m.to).inflate(L.ball * 0.12 + pulse * 2);
+    // The ring and the arrow point at the same tube: the one to tap next.
+    final next = selected == m.from ? m.to : m.from;
+    final ring = L.tubeRect(next).inflate(L.ball * 0.12 + pulse * 2);
     canvas.drawRRect(
       RRect.fromRectAndRadius(ring, Radius.circular(ring.width / 2)),
       Paint()
@@ -755,7 +759,6 @@ class _BoardPainter extends CustomPainter {
         ..strokeWidth = 3
         ..color = Palette.gold.withValues(alpha: 0.55 + 0.45 * pulse),
     );
-    final next = selected == m.from ? m.to : m.from;
     final x = L.cx(next);
     final tip = (selected == m.from ? L.tubeTop - L.ball * 0.25 : L.liftY - L.ball * 0.2) - pulse * L.ball * 0.3;
     final s = L.ball * 0.42;

@@ -25,6 +25,8 @@ import 'streak.dart';
 
 import 'package:google_fonts/google_fonts.dart';
 
+import 'toast.dart';
+
 Future<T?> showCozySheet<T>(BuildContext context, Widget child) {
   // The board behind the sheet stops its idle animation while it's covered.
   AmbientClock.instance.hold();
@@ -386,9 +388,7 @@ class _ResultSheetState extends State<ResultSheet> {
   void _toast(ShareOutcome r) {
     if (!mounted) return;
     if (r == ShareOutcome.copied) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Result copied. Paste it anywhere!'), behavior: SnackBarBehavior.floating),
-      );
+      showToast(context, 'Result copied. Paste it anywhere!', icon: Icons.content_copy_rounded);
     }
   }
 

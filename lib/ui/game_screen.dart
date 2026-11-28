@@ -41,6 +41,7 @@ import 'perf_log.dart';
 import 'streak.dart';
 import 'tutorial.dart';
 import 'warmup.dart';
+import 'toast.dart';
 
 class GameScreen extends StatefulWidget {
   final Storage storage;
@@ -225,27 +226,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       } else {
         text = '${r.name} solved today\'s puzzle in ${r.moves} moves. Your turn!';
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: Palette.navy,
-          duration: const Duration(seconds: 6),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          content: Row(
-            children: [
-              Avatar(r.name, size: 30),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  text,
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white),
-                ),
-              ),
-            ],
-          ),
-          action: SnackBarAction(label: 'Board', textColor: Palette.gold, onPressed: _openFriends),
-          persist: false,
-        ),
+      showToast(
+        context,
+        text,
+        leading: Avatar(r.name, size: 30),
+        duration: const Duration(seconds: 6),
+        action: toastAction('Board', _openFriends),
       );
     });
   }
@@ -255,29 +241,14 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       if (!mounted) return;
       final mine = widget.storage.day(x.number);
       final what = x.number == _today ? 'today\'s solve' : 'your #${x.number}';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: Palette.navy,
-          duration: const Duration(seconds: 6),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          content: Row(
-            children: [
-              Text(x.symbol, style: const TextStyle(fontSize: 28)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  mine?.solved ?? false
-                      ? '${x.from} sent ${x.symbol} for $what!'
-                      : '${x.from} sent you ${x.symbol}. Solve today\'s puzzle and send yours back!',
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white),
-                ),
-              ),
-            ],
-          ),
-          action: SnackBarAction(label: 'Board', textColor: Palette.gold, onPressed: _openFriends),
-          persist: false,
-        ),
+      showToast(
+        context,
+        mine?.solved ?? false
+            ? '${x.from} sent ${x.symbol} for $what!'
+            : '${x.from} sent you ${x.symbol}. Solve today\'s puzzle and send yours back!',
+        leading: Text(x.symbol, style: const TextStyle(fontSize: 28)),
+        duration: const Duration(seconds: 6),
+        action: toastAction('Board', _openFriends),
       );
     });
   }
@@ -311,9 +282,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (r == ShareOutcome.failed) return;
     await _reactions.markSent(friend.name, today, emoji, today: today);
     if (r == ShareOutcome.copied && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Copied. Paste it to ${friend.name}!'), behavior: SnackBarBehavior.floating),
-      );
+      showToast(context, 'Copied. Paste it to ${friend.name}!', icon: Icons.content_copy_rounded);
     }
   }
 
@@ -366,9 +335,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     Analytics.send('Friends.invited');
     final r = await shareResult(text);
     if (r == ShareOutcome.copied && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Copied. Paste it in your group chat!'), behavior: SnackBarBehavior.floating),
-      );
+      showToast(context, 'Copied. Paste it in your group chat!', icon: Icons.content_copy_rounded);
     }
   }
 
@@ -593,25 +560,15 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       await s.setOfferedReminder();
       if (!mounted) return;
       final at = TimeOfDay(hour: reminderMinute(s.playMinutes) ~/ 60, minute: reminderMinute(s.playMinutes) % 60);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: Palette.navy,
-          duration: const Duration(seconds: 8),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          content: Text(
-            'Want a nudge tomorrow around ${at.format(context)}?',
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
-          ),
-          action: SnackBarAction(
-            label: 'Remind me',
-            textColor: Palette.gold,
-            onPressed: () async {
-              final ok = await DailyReminder.enable(s);
-              Analytics.send('Reminder.on', {'from': 'offer', 'allowed': ok});
-            },
-          ),
-        ),
+      showToast(
+        context,
+        'Want a nudge tomorrow around ${at.format(context)}?',
+        icon: Icons.notifications_active_rounded,
+        duration: const Duration(seconds: 8),
+        action: toastAction('Remind me', () async {
+          final ok = await DailyReminder.enable(s);
+          Analytics.send('Reminder.on', {'from': 'offer', 'allowed': ok});
+        }),
       );
     }
   }
@@ -619,25 +576,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   void _toastTravel(int streak) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: Palette.navy,
-          duration: const Duration(seconds: 5),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          content: Row(
-            children: [
-              const Icon(Icons.flight_rounded, color: Colors.white),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'New time zone? You lost a day on the clock, so your $streak-day streak is safe.',
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white),
-                ),
-              ),
-            ],
-          ),
-        ),
+      showToast(
+        context,
+        'New time zone? You lost a day on the clock, so your $streak-day streak is safe.',
+        icon: Icons.flight_rounded,
+        duration: const Duration(seconds: 5),
       );
     });
   }
@@ -645,27 +588,14 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   void _toastFreezeUsed(int used, int streak) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: const Color(0xFF2F6E95),
-          duration: const Duration(seconds: 5),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          content: Row(
-            children: [
-              const Icon(Icons.ac_unit_rounded, color: Colors.white),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  used == 1
-                      ? 'A streak freeze saved your $streak-day streak!'
-                      : '$used streak freezes saved your $streak-day streak!',
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white),
-                ),
-              ),
-            ],
-          ),
-        ),
+      showToast(
+        context,
+        used == 1
+            ? 'A streak freeze saved your $streak-day streak!'
+            : '$used streak freezes saved your $streak-day streak!',
+        icon: Icons.ac_unit_rounded,
+        color: const Color(0xFF2F6E95),
+        duration: const Duration(seconds: 5),
       );
     });
   }
@@ -693,19 +623,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (!mounted) return;
     setState(() {});
     if (g.hintUndo > 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: Palette.navy,
-          duration: const Duration(seconds: 5),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          content: Text(
-            g.hintUndo == 1
-                ? 'Undo 1 move first. From here it can\'t be sorted in the moves left.'
-                : 'Undo ${g.hintUndo} moves first. From here it can\'t be sorted in the moves left.',
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white),
-          ),
-        ),
+      showToast(
+        context,
+        g.hintUndo == 1
+            ? 'Undo 1 move first. From here it can\'t be sorted in the moves left.'
+            : 'Undo ${g.hintUndo} moves first. From here it can\'t be sorted in the moves left.',
+        icon: Icons.undo_rounded,
+        duration: const Duration(seconds: 5),
       );
     }
   }
@@ -834,17 +758,24 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         const SizedBox(height: 2),
         Text(
           p.isPractice
-              ? (_adventDoor != null ? 'Advent calendar · December $_adventDoor' : 'No limits. Just sort and breathe.')
+              ? (_adventDoor != null
+                    ? 'Advent calendar · December $_adventDoor · par ${p.par}'
+                    : 'No limits, just breathe · par ${p.par}')
               : (g.archive
-                    ? '#${p.number}  ·  ${dayLabel(p.day)}  ·  from the archive'
-                    : '#${p.number}  ·  ${dayLabel(p.day)}  ·  ${difficultyLabel(p.difficulty)}'),
+                    ? '#${p.number}  ·  ${dayLabel(p.day)}  ·  archive  ·  par ${p.par}'
+                    : '#${p.number}  ·  ${dayLabel(p.day)}  ·  ${difficultyLabel(p.difficulty)}  ·  par ${p.par}'),
           style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Palette.inkSoft),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 14),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _MovesPill(used: g.movesUsed, limit: p.isPractice ? null : p.moveLimit),
+            _MovesPill(
+              used: g.movesUsed,
+              limit: p.isPractice ? null : p.moveLimit,
+              // Two moves left or fewer: the count turns warm red.
+              warn: !p.isPractice && g.movesLeft <= 2 && g.status == GameStatus.playing,
+            ),
             if (g.archive) ...[
               const SizedBox(width: 10),
               _TodayPill(onTap: () => _setMode(false)),
@@ -864,27 +795,30 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
             ],
           ],
         ),
-        if (p.twist != Twist.classic) ...[const SizedBox(height: 10), TwistChip(puzzle: p)],
-        if (!p.isPractice && !g.archive && adventSeason(DateTime.now())) ...[
-          const SizedBox(height: 8),
-          _AdventChip(onTap: _openAdvent),
-        ],
-        const SizedBox(height: 8),
-        Text(
-          switch (g.status) {
-            GameStatus.won => 'Solved!  ·  par ${p.par}',
-            // Players who run out wonder if it was even possible.
-            GameStatus.outOfMoves => 'Proven solvable in ${p.par}  ·  try again?',
-            _ => p.isPractice ? 'Par ${p.par}  ·  take your time' : 'Par ${p.par}  ·  ${g.movesLeft} left',
-          },
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w800,
-            color: !p.isPractice && g.movesLeft <= 2 && g.status == GameStatus.playing
-                ? Palette.danger
-                : Palette.inkSoft,
+        // The day's twist and the advent door share one row.
+        if (p.twist != Twist.classic || (!p.isPractice && !g.archive && adventSeason(DateTime.now()))) ...[
+          const SizedBox(height: 10),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              if (p.twist != Twist.classic) TwistChip(puzzle: p),
+              if (!p.isPractice && !g.archive && adventSeason(DateTime.now())) _AdventChip(onTap: _openAdvent),
+            ],
           ),
-        ),
+        ],
+        // Only when it says something the pill doesn't: solved, or out of moves.
+        if (g.status != GameStatus.playing) ...[
+          const SizedBox(height: 8),
+          Text(
+            g.status == GameStatus.won
+                ? 'Solved!  ·  par ${p.par}'
+                // Players who run out wonder if it was even possible.
+                : 'Proven solvable in ${p.par}  ·  try again?',
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Palette.inkSoft),
+          ),
+        ],
         if (friendsToday.isNotEmpty) ...[
           const SizedBox(height: 8),
           FriendsChip(
@@ -895,13 +829,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         ],
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
-            child: BoardView(
-              key: ObjectKey(g),
-              game: g,
-              onWinAnimationDone: _onWin,
-              breathe: p.isPractice,
-            ),
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+            child: BoardView(key: ObjectKey(g), game: g, onWinAnimationDone: _onWin, breathe: p.isPractice),
           ),
         ),
         _BottomBar(
@@ -977,7 +906,8 @@ class _TodayPill extends StatelessWidget {
 class _MovesPill extends StatelessWidget {
   final int used;
   final int? limit; // null in Unwind: no limit
-  const _MovesPill({required this.used, required this.limit});
+  final bool warn;
+  const _MovesPill({required this.used, required this.limit, this.warn = false});
 
   @override
   Widget build(BuildContext context) {
@@ -1010,7 +940,11 @@ class _MovesPill extends StatelessWidget {
           ),
           RollingNumber(
             used,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Palette.gold),
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w900,
+              color: warn ? const Color(0xFFFF8A7A) : Palette.gold,
+            ),
           ),
           if (limit != null)
             Text(
@@ -1456,11 +1390,10 @@ class _SettingsSheetState extends State<SettingsSheet> {
         final ok = await DailyReminder.enable(widget.storage);
         Analytics.send('Reminder.on', {'from': 'settings', 'allowed': ok});
         if (!ok && mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              behavior: SnackBarBehavior.floating,
-              content: Text('Notifications are off for Daily Sort. Turn them on in the phone\'s Settings.'),
-            ),
+          showToast(
+            context,
+            'Notifications are off for Daily Sort. Turn them on in the phone\'s Settings.',
+            icon: Icons.notifications_off_rounded,
           );
         }
       } else {
@@ -1481,14 +1414,10 @@ class _SettingsSheetState extends State<SettingsSheet> {
     final r = await shareResult(backupMessage(code));
     if (!mounted) return;
     if (r == ShareOutcome.copied) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          behavior: SnackBarBehavior.floating,
-          content: Text(
-            'Backup code copied. Keep it in your notes, or send it to your new phone.',
-            style: TextStyle(color: Colors.white),
-          ),
-        ),
+      showToast(
+        context,
+        'Backup code copied. Keep it in your notes, or send it to your new phone.',
+        icon: Icons.content_copy_rounded,
       );
     }
   }
