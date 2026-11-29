@@ -157,16 +157,31 @@ void _ball(Canvas c, Offset at, double r, Color color, {bool face = true}) {
   );
 }
 
-void _painting(Canvas c, Rect r, ShareCardData d) {
+void _painting(Canvas c, Rect r, ShareCardData d, double progress) {
   c.save();
   c.translate(r.left, r.top);
-  SolveArtPainter(pours: d.pours, tubeCount: d.tubeCount, showGuides: false).paint(c, r.size);
+  SolveArtPainter(pours: d.pours, tubeCount: d.tubeCount, showGuides: false, progress: progress).paint(c, r.size);
   c.restore();
+}
+
+/// One frame of the solve clip: the story card while the solve replays.
+/// [atMove] moves are done and [tubes] is the board after them; [atMove]
+/// null is the finished card. Returns raw RGBA pixels of [size].
+Future<Uint8List> renderClipFrame(ShareCardData d, {int? atMove, List<List<int>>? tubes, required Size size}) async {
+  final rec = ui.PictureRecorder();
+  final c = Canvas(rec, Offset.zero & size);
+  c.scale(size.width / 1080);
+  _story(c, const Size(1080, 1920), d, atMove: atMove, tubes: tubes);
+  final img = await rec.endRecording().toImage(size.width.toInt(), size.height.toInt());
+  final bytes = await img.toByteData(format: ui.ImageByteFormat.rawRgba);
+  img.dispose();
+  return bytes!.buffer.asUint8List();
 }
 
 // ------------------------------------------------- The story card
 
-void _story(Canvas c, Size s, ShareCardData d) {
+void _story(Canvas c, Size s, ShareCardData d, {int? atMove, List<List<int>>? tubes}) {
+  final done = atMove == null;
   final w = s.width, h = s.height;
   _display = d.displayFont ?? 'Fredoka';
   _body = d.bodyFont ?? 'Nunito';
@@ -192,8 +207,16 @@ void _story(Canvas c, Size s, ShareCardData d) {
   }
 
   _text(c, d.title, Offset(w / 2, 150), 46, Colors.white.withValues(alpha: 0.85), weight: FontWeight.w900);
-  _text(c, 'Sorted in ${d.moves}!', Offset(w / 2, 220), 120, Colors.white, family: _display, weight: FontWeight.w700);
-  _stars(c, Offset(w / 2, 420), 40, d.stars, off: Colors.white.withValues(alpha: 0.25));
+  _text(
+    c,
+    done ? 'Sorted in ${d.moves}!' : 'Move $atMove',
+    Offset(w / 2, 220),
+    120,
+    Colors.white,
+    family: _display,
+    weight: FontWeight.w700,
+  );
+  _stars(c, Offset(w / 2, 420), 40, done ? d.stars : 0, off: Colors.white.withValues(alpha: 0.25));
   final sub = d.streak > 1 ? 'par ${d.par} · ${d.streak}-day streak' : 'par ${d.par} · ${d.dayLabel}';
   _text(c, sub, Offset(w / 2, 490), 40, Colors.white.withValues(alpha: 0.9));
 
@@ -209,13 +232,18 @@ void _story(Canvas c, Size s, ShareCardData d) {
   c.drawCircle(center, 270, Paint()..color = const Color(0xFFFFFAF2));
   c.save();
   c.clipPath(Path()..addOval(Rect.fromCircle(center: center, radius: 262)));
-  _painting(c, Rect.fromCircle(center: center, radius: 290), d);
+  _painting(
+    c,
+    Rect.fromCircle(center: center, radius: 290),
+    d,
+    done || d.pours.isEmpty ? 1 : (atMove / d.pours.length).clamp(0.0, 1.0),
+  );
   c.restore();
 
   // The sorted tubes on a shelf, the buddies all happy.
-  final tubes = d.solved;
-  final n = tubes.length;
-  final cap = tubes.fold<int>(0, (m, t) => math.max(m, t.length)).clamp(3, 6);
+  final shelf = tubes ?? d.solved;
+  final n = shelf.length;
+  final cap = d.solved.fold<int>(0, (m, t) => math.max(m, t.length)).clamp(3, 6);
   const ballR = 34.0;
   final gap = math.min(150.0, (w - 160) / n);
   const shelfY = 1560.0;
@@ -230,8 +258,8 @@ void _story(Canvas c, Size s, ShareCardData d) {
       topRight: const Radius.circular(10),
     );
     c.drawRRect(tube, Paint()..color = Colors.white.withValues(alpha: 0.22));
-    for (var k = 0; k < tubes[i].length; k++) {
-      _ball(c, Offset(x, shelfY - 44 - k * ballR * 2.1), ballR, Palette.balls[tubes[i][k] % Palette.balls.length]);
+    for (var k = 0; k < shelf[i].length; k++) {
+      _ball(c, Offset(x, shelfY - 44 - k * ballR * 2.1), ballR, Palette.balls[shelf[i][k] % Palette.balls.length]);
     }
     c.drawRRect(
       tube,

@@ -17,6 +17,9 @@ class _BoardPainter extends CustomPainter {
   final Map<int, double> landAt;
   final List<_Spark> sparks;
   final double shakeAt;
+
+  /// When a wrong color was offered to the picky tube (its note shows).
+  final double pickyNoteAt;
   final int? lookTube;
   final bool breathe;
   final _Sprites sprites;
@@ -40,6 +43,7 @@ class _BoardPainter extends CustomPainter {
     required this.landAt,
     required this.sparks,
     required this.shakeAt,
+    this.pickyNoteAt = -10,
     required this.lookTube,
     required this.layout,
     required this.board,
@@ -58,7 +62,11 @@ class _BoardPainter extends CustomPainter {
   static double _seg(double t, double a, double b) => ((t - a) / (b - a)).clamp(0.0, 1.0);
 
   @override
-  void paint(Canvas canvas, Size size) => PerfLog.time('board: draw', () => _paint(canvas, size));
+  void paint(Canvas canvas, Size size) {
+    final t = PerfLog.start();
+    _paint(canvas, size);
+    PerfLog.stop('board: draw', t);
+  }
 
   void _paint(Canvas canvas, Size size) {
     final L = layout;
@@ -104,6 +112,11 @@ class _BoardPainter extends CustomPainter {
       final doneColor = complete ? Palette.balls[board.tubes[i].first] : null;
       final pickyColor = board.isPicky(i) ? Palette.balls[board.rules.pickyColor] : null;
       if (glow > 0) _glowAround(canvas, ri, doneColor ?? Palette.gold, glow);
+      // A ball is up: the tubes it can go into glow softly, the rest dim.
+      final choosing = selected != null && p == null && !won && i != selected;
+      final canGo = choosing && board.canPour(selected!, i);
+      final pick = liftT.clamp(0.0, 1.0);
+      if (canGo && pick > 0) _glowAround(canvas, ri, Palette.gold, 0.5 * pick);
       sprites.draw(
         canvas,
         sprites.get(
@@ -171,6 +184,14 @@ class _BoardPainter extends CustomPainter {
           );
         }
       }
+
+      // Dim the tubes it can't go into (cork included).
+      if (choosing && !canGo && pick > 0) {
+        canvas.drawRRect(
+          _tubeShape(ri).inflate(3),
+          Paint()..color = Palette.background.withValues(alpha: (Palette.dark ? 0.5 : 0.42) * pick),
+        );
+      }
       canvas.restore();
     }
     for (var i = 0; i < board.tubeCount; i++) {
@@ -181,6 +202,7 @@ class _BoardPainter extends CustomPainter {
     }
     if (p != null) _flying(canvas, p);
     if (hint != null && !won) _hint(canvas, hint!);
+    _pickyNote(canvas);
     canvas.restore();
     _drawSparks(canvas);
     if (idle) _prepareNext();
@@ -438,6 +460,42 @@ class _BoardPainter extends CustomPainter {
       );
       sprites.draw(canvas, sprite, Offset(L.cx(i) - L.cx(0), 0));
     }
+  }
+
+  /// "Only takes red" over the picky tube, for a moment after a wrong try.
+  void _pickyNote(Canvas canvas) {
+    final i = board.rules.pickyTube;
+    final d = time - pickyNoteAt;
+    if (i == null || d < 0 || d > 1.6) return;
+    final alpha = (d < 0.15 ? d / 0.15 : (d > 1.3 ? (1.6 - d) / 0.3 : 1.0)).clamp(0.0, 1.0);
+    final L = layout;
+    final color = Palette.balls[board.rules.pickyColor];
+    final tp = TextPainter(
+      text: TextSpan(
+        text: 'only takes ${ballName(board.rules.pickyColor)}',
+        style: TextStyle(
+          fontSize: math.max(12, L.ball * 0.3),
+          fontWeight: FontWeight.w800,
+          color: Colors.white.withValues(alpha: alpha),
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final rise = (1 - Curves.easeOut.transform((d / 0.3).clamp(0.0, 1.0))) * L.ball * 0.2;
+    final box = Rect.fromCenter(
+      center: Offset(L.cx(i), L.tubeRect(i).top - L.ball * 0.75 + rise),
+      width: tp.width + 18,
+      height: tp.height + 8,
+    );
+    // Keep the label on screen at the edges.
+    final dx = box.left < 4 ? 4 - box.left : (box.right > L.size.width - 4 ? L.size.width - 4 - box.right : 0.0);
+    final r = box.shift(Offset(dx, 0));
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(r, Radius.circular(r.height / 2)),
+      Paint()..color = Color.lerp(color, Colors.black, 0.2)!.withValues(alpha: 0.95 * alpha),
+    );
+    tp.paint(canvas, Offset(r.left + 9, r.top + 4));
+    tp.dispose();
   }
 
   /// A tag on the shelf under the picky tube: the only color it takes.
@@ -717,19 +775,6 @@ class _BoardPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..color = Colors.white,
     );
-    if (pickyColor != null) {
-      // Target dot above a picky tube: "only this color".
-      final c = Offset(r.center.dx, r.top - w * 0.42);
-      canvas.drawCircle(c, w * 0.2, Paint()..color = pickyColor);
-      canvas.drawCircle(
-        c,
-        w * 0.2,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.5
-          ..color = Colors.white,
-      );
-    }
   }
 
   /// A cork stopper with a colored wax seal. [drop] 0..1 animates it in.
@@ -859,6 +904,19 @@ class _BoardPainter extends CustomPainter {
       Offset.zero,
     );
     _face(canvas, r, mood, phase, lookX == null ? 0 : ((lookX - c.dx) / (r * 4)).clamp(-1.0, 1.0));
+    final outfit = Outfit.current;
+    if (outfit != Outfit.none) {
+      sprites.draw(
+        canvas,
+        sprites.get(
+          'outfit:${outfit.name}:${r.toStringAsFixed(1)}',
+          Rect.fromLTRB(-r * 1.2, -r * 1.8, r * 1.2, r * 1.3),
+          (c) => outfit.paint(c, r),
+          sharpness: 1.4,
+        ),
+        Offset.zero,
+      );
+    }
     canvas.restore();
   }
 

@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../game/daily.dart';
 import '../services/friends.dart';
 import '../services/reactions.dart';
 import '../services/share.dart';
 import '../services/storage.dart';
+import 'duel.dart';
 import 'palette.dart';
 import 'sheets.dart';
 import 'squish.dart';
@@ -134,10 +136,31 @@ class BoardRow extends StatelessWidget {
   /// and what to do when you pick one. No button when [onReact] is null.
   final int? sent;
   final ValueChanged<int>? onReact;
-  const BoardRow({super.key, required this.rank, required this.e, this.received = const [], this.sent, this.onReact});
+
+  /// Opens the side-by-side replay (a "vs" tag shows when set).
+  final VoidCallback? onTap;
+  const BoardRow({
+    super.key,
+    required this.rank,
+    required this.e,
+    this.received = const [],
+    this.sent,
+    this.onReact,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final row = _row();
+    if (onTap == null) return row;
+    return Semantics(
+      button: true,
+      hint: 'Watch your solves side by side',
+      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: row),
+    );
+  }
+
+  Widget _row() {
     const medals = ['🥇', '🥈', '🥉'];
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 3),
@@ -187,6 +210,17 @@ class BoardRow extends StatelessWidget {
               ],
             ),
           ),
+          if (onTap != null) ...[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+              decoration: BoxDecoration(color: Palette.navy, borderRadius: BorderRadius.circular(10)),
+              child: const Text(
+                'VS',
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Palette.gold),
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
           Text('${e.moves}', style: Palette.display(size: 22)),
           Text(
             ' moves',
@@ -213,6 +247,9 @@ class FriendsSheet extends StatefulWidget {
 
   final Reactions reactions;
 
+  /// Today's puzzle, for watching a friend's solve next to yours.
+  final DailyPuzzle? puzzle;
+
   /// Sends a friend a reaction to today's result.
   final Future<void> Function(BoardEntry friend, int emoji) onReact;
 
@@ -225,6 +262,7 @@ class FriendsSheet extends StatefulWidget {
     required this.onInvite,
     required this.reactions,
     required this.onReact,
+    this.puzzle,
   });
 
   @override
@@ -238,6 +276,17 @@ class _FriendsSheetState extends State<FriendsSheet> {
   void dispose() {
     _name.dispose();
     super.dispose();
+  }
+
+  /// Opens "you vs friend" on a friend's row, once you've both solved
+  /// today (never before: their moves would give the puzzle away).
+  VoidCallback? _duelFor(BoardEntry e) {
+    final me = widget.me, puzzle = widget.puzzle;
+    if (e.isMe || me == null || puzzle == null || e.path.isEmpty || me.path.isEmpty) return null;
+    return () => showCozySheet<void>(
+      context,
+      DuelSheet(puzzle: puzzle, myName: me.name, friendName: e.name, myPath: me.path, friendPath: e.path),
+    );
   }
 
   @override
@@ -255,7 +304,7 @@ class _FriendsSheetState extends State<FriendsSheet> {
         Text(
           widget.me == null && today.isNotEmpty
               ? 'Solve today\'s puzzle to take your place.'
-              : 'Fewest moves wins. Tap 😊 to send a friend a reaction.',
+              : 'Fewest moves wins. Tap a friend to watch both solves side by side.',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Palette.inkSoft),
         ),
@@ -265,6 +314,7 @@ class _FriendsSheetState extends State<FriendsSheet> {
         else
           for (var i = 0; i < rows.length; i++)
             BoardRow(
+              onTap: _duelFor(rows[i]),
               rank: i + 1,
               e: rows[i],
               received: rows[i].isMe ? widget.reactions.forDay(widget.today) : const [],

@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../services/premium.dart';
+import '../services/storage.dart';
 import 'appearance.dart';
 import 'archive.dart';
+import 'outfits.dart';
 import 'palette.dart';
 import 'squish.dart';
 import 'themes.dart';
@@ -114,6 +118,11 @@ class _ShopSheetState extends State<ShopSheet> {
               style: note.copyWith(fontWeight: FontWeight.w800, color: Palette.ink),
             ),
           ),
+        const SizedBox(height: 10),
+        heading('Buddy outfits'),
+        Text('Earned with your streak, free, and yours to keep.', style: note.copyWith(fontSize: 14)),
+        const SizedBox(height: 8),
+        _Outfits(storage: widget.appearance.storage, onChanged: () => setState(() {})),
         const SizedBox(height: 10),
         heading('Advent calendar 🎄'),
         _Card(
@@ -295,4 +304,112 @@ class _TipButton extends StatelessWidget {
             ),
     ),
   );
+}
+
+/// Pick what the ball buddies wear; locked ones say what earns them.
+class _Outfits extends StatelessWidget {
+  final Storage storage;
+  final VoidCallback onChanged;
+  const _Outfits({required this.storage, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final best = storage.stats.maxStreak;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final o in Outfit.values)
+          _OutfitChip(
+            outfit: o,
+            earned: o.earned(best),
+            inUse: Outfit.current == o,
+            onTap: () {
+              if (!o.earned(best)) {
+                showToast(
+                  context,
+                  'Reach a ${o.days}-day streak to earn the ${o.label.toLowerCase()}.',
+                  icon: Icons.local_fire_department_rounded,
+                );
+                return;
+              }
+              Outfit.current = o;
+              unawaited(storage.setOutfit(o.name));
+              onChanged();
+            },
+          ),
+      ],
+    );
+  }
+}
+
+class _OutfitChip extends StatelessWidget {
+  final Outfit outfit;
+  final bool earned, inUse;
+  final VoidCallback onTap;
+  const _OutfitChip({required this.outfit, required this.earned, required this.inUse, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: inUse,
+      label: earned ? outfit.label : '${outfit.label}, earned at a ${outfit.days}-day streak',
+      excludeSemantics: true,
+      child: Squish(
+        child: Material(
+          color: inUse ? Palette.picked : Palette.panel,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: inUse ? Palette.gold : Palette.line, width: 2),
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: inUse ? null : onTap,
+            child: SizedBox(
+              width: 76,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
+                child: Column(
+                  children: [
+                    Opacity(
+                      opacity: earned ? 1 : 0.35,
+                      child: CustomPaint(size: const Size(44, 50), painter: _OutfitPreview(outfit)),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      earned ? outfit.label.split(' ').last : '🔒 ${outfit.days} days',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Palette.ink),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A plain golden ball wearing [outfit].
+class _OutfitPreview extends CustomPainter {
+  final Outfit outfit;
+  _OutfitPreview(this.outfit);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = size.width * 0.36;
+    canvas.translate(size.width / 2, size.height - r * 1.15);
+    canvas.drawCircle(Offset.zero, r, Paint()..color = Palette.balls[1]);
+    final eye = Paint()..color = const Color(0xE61B1B2F);
+    canvas.drawCircle(Offset(-r * 0.3, -r * 0.08), r * 0.1, eye);
+    canvas.drawCircle(Offset(r * 0.3, -r * 0.08), r * 0.1, eye);
+    outfit.paint(canvas, r);
+  }
+
+  @override
+  bool shouldRepaint(_OutfitPreview old) => old.outfit != outfit;
 }

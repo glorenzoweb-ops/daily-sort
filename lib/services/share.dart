@@ -142,3 +142,19 @@ Future<ShareOutcome> shareImage(Uint8List png, String fileName, String text) asy
     return shareResult(text);
   }
 }
+
+/// Shares the solve clip (an .mp4 made by SolveClip) with the result text.
+Future<ShareOutcome> shareVideo(String path, String text) async {
+  try {
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(path, mimeType: 'video/mp4')],
+        text: text,
+        mailToFallbackEnabled: false,
+      ),
+    );
+    return ShareOutcome.shared;
+  } catch (_) {
+    return shareResult(text);
+  }
+}
