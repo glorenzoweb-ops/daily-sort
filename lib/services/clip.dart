@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import '../game/board.dart';
 import '../ui/share_cards.dart';
 import 'background.dart';
+import 'sound.dart';
+import 'sound/kits.dart';
 import 'sound/synth.dart';
 
 /// The solve as a short story video: the moves replay on the shelf while the
@@ -33,7 +35,8 @@ class SolveClip {
       boards.add(boards.last.apply(m));
     }
     final notes = [for (final p in d.pours) noteIndex(p.color, p.destSlot)];
-    final audio = await runInBackground(() => songPcm(notes));
+    final kit = Sounds.kit;
+    final audio = await runInBackground(() => songPcm(notes, kit: kit));
     final total = intro + perMove * path.length + outro;
     final frames = (total * fps).ceil();
     try {
@@ -80,11 +83,11 @@ class SolveClip {
   /// The pour note for a color landing at a height (as in the game).
   static int noteIndex(int color, int destSlot) => (color + destSlot).clamp(0, scale.length - 1);
 
-  /// The solve song as 16-bit mono PCM: one pluck per move, then the little
-  /// win run, timed with the video.
-  static Uint8List songPcm(List<int> notes) {
+  /// The solve song as 16-bit mono PCM: one note per move on the theme's
+  /// instrument, then the little win run, timed with the video.
+  static Uint8List songPcm(List<int> notes, {SoundKit kit = SoundKit.candy}) {
     final plucks = <int, Float32List>{};
-    Float32List note(int i) => plucks[i] ??= pluck(scale[i]);
+    Float32List note(int i) => plucks[i] ??= kit.note(scale[i]);
     final total = intro + perMove * notes.length + outro;
     final mix = Float32List((total * sampleRate).ceil());
     void add(int i, double at, double volume) {

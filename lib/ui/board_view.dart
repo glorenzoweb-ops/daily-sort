@@ -317,7 +317,10 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
         _lift.reverse();
       case Poured():
         // Play the note right away: browsers only allow audio in a tap.
-        PerfLog.time('sound: pour', () => Sounds.pour(out.color, out.before.tubes[out.move.to].length));
+        PerfLog.time(
+          'sound: pour',
+          () => Sounds.pour(out.color, out.before.tubes[out.move.to].length, count: out.count),
+        );
         _pending = out;
         final ms = 330 + 70 * (out.count - 1);
         _pour.duration = Duration(milliseconds: ms);
