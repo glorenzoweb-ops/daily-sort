@@ -268,7 +268,24 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, _F
   /// The advent door being played in Unwind, if any.
   int? _adventDoor;
 
+  /// A new Unwind level starts a fresh puzzle at once (Unwind has no stakes).
+  Future<void> _setLevel(UnwindLevel l) async {
+    if (l == UnwindLevel.hard && !widget.premium.isUnlocked(PremiumFeature.hardMode)) {
+      Analytics.send('Unwind.hardLocked');
+      await _openPaywall(reopenArchive: false);
+      if (!mounted || !widget.premium.isUnlocked(PremiumFeature.hardMode)) return;
+    }
+    await widget.storage.setUnwindLevel(l.name);
+    Analytics.send('Unwind.level', {'level': l.name});
+    if (mounted) setState(() {});
+    await _newUnwind();
+  }
+
   Future<void> _newUnwind() async {
+    // Hard needs Daily Sort+: after it lapses, Unwind goes back to Medium.
+    if (_puzzles.level == UnwindLevel.hard && !widget.premium.isUnlocked(PremiumFeature.hardMode)) {
+      await widget.storage.setUnwindLevel(UnwindLevel.medium.name);
+    }
     final puzzle = await _puzzles.unwind();
     if (!mounted) return;
     setState(() {
@@ -659,6 +676,14 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, _F
                     : '#${p.number}  ·  ${dayLabel(p.day)}  ·  ${difficultyLabel(p.difficulty)}  ·  par ${p.par}'),
           style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Palette.inkSoft),
         ),
+        if (p.isPractice && _adventDoor == null) ...[
+          const SizedBox(height: 8),
+          LevelPicker(
+            level: _puzzles.level,
+            hardLocked: !widget.premium.isUnlocked(PremiumFeature.hardMode),
+            onChanged: _setLevel,
+          ),
+        ],
         const SizedBox(height: 14),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,

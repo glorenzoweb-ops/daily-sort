@@ -269,6 +269,9 @@ class Storage {
   int get cloudSavedAt => _prefs.getInt('cloudSavedAt') ?? 0;
   Future<void> setCloudSavedAt(int v) => _prefs.setInt('cloudSavedAt', v);
 
+  String get unwindLevel => _prefs.getString('unwindLevel') ?? 'medium';
+  Future<void> setUnwindLevel(String v) => _prefs.setString('unwindLevel', v);
+
   int get practiceSolved => _prefs.getInt('practiceSolved') ?? 0;
   Future<void> addPracticeSolve() => _prefs.setInt('practiceSolved', practiceSolved + 1);
 
