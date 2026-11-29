@@ -197,4 +197,24 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.binding.setSurfaceSize(null);
   });
+
+  test('saved days come back as fresh copies, and see new saves', () async {
+    final s = await fresh();
+    await s.saveDay(3, DayRecord(attempts: 2));
+    s.day(3)!.attempts = 9; // changing a copy changes nothing saved
+    expect(s.day(3)!.attempts, 2);
+    await s.saveDay(3, DayRecord(attempts: 4));
+    expect(s.day(3)!.attempts, 4);
+  });
+
+  testWidgets('a hint can be worked out in the background', (tester) async {
+    await tester.runAsync(() async {
+      final s = await fresh();
+      final p = puzzleForDay(dayForNumber(2));
+      final g = GameController(p, s);
+      expect(await g.findHintInBackground(), isTrue);
+      expect(g.hint, isNotNull);
+      expect(g.hintUndo, 0);
+    });
+  });
 }

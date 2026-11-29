@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../game/daily.dart';
+import '../game/game_controller.dart';
 import '../services/friends.dart';
 import '../services/league.dart';
 import '../services/reactions.dart';
@@ -22,6 +23,18 @@ Future<String> ensureName(BuildContext context, Storage storage) async {
   if (clean.isNotEmpty) await storage.setMyName(clean);
   return clean;
 }
+
+/// Your result on [g] as it travels in links: moves, tries, streak, the
+/// solve itself (for duels) and your groups (for group boards).
+FriendResult myResult(GameController g, Storage storage, String name) => FriendResult(
+  name: name.isEmpty ? 'A friend' : name,
+  number: g.puzzle.number,
+  moves: g.movesUsed,
+  attempts: g.attempts,
+  streak: g.archive ? 0 : storage.stats.currentStreak(g.puzzle.number),
+  path: List.of(g.history),
+  groups: Groups(storage).ids,
+);
 
 class _NameDialog extends StatefulWidget {
   const _NameDialog();

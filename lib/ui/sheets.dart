@@ -356,19 +356,7 @@ class _ResultSheetState extends State<ResultSheet> {
       streak: streak,
       hints: g.puzzle.isPractice ? 0 : widget.storage.hintsUsed(g.puzzle.number),
       plain: plainShareOn(context, widget.storage),
-      link: g.puzzle.isPractice
-          ? null
-          : resultLink(
-              FriendResult(
-                name: name.isEmpty ? 'A friend' : name,
-                number: g.puzzle.number,
-                moves: g.movesUsed,
-                attempts: g.attempts,
-                streak: streak,
-                path: g.history,
-                groups: Groups(widget.storage).ids,
-              ).encode(),
-            ),
+      link: g.puzzle.isPractice ? null : resultLink(myResult(g, widget.storage, name).encode()),
     );
   }
 
