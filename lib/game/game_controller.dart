@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../services/analytics.dart';
+import '../services/background.dart';
 import '../services/gallery.dart';
 import '../services/storage.dart';
 import 'board.dart';
@@ -69,6 +70,27 @@ List<PourInfo> poursFor(BoardState start, List<Move> moves) {
   return out;
 }
 
+/// The hint for a board reached by [moves] from [start]: the first move of a
+/// shortest solution in the moves left ([moveLimit] null: Unwind, up to 40),
+/// or else how many moves to undo before one fits. Pure, so it can run in
+/// the background.
+({Move? move, int undo}) computeHint(BoardState start, List<Move> moves, int? moveLimit) {
+  final states = <BoardState>[start];
+  for (final m in moves) {
+    states.add(states.last.apply(m));
+  }
+  final left = moveLimit == null ? 40 : moveLimit - moves.length;
+  final sol = solveOptimal(states.last, maxDepth: left, maxStates: 150000);
+  if (sol != null && sol.isNotEmpty) return (move: sol.first, undo: 0);
+  // Step back until a solution fits again.
+  for (var k = 1; k <= moves.length; k++) {
+    final at = moves.length - k;
+    final depth = moveLimit == null ? 40 : moveLimit - at;
+    if (solveOptimal(states[at], maxDepth: depth, maxStates: 150000) != null) return (move: null, undo: k);
+  }
+  return (move: null, undo: moves.length);
+}
+
 class GameController extends ChangeNotifier {
   final DailyPuzzle puzzle;
   final Storage storage;
@@ -121,31 +143,27 @@ class GameController extends ChangeNotifier {
   /// false when there is nothing to hint (solved, or out of moves).
   bool findHint() {
     if (status != GameStatus.playing) return false;
-    hint = null;
-    hintUndo = 0;
-    final left = puzzle.isPractice ? 40 : movesLeft;
-    final sol = solveOptimal(board, maxDepth: left, maxStates: 150000);
-    if (sol != null && sol.isNotEmpty) {
-      hint = sol.first;
-    } else {
-      // Step back until a solution fits again.
-      var b = puzzle.start;
-      final states = <BoardState>[b];
-      for (final m in history) {
-        b = b.apply(m);
-        states.add(b);
-      }
-      for (var k = 1; k <= history.length; k++) {
-        final at = history.length - k;
-        if (solveOptimal(states[at], maxDepth: puzzle.moveLimit - at, maxStates: 150000) != null) {
-          hintUndo = k;
-          break;
-        }
-      }
-      if (hintUndo == 0) hintUndo = history.length;
-    }
-    notifyListeners();
+    _applyHint(computeHint(puzzle.start, List.of(history), puzzle.isPractice ? null : puzzle.moveLimit));
     return true;
+  }
+
+  /// [findHint] with the search off the main thread (it can look at up to
+  /// 150,000 positions). If the board changed meanwhile, the answer is
+  /// dropped and this returns false.
+  Future<bool> findHintInBackground() async {
+    if (status != GameStatus.playing) return false;
+    final start = puzzle.start, moves = List.of(history);
+    final limit = puzzle.isPractice ? null : puzzle.moveLimit;
+    final r = await runInBackground(() => computeHint(start, moves, limit));
+    if (status != GameStatus.playing || history.length != moves.length) return false;
+    _applyHint(r);
+    return true;
+  }
+
+  void _applyHint(({Move? move, int undo}) r) {
+    hint = r.move;
+    hintUndo = r.undo;
+    notifyListeners();
   }
 
   bool _pendingHintMove = false;

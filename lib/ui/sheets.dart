@@ -270,14 +270,13 @@ class ResultSheet extends StatefulWidget {
 }
 
 class _ResultSheetState extends State<ResultSheet> {
-  Timer? _timer;
-  Duration _left = Duration.zero;
+  /// The solve's pours, worked out once (the painting, the song, the share
+  /// card and the video all use them).
+  late final _pours = widget.game.pours;
 
   @override
   void initState() {
     super.initState();
-    _tick();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
     // Paint the share image quietly once the stars, the painting and its
     // song are done (drawing it during them made a hitch), so tapping Share
     // usually opens the share screen at once.
@@ -302,7 +301,7 @@ class _ResultSheetState extends State<ResultSheet> {
       par: p.par,
       stars: g.stars,
       streak: p.isPractice ? 0 : widget.storage.stats.currentStreak(p.number),
-      pours: g.pours,
+      pours: _pours,
       tubeCount: p.start.tubeCount,
       solved: [for (final t in g.board.tubes) List.of(t)],
       displayFont: GoogleFonts.fredoka(fontWeight: FontWeight.w700).fontFamily,
@@ -341,23 +340,6 @@ class _ResultSheetState extends State<ResultSheet> {
     }
   }
 
-  void _tick() {
-    final now = DateTime.now();
-    final midnight = DateTime(now.year, now.month, now.day + 1);
-    setState(() => _left = midnight.difference(now));
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  String _fmt(Duration d) {
-    String two(int n) => n.toString().padLeft(2, '0');
-    return '${two(d.inHours)}:${two(d.inMinutes % 60)}:${two(d.inSeconds % 60)}';
-  }
-
   bool _sharing = false;
 
   String _text() {
@@ -374,19 +356,7 @@ class _ResultSheetState extends State<ResultSheet> {
       streak: streak,
       hints: g.puzzle.isPractice ? 0 : widget.storage.hintsUsed(g.puzzle.number),
       plain: plainShareOn(context, widget.storage),
-      link: g.puzzle.isPractice
-          ? null
-          : resultLink(
-              FriendResult(
-                name: name.isEmpty ? 'A friend' : name,
-                number: g.puzzle.number,
-                moves: g.movesUsed,
-                attempts: g.attempts,
-                streak: streak,
-                path: g.history,
-                groups: Groups(widget.storage).ids,
-              ).encode(),
-            ),
+      link: g.puzzle.isPractice ? null : resultLink(myResult(g, widget.storage, name).encode()),
     );
   }
 
@@ -459,7 +429,7 @@ class _ResultSheetState extends State<ResultSheet> {
               ),
               clipBehavior: Clip.antiAlias,
               child: SolveArtPlayer(
-                pours: g.pours,
+                pours: _pours,
                 tubeCount: g.puzzle.start.tubeCount,
                 startDelay: const Duration(milliseconds: 1700),
               ),
@@ -563,11 +533,7 @@ class _ResultSheetState extends State<ResultSheet> {
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 14, color: Palette.inkSoft, fontWeight: FontWeight.w700),
           ),
-          Text(
-            _fmt(_left),
-            textAlign: TextAlign.center,
-            style: Palette.display(size: 34).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-          ),
+          const MidnightCountdown(),
           const SizedBox(height: 18),
         ],
         // A gentle note, only once the player has enjoyed a few dailies.
@@ -815,9 +781,8 @@ class BigButton extends StatelessWidget {
 
 /// Day label like "Fri, Nov 20".
 String dayLabel(DateTime d) {
-  const wd = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  return '${wd[d.weekday - 1]}, ${mo[d.month - 1]} ${d.day}';
+  return '${weekdayShort[d.weekday - 1]}, ${mo[d.month - 1]} ${d.day}';
 }
 
 String difficultyLabel(Difficulty d) => switch (d) {
@@ -825,3 +790,39 @@ String difficultyLabel(Difficulty d) => switch (d) {
   Difficulty.medium => 'Medium',
   Difficulty.hard => 'Tricky',
 };
+
+/// Time left until the next daily, ticking each second. Its own widget so
+/// that only these digits redraw, not the sheet around them.
+class MidnightCountdown extends StatefulWidget {
+  const MidnightCountdown({super.key});
+  @override
+  State<MidnightCountdown> createState() => _MidnightCountdownState();
+}
+
+class _MidnightCountdownState extends State<MidnightCountdown> {
+  late final Timer _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final d = DateTime(now.year, now.month, now.day + 1).difference(now);
+    String two(int n) => n.toString().padLeft(2, '0');
+    return Text(
+      '${two(d.inHours)}:${two(d.inMinutes % 60)}:${two(d.inSeconds % 60)}',
+      textAlign: TextAlign.center,
+      style: Palette.display(size: 34).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+    );
+  }
+}

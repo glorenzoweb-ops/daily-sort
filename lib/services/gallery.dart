@@ -68,12 +68,11 @@ class Gallery {
     final r = storage.day(number);
     if (r == null || !r.solved || r.moves.isEmpty) return null;
     final p = await puzzles.archive(number);
+    // Keep the par too, so the weekly league never rebuilds this puzzle.
+    if (storage.par(number) == null) await storage.setPar(number, p.par);
     final pours = poursFor(p.start, r.moves);
     if (pours.isEmpty) return null;
     await storage.setArt(number, encodeArt(p.start.tubeCount, pours));
     return Painting(number, p.start.tubeCount, pours);
   }
-
-  /// How many dailies you've painted (solved) so far, up to [today].
-  int count(int today) => [for (var n = 1; n <= today; n++) n].where(solved).length;
 }

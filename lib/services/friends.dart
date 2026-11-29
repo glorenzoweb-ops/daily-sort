@@ -132,15 +132,24 @@ class Friends {
 
   static const keepDays = 30;
 
+  /// A fresh list each time; the saved text is decoded only when it changed
+  /// (the friends sheet reads it several times per redraw).
   List<FriendResult> get all {
     final raw = storage.friendsRaw;
     if (raw == null) return [];
-    try {
-      return (jsonDecode(raw) as List).map((e) => FriendResult.fromJson(e as Map<String, dynamic>)).toList();
-    } catch (_) {
-      return [];
+    if (!identical(raw, _raw) && raw != _raw) {
+      try {
+        _all = (jsonDecode(raw) as List).map((e) => FriendResult.fromJson(e as Map<String, dynamic>)).toList();
+      } catch (_) {
+        _all = const [];
+      }
+      _raw = raw;
     }
+    return List.of(_all);
   }
+
+  String? _raw;
+  List<FriendResult> _all = const [];
 
   /// Adds (or replaces) a friend's result for that day. Ignores your own.
   Future<bool> add(FriendResult r, {required int today}) async {
@@ -207,7 +216,7 @@ class Group {
 
   Map<String, dynamic> toJson() => {'id': id, 'n': name, 'm': members};
   static Group fromJson(Map<String, dynamic> j) =>
-      Group(j['id'] as String, j['n'] as String, (j['m'] as List).cast<String>());
+      Group(j['id'] as String, j['n'] as String, List.unmodifiable((j['m'] as List).cast<String>()));
 
   /// The invite, as the `join` link parameter.
   String invite(String inviter) =>
@@ -240,15 +249,23 @@ class Groups {
 
   static const max = 8;
 
+  /// A fresh list each time, decoded only when the saved text changed.
   List<Group> get all {
     final raw = storage.groupsRaw;
     if (raw == null) return [];
-    try {
-      return (jsonDecode(raw) as List).map((e) => Group.fromJson(e as Map<String, dynamic>)).toList();
-    } catch (_) {
-      return [];
+    if (!identical(raw, _raw) && raw != _raw) {
+      try {
+        _all = (jsonDecode(raw) as List).map((e) => Group.fromJson(e as Map<String, dynamic>)).toList();
+      } catch (_) {
+        _all = const [];
+      }
+      _raw = raw;
     }
+    return List.of(_all);
   }
+
+  String? _raw;
+  List<Group> _all = const [];
 
   List<String> get ids => [for (final g in all) g.id];
 
