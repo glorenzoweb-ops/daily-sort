@@ -277,6 +277,13 @@ class Storage {
   bool get askedName => _prefs.getBool('askedName') ?? false;
   Future<void> setAskedName() => _prefs.setBool('askedName', true);
 
+  String? get groupsRaw => _prefs.getString('groups');
+  Future<void> setGroupsRaw(String v) => _prefs.setString('groups', v);
+
+  /// A daily's par, for scoring friends' weeks.
+  int? par(int number) => _prefs.getInt('par_$number');
+  Future<void> setPar(int number, int v) => _prefs.setInt('par_$number', v);
+
   String? get friendsRaw => _prefs.getString('friends');
   Future<void> setFriendsRaw(String v) => _prefs.setString('friends', v);
 

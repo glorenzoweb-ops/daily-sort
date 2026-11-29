@@ -105,6 +105,9 @@ bool plainShareOn(BuildContext context, Storage storage) =>
 /// The link that puts your result on a friend's board when they open it.
 String resultLink(String encoded) => '$shareUrl?r=$encoded';
 
+/// A group invite link, with your result today if you have one.
+String groupLink(String invite, {String? result}) => '$shareUrl?join=$invite${result == null ? '' : '&r=$result'}';
+
 enum ShareOutcome { shared, copied, failed }
 
 /// Opens the native share sheet (iOS/Android/mobile web), or copies to the

@@ -291,23 +291,29 @@ class _BottomIcons extends StatelessWidget {
     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
     children: [
       for (final (icon, label, onTap) in items)
-        Squish(
-          pressedScale: 0.85,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(icon, size: 26, color: Palette.ink),
-                  const SizedBox(height: 3),
-                  Text(
-                    label,
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Palette.inkSoft),
-                  ),
-                ],
+        Expanded(
+          child: Squish(
+            pressedScale: 0.85,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, size: 26, color: Palette.ink),
+                    const SizedBox(height: 3),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Palette.inkSoft),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

@@ -388,6 +388,7 @@ class _ResultSheetState extends State<ResultSheet> {
                 attempts: g.attempts,
                 streak: streak,
                 path: g.history,
+                groups: Groups(widget.storage).ids,
               ).encode(),
             ),
     );

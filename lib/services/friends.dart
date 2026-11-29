@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import '../game/board.dart';
 import 'storage.dart';
@@ -20,6 +21,10 @@ class FriendResult {
   /// (empty from older links).
   final List<Move> path;
 
+  /// The groups the sender is in (see [Groups]), so they land on the
+  /// right group boards.
+  final List<String> groups;
+
   const FriendResult({
     required this.name,
     required this.number,
@@ -27,12 +32,16 @@ class FriendResult {
     this.attempts = 1,
     this.streak = 0,
     this.path = const [],
+    this.groups = const [],
   });
 
   /// Short and readable in a link: number-moves-attempts-streak-name, then
-  /// `~` and the moves, two characters each (from and to tube).
+  /// `!` and the group ids (dot-separated), then `~` and the moves, two
+  /// characters each (from and to tube).
   String encode() =>
-      '$number-$moves-$attempts-$streak-${Uri.encodeComponent(name)}${path.isEmpty ? '' : '~${encodePath(path)}'}';
+      '$number-$moves-$attempts-$streak-${Uri.encodeComponent(name)}'
+      '${groups.isEmpty ? '' : '!${groups.join('.')}'}'
+      '${path.isEmpty ? '' : '~${encodePath(path)}'}';
 
   static FriendResult? decode(String? raw) {
     if (raw == null) return null;
@@ -41,6 +50,12 @@ class FriendResult {
     if (tilde >= 0) {
       path = decodePath(raw.substring(tilde + 1)) ?? const [];
       raw = raw.substring(0, tilde);
+    }
+    var groups = const <String>[];
+    final bang = raw.lastIndexOf('!');
+    if (bang >= 0) {
+      groups = raw.substring(bang + 1).split('.').where(Group.validId).take(8).toList();
+      raw = raw.substring(0, bang);
     }
     final parts = raw.split('-');
     if (parts.length < 5) return null;
@@ -59,7 +74,15 @@ class FriendResult {
     if (name.isEmpty) name = 'A friend';
     // A path that doesn't match the move count is ignored.
     if (path.length != moves) path = const [];
-    return FriendResult(name: name, number: number, moves: moves, attempts: attempts, streak: streak, path: path);
+    return FriendResult(
+      name: name,
+      number: number,
+      moves: moves,
+      attempts: attempts,
+      streak: streak,
+      path: path,
+      groups: groups,
+    );
   }
 
   Map<String, dynamic> toJson() => {
@@ -98,7 +121,7 @@ List<Move>? decodePath(String raw) {
 
 /// Trims, drops control characters and keeps names short.
 String cleanName(String raw) {
-  final s = raw.replaceAll(RegExp(r'[\u0000-\u001F\u007F<>~]'), '').trim().replaceAll(RegExp(r'\s+'), ' ');
+  final s = raw.replaceAll(RegExp(r'[\u0000-\u001F\u007F<>~!]'), '').trim().replaceAll(RegExp(r'\s+'), ' ');
   return s.length > 16 ? s.substring(0, 16).trim() : s;
 }
 
@@ -166,4 +189,131 @@ List<BoardEntry> rankDay(List<FriendResult> friends, {BoardEntry? me}) {
     return (a.isMe ? 0 : 1).compareTo(b.isMe ? 0 : 1);
   });
   return rows;
+}
+
+/// A named group of friends (family, the office, a book club) with its own
+/// board and weekly league. Kept on each phone: joining is a link
+/// (`?join=id~name~inviter`), and members show up once they share a
+/// result, which carries their group ids.
+class Group {
+  final String id;
+  final String name;
+  final List<String> members;
+  const Group(this.id, this.name, this.members);
+
+  static bool validId(String id) => RegExp(r'^[0-9a-z]{6}$').hasMatch(id);
+
+  bool has(String member) => members.any((m) => m.toLowerCase() == member.toLowerCase());
+
+  Map<String, dynamic> toJson() => {'id': id, 'n': name, 'm': members};
+  static Group fromJson(Map<String, dynamic> j) =>
+      Group(j['id'] as String, j['n'] as String, (j['m'] as List).cast<String>());
+
+  /// The invite, as the `join` link parameter.
+  String invite(String inviter) =>
+      '$id~${Uri.encodeComponent(name)}${inviter.isEmpty ? '' : '~${Uri.encodeComponent(inviter)}'}';
+
+  /// (group, inviter) from a `join` parameter, or null.
+  static (Group, String)? decodeInvite(String? raw) {
+    if (raw == null) return null;
+    final parts = raw.split('~');
+    if (parts.length < 2 || !validId(parts[0])) return null;
+    try {
+      final name = cleanGroupName(Uri.decodeComponent(parts[1]));
+      final inviter = parts.length > 2 ? cleanName(Uri.decodeComponent(parts[2])) : '';
+      if (name.isEmpty) return null;
+      return (Group(parts[0], name, [if (inviter.isNotEmpty) inviter]), inviter);
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
+String cleanGroupName(String raw) {
+  final s = cleanName(raw.length > 40 ? raw.substring(0, 40) : raw);
+  return s.length > 20 ? s.substring(0, 20).trim() : s;
+}
+
+class Groups {
+  final Storage storage;
+  Groups(this.storage);
+
+  static const max = 8;
+
+  List<Group> get all {
+    final raw = storage.groupsRaw;
+    if (raw == null) return [];
+    try {
+      return (jsonDecode(raw) as List).map((e) => Group.fromJson(e as Map<String, dynamic>)).toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  List<String> get ids => [for (final g in all) g.id];
+
+  Group? byId(String id) {
+    for (final g in all) {
+      if (g.id == id) return g;
+    }
+    return null;
+  }
+
+  Future<void> _save(List<Group> list) => storage.setGroupsRaw(jsonEncode([for (final g in list) g.toJson()]));
+
+  Future<Group?> create(String name, {math.Random? random}) async {
+    final clean = cleanGroupName(name);
+    final list = all;
+    if (clean.isEmpty || list.length >= max) return null;
+    final rnd = random ?? math.Random.secure();
+    const chars = '0123456789abcdefghijklmnopqrstuvwxyz';
+    final id = List.generate(6, (_) => chars[rnd.nextInt(chars.length)]).join();
+    final g = Group(id, clean, const []);
+    await _save(list..add(g));
+    return g;
+  }
+
+  /// Joins from an invite. Already in it: adds the inviter. Returns false
+  /// when there's no room for another group.
+  Future<bool> join(Group invite) async {
+    final list = all;
+    final i = list.indexWhere((g) => g.id == invite.id);
+    if (i >= 0) {
+      for (final m in invite.members) {
+        await addMember(invite.id, m);
+      }
+      return true;
+    }
+    if (list.length >= max) return false;
+    final me = storage.myName.toLowerCase();
+    await _save(list..add(Group(invite.id, invite.name, [...invite.members.where((m) => m.toLowerCase() != me)])));
+    return true;
+  }
+
+  Future<void> addMember(String id, String name) async {
+    if (name.isEmpty || name.toLowerCase() == storage.myName.toLowerCase()) return;
+    final list = all;
+    final i = list.indexWhere((g) => g.id == id);
+    if (i < 0 || list[i].has(name)) return;
+    list[i] = Group(id, list[i].name, [...list[i].members, name]);
+    await _save(list);
+  }
+
+  Future<void> setMembers(String id, List<String> members) async {
+    final list = all;
+    final i = list.indexWhere((g) => g.id == id);
+    if (i < 0) return;
+    list[i] = Group(id, list[i].name, members);
+    await _save(list);
+  }
+
+  Future<void> leave(String id) => _save(all..removeWhere((g) => g.id == id));
+
+  /// A friend's result names their groups: put them on the boards of the
+  /// ones you share.
+  Future<void> noteResult(FriendResult r) async {
+    for (final id in r.groups) {
+      await addMember(id, r.name);
+    }
+  }
 }
