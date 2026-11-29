@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../game/board.dart';
 import 'storage.dart';
 
 /// A daily result someone sent you (or yours, ready to send).
@@ -15,19 +16,32 @@ class FriendResult {
   final int attempts;
   final int streak;
 
+  /// The moves of the solve, for watching it side by side with yours
+  /// (empty from older links).
+  final List<Move> path;
+
   const FriendResult({
     required this.name,
     required this.number,
     required this.moves,
     this.attempts = 1,
     this.streak = 0,
+    this.path = const [],
   });
 
-  /// Short and readable in a link: number-moves-attempts-streak-name.
-  String encode() => '$number-$moves-$attempts-$streak-${Uri.encodeComponent(name)}';
+  /// Short and readable in a link: number-moves-attempts-streak-name, then
+  /// `~` and the moves, two characters each (from and to tube).
+  String encode() =>
+      '$number-$moves-$attempts-$streak-${Uri.encodeComponent(name)}${path.isEmpty ? '' : '~${encodePath(path)}'}';
 
   static FriendResult? decode(String? raw) {
     if (raw == null) return null;
+    var path = const <Move>[];
+    final tilde = raw.lastIndexOf('~');
+    if (tilde >= 0) {
+      path = decodePath(raw.substring(tilde + 1)) ?? const [];
+      raw = raw.substring(0, tilde);
+    }
     final parts = raw.split('-');
     if (parts.length < 5) return null;
     final nums = parts.take(4).map(int.tryParse).toList();
@@ -43,10 +57,19 @@ class FriendResult {
     }
     name = cleanName(name);
     if (name.isEmpty) name = 'A friend';
-    return FriendResult(name: name, number: number, moves: moves, attempts: attempts, streak: streak);
+    // A path that doesn't match the move count is ignored.
+    if (path.length != moves) path = const [];
+    return FriendResult(name: name, number: number, moves: moves, attempts: attempts, streak: streak, path: path);
   }
 
-  Map<String, dynamic> toJson() => {'n': name, 'p': number, 'm': moves, 'a': attempts, 's': streak};
+  Map<String, dynamic> toJson() => {
+    'n': name,
+    'p': number,
+    'm': moves,
+    'a': attempts,
+    's': streak,
+    if (path.isNotEmpty) 'mv': encodePath(path),
+  };
 
   static FriendResult fromJson(Map<String, dynamic> j) => FriendResult(
     name: j['n'] as String,
@@ -54,12 +77,28 @@ class FriendResult {
     moves: j['m'] as int,
     attempts: j['a'] as int? ?? 1,
     streak: j['s'] as int? ?? 0,
+    path: decodePath(j['mv'] as String? ?? '') ?? const [],
   );
+}
+
+/// Moves as text: each move is two base-36 digits (from, to).
+String encodePath(List<Move> path) =>
+    [for (final m in path) '${m.from.toRadixString(36)}${m.to.toRadixString(36)}'].join();
+
+List<Move>? decodePath(String raw) {
+  if (raw.isEmpty || raw.length.isOdd || raw.length > 400) return null;
+  final out = <Move>[];
+  for (var i = 0; i < raw.length; i += 2) {
+    final a = int.tryParse(raw[i], radix: 36), b = int.tryParse(raw[i + 1], radix: 36);
+    if (a == null || b == null) return null;
+    out.add(Move(a, b));
+  }
+  return out;
 }
 
 /// Trims, drops control characters and keeps names short.
 String cleanName(String raw) {
-  final s = raw.replaceAll(RegExp(r'[\u0000-\u001F\u007F<>]'), '').trim().replaceAll(RegExp(r'\s+'), ' ');
+  final s = raw.replaceAll(RegExp(r'[\u0000-\u001F\u007F<>~]'), '').trim().replaceAll(RegExp(r'\s+'), ' ');
   return s.length > 16 ? s.substring(0, 16).trim() : s;
 }
 
@@ -112,12 +151,13 @@ class BoardEntry {
   final int attempts;
   final int streak;
   final bool isMe;
-  const BoardEntry(this.name, this.moves, this.attempts, this.streak, {this.isMe = false});
+  final List<Move> path;
+  const BoardEntry(this.name, this.moves, this.attempts, this.streak, {this.isMe = false, this.path = const []});
 }
 
 /// Fewest moves first, then fewest tries.
 List<BoardEntry> rankDay(List<FriendResult> friends, {BoardEntry? me}) {
-  final rows = [for (final f in friends) BoardEntry(f.name, f.moves, f.attempts, f.streak), ?me];
+  final rows = [for (final f in friends) BoardEntry(f.name, f.moves, f.attempts, f.streak, path: f.path), ?me];
   rows.sort((a, b) {
     final m = a.moves.compareTo(b.moves);
     if (m != 0) return m;

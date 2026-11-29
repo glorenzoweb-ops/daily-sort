@@ -351,6 +351,7 @@ class _ResultSheetState extends State<ResultSheet> {
                 moves: g.movesUsed,
                 attempts: g.attempts,
                 streak: streak,
+                path: g.history,
               ).encode(),
             ),
     );
