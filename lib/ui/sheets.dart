@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../game/daily.dart';
 import '../game/game_controller.dart';
 import '../services/analytics.dart';
+import '../services/clip.dart';
 import '../services/feedback.dart';
 import '../services/friends.dart';
 import '../services/premium.dart';
@@ -289,24 +290,55 @@ class _ResultSheetState extends State<ResultSheet> {
 
   Future<Uint8List>? _png;
 
-  Future<Uint8List> _render() {
+  Future<Uint8List> _render() => renderShareCard(_cardData());
+
+  ShareCardData _cardData() {
     final g = widget.game;
     final p = g.puzzle;
-    return renderShareCard(
-      ShareCardData(
-        number: p.number,
-        dayLabel: p.isPractice ? 'Unwind' : dayLabel(p.day),
-        moves: g.movesUsed,
-        par: p.par,
-        stars: g.stars,
-        streak: p.isPractice ? 0 : widget.storage.stats.currentStreak(p.number),
-        pours: g.pours,
-        tubeCount: p.start.tubeCount,
-        solved: [for (final t in g.board.tubes) List.of(t)],
-        displayFont: GoogleFonts.fredoka(fontWeight: FontWeight.w700).fontFamily,
-        bodyFont: GoogleFonts.nunito().fontFamily,
-      ),
+    return ShareCardData(
+      number: p.number,
+      dayLabel: p.isPractice ? 'Unwind' : dayLabel(p.day),
+      moves: g.movesUsed,
+      par: p.par,
+      stars: g.stars,
+      streak: p.isPractice ? 0 : widget.storage.stats.currentStreak(p.number),
+      pours: g.pours,
+      tubeCount: p.start.tubeCount,
+      solved: [for (final t in g.board.tubes) List.of(t)],
+      displayFont: GoogleFonts.fredoka(fontWeight: FontWeight.w700).fontFamily,
+      bodyFont: GoogleFonts.nunito().fontFamily,
     );
+  }
+
+  /// Progress of the solve video while it's being made (null when idle).
+  double? _clip;
+
+  Future<void> _shareClip() async {
+    if (_clip != null) return;
+    final g = widget.game;
+    final p = g.puzzle;
+    if (!p.isPractice) await ensureName(context, widget.storage);
+    if (!mounted) return;
+    setState(() => _clip = 0);
+    try {
+      final path = await SolveClip.make(
+        _cardData(),
+        p.start,
+        List.of(g.history),
+        onProgress: (v) {
+          if (mounted) setState(() => _clip = v);
+        },
+      );
+      if (!mounted) return;
+      if (path == null) {
+        showToast(context, "Couldn't make the video this time", icon: Icons.videocam_off_rounded);
+        return;
+      }
+      Analytics.send('Result.sharedVideo', {'puzzle': p.number});
+      _toast(await shareVideo(path, _text()));
+    } finally {
+      if (mounted) setState(() => _clip = null);
+    }
   }
 
   void _tick() {
@@ -444,6 +476,14 @@ class _ResultSheetState extends State<ResultSheet> {
             icon: Icons.ios_share_rounded,
             onTap: _shareImage,
           ),
+          if (SolveClip.supported) ...[
+            const SizedBox(height: 8),
+            SmallButton(
+              label: _clip == null ? 'Share a video' : 'Making the video… ${(_clip! * 100).round()}%',
+              icon: Icons.movie_rounded,
+              onTap: _shareClip,
+            ),
+          ],
           const SizedBox(height: 8),
           Row(
             children: [
