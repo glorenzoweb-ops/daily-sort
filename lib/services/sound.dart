@@ -93,7 +93,7 @@ class Sounds {
 
   /// A cork pops into a finished tube.
   static void pop() {
-    if (enabled) _oneShot(_pop, 0.55 * effectsLevel);
+    if (enabled) _oneShot(_pop, 0.4 * effectsLevel);
   }
 
   /// Builds every sound without ever freezing the screen: the pour notes
@@ -176,19 +176,20 @@ class Sounds {
     } catch (_) {}
   }
 
-  /// A pour: the marbles roll down the glass, and each one plays a note a
-  /// step higher than the one below it, so a filling tube climbs.
+  /// A pour plays one note per marble, each a step higher than the one below
+  /// it, so a filling tube climbs. Only a pour of several marbles adds a
+  /// quiet roll down the glass: one sound at a time stays calm.
   static void pour(int color, int destSlot, {int count = 1}) {
     note(noteFor(color, destSlot));
-    if (!enabled || _engine == null) return;
-    _oneShot(_roll0 + (count.clamp(1, _rolls) - 1), 0.35 * effectsLevel);
+    if (!enabled || _engine == null || count < 2) return;
+    _oneShot(_roll0 + (count.clamp(1, _rolls) - 1), 0.2 * effectsLevel);
     for (var k = 1; k < count; k++) {
-      Timer(Duration(milliseconds: 70 * k), () => note(noteFor(color, destSlot + k), volume: 0.55));
+      Timer(Duration(milliseconds: 70 * k), () => note(noteFor(color, destSlot + k), volume: 0.45));
     }
   }
 
-  /// A finished tube plays its chord: three notes rolling upward from the
-  /// tube's own note.
+  /// A finished tube plays its chord: notes rolling upward from the tube's
+  /// own note. It replaces the landing sound, and the cork pops after it.
   static void tubeComplete(int color) {
     final root = noteFor(color, 0);
     note(root, volume: 0.5);
@@ -197,8 +198,6 @@ class Sounds {
         Timer(Duration(milliseconds: 80 * (k + 1)), () => note(root + step, volume: 0.5 - 0.06 * k));
       }
     }
-    // A wind chime answers when a soundscape or music is on.
-    if (ambience != Ambience.off || music) _oneShot(_chime0 + _rnd.nextInt(_chimes), 0.5 * effectsLevel);
   }
 
   /// The solve: the soundscape softens and a warm chord rises.
@@ -242,7 +241,7 @@ class Sounds {
   /// The theme's landing sound (a glass clink for Candy).
   static void clink() {
     if (!enabled) return;
-    _oneShot(_base + scale.length + _rnd.nextInt(_landings), 0.35 * effectsLevel);
+    _oneShot(_base + scale.length + _rnd.nextInt(_landings), 0.26 * effectsLevel);
   }
 
   /// Call from any tap: starts the saved soundscape once audio is allowed.
