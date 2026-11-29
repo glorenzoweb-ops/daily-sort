@@ -705,14 +705,24 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     return _freeHintsLeft(g) > 0 ? 'Free hint' : 'More hints';
   }
 
+  /// A hint is being worked out (a second tap waits for it).
+  bool _hinting = false;
+
   Future<void> _useHint() async {
     final g = _game;
-    if (g == null || g.status != GameStatus.playing) return;
+    if (g == null || g.status != GameStatus.playing || _hinting) return;
     if (_hintsMetered(g) && _freeHintsLeft(g) == 0) {
       unawaited(_openPaywall(reopenArchive: false));
       return;
     }
-    if (!g.findHint()) return;
+    _hinting = true;
+    final bool found;
+    try {
+      found = await g.findHintInBackground();
+    } finally {
+      _hinting = false;
+    }
+    if (!found) return;
     if (!g.puzzle.isPractice) await widget.storage.addHint(g.puzzle.number);
     if (!mounted) return;
     setState(() {});

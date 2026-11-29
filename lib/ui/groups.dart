@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../game/daily.dart';
+
 import '../services/friends.dart';
 import '../services/league.dart';
 import 'palette.dart';
@@ -195,7 +197,6 @@ class _LeagueRowView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const medals = ['🥇', '🥈', '🥉'];
-    const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     final r = row;
     return Semantics(
       label:
@@ -238,7 +239,7 @@ class _LeagueRowView extends StatelessWidget {
                     children: [
                       for (var i = 0; i < r.days.length; i++)
                         Tooltip(
-                          message: names[i],
+                          message: weekdayShort[i],
                           child: Container(
                             width: 12,
                             height: 12,

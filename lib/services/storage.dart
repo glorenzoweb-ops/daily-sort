@@ -163,15 +163,30 @@ class Storage {
 
   static Future<Storage> open() async => Storage(await SharedPreferences.getInstance());
 
+  /// A fresh copy each time (the game changes it and saves it). The saved
+  /// text is decoded only when it changed: screens like My puzzles read
+  /// every day several times per redraw.
   DayRecord? day(int number) {
     final raw = _prefs.getString('day_$number');
     if (raw == null) return null;
+    var c = _days[number];
+    if (c == null || (!identical(c.$1, raw) && c.$1 != raw)) {
+      Map<String, dynamic>? j;
+      try {
+        j = jsonDecode(raw) as Map<String, dynamic>;
+      } catch (_) {}
+      _days[number] = c = (raw, j);
+    }
+    final j = c.$2;
+    if (j == null) return null;
     try {
-      return DayRecord.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      return DayRecord.fromJson(j);
     } catch (_) {
       return null;
     }
   }
+
+  final _days = <int, (String, Map<String, dynamic>?)>{};
 
   /// The painting of a solved daily (see gallery.dart).
   String? art(int number) => _prefs.getString('art_$number');

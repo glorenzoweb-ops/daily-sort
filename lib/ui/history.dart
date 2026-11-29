@@ -63,7 +63,7 @@ class _HistoryCalendarState extends State<HistoryCalendar> {
     final weeks = (thisMonday.difference(firstMonday).inDays ~/ 7 + 1).clamp(1, 5);
     final start = thisMonday.subtract(Duration(days: 7 * (weeks - 1)));
     final summary = summarize(widget.storage, widget.today);
-    const wd = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    const wd = weekdayLetter;
     const mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     final endDate = start.add(Duration(days: weeks * 7 - 1));
     final range = start.month == endDate.month

@@ -174,3 +174,8 @@ BoardState? _deal(SeededRng rng, PuzzleSpec spec) {
   }
   return board;
 }
+
+/// Weekday names, Monday first (index = `DateTime.weekday - 1`).
+const weekdayShort = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const weekdayLong = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const weekdayLetter = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];

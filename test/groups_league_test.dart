@@ -99,7 +99,7 @@ void main() {
       await s.setArt(2, '');
       final again = await gallery.load(2);
       expect(again!.pours.length, p.solution.length);
-      expect(gallery.count(3), 1);
+      expect(s.par(2), p.par);
     });
   });
 

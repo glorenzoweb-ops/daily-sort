@@ -220,7 +220,6 @@ class WeekDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const names = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
     final weekday = now.weekday; // 1 = Monday
     return Semantics(
       container: true,
@@ -238,13 +237,13 @@ class WeekDots extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 5),
                   child: Semantics(
                     label:
-                        '${const ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i]}'
+                        '${weekdayLong[i]}'
                         '${solved ? ', solved' : (future ? '' : ', not solved')}',
                     excludeSemantics: true,
                     child: Column(
                       children: [
                         Text(
-                          names[i],
+                          weekdayLetter[i],
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w800,

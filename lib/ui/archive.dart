@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../game/daily.dart';
+import '../game/game_controller.dart';
 import '../services/gallery.dart';
 import '../services/links.dart';
 import '../services/premium.dart';
@@ -570,14 +571,12 @@ class _TileFace extends StatelessWidget {
   final Painting? painting;
   const _TileFace({required this.day, required this.record, this.painting});
 
-  static const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
   @override
   Widget build(BuildContext context) {
     final r = record;
     final solved = r?.solved ?? false;
     final par = r?.par, moves = r?.solvedMoves;
-    final stars = !solved || par == null || moves == null ? 0 : (moves <= par ? 3 : (moves == par + 1 ? 2 : 1));
+    final stars = !solved || par == null || moves == null ? 0 : GameController.starsFor(moves, par);
     final p = painting;
     return Container(
       decoration: BoxDecoration(
@@ -619,7 +618,7 @@ class _TileFace extends StatelessWidget {
                 border: Border.all(color: Palette.line, width: 1.5),
               ),
               alignment: Alignment.center,
-              child: Text(_weekdays[day.weekday - 1], style: Palette.display(size: 16, color: Palette.inkSoft)),
+              child: Text(weekdayShort[day.weekday - 1], style: Palette.display(size: 16, color: Palette.inkSoft)),
             ),
             const SizedBox(height: 6),
           ],
