@@ -82,6 +82,7 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
   final ValueNotifier<double> _time = ValueNotifier(0);
   final Map<int, double> _landAt = {}; // tube → time of last landing
   final List<_Spark> _sparks = [];
+  double _pickyNoteAt = -10;
   double _shakeAt = -10; // screen shake start
   final _rnd = math.Random();
 
@@ -152,7 +153,7 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
     if (_pour.isAnimating || _lift.isAnimating || _shake.isAnimating || _glow.isAnimating || _win.isAnimating) {
       return true;
     }
-    if (_sparks.isNotEmpty || t - _shakeAt < 0.4) return true;
+    if (_sparks.isNotEmpty || t - _shakeAt < 0.4 || t - _pickyNoteAt < 1.7) return true;
     for (final at in _landAt.values) {
       if (t - at < 0.9) return true;
     }
@@ -297,7 +298,13 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
       _pour.stop();
       _finishPour();
     }
-    final out = PerfLog.time('game: move + save', () => widget.game.tap(tube));
+    final g = widget.game;
+    final from = g.selected;
+    final wrongForPicky =
+        from != null && g.board.isPicky(tube) && from != tube && g.board.topColor(from) != g.board.rules.pickyColor;
+    final out = PerfLog.time('game: move + save', () => g.tap(tube));
+    // Say why the picky tube said no: it only takes its own color.
+    if (wrongForPicky && out is Invalid) _pickyNoteAt = _now;
     _announce(out);
     switch (out) {
       case Selected(:final tube):
@@ -437,6 +444,7 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
                         landAt: _landAt,
                         sparks: _sparks,
                         shakeAt: _shakeAt,
+                        pickyNoteAt: _pickyNoteAt,
                         lookTube: _pending?.move.to ?? game.selected,
                         breathe: widget.breathe,
                         idle: _ticker.muted,
