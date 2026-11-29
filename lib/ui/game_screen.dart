@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,6 +20,8 @@ import 'perf.dart';
 import 'palette.dart';
 import 'sky.dart';
 import '../services/friends.dart';
+import '../services/gallery.dart';
+import '../services/league.dart';
 import '../services/link.dart';
 import '../services/puzzles.dart';
 import '../services/reactions.dart';
@@ -33,6 +36,7 @@ import 'social.dart';
 import 'perf_log.dart';
 import 'streak.dart';
 import 'tutorial.dart';
+import 'gallery.dart';
 import 'game_widgets.dart';
 import 'settings_sheet.dart';
 import 'warmup.dart';
@@ -113,6 +117,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   late final Puzzles _puzzles = Puzzles(widget.storage);
   late final Friends _friends = Friends(widget.storage);
   late final Reactions _reactions = Reactions(widget.storage);
+  late final Groups _groups = Groups(widget.storage);
+  late final League _league = League(widget.storage, _friends, _puzzles);
   Reaction? _incomingReaction;
   final _confetti = ConfettiController();
   GameController? get _game => _inUnwind ? _unwind : (_archive ?? _daily);
@@ -180,7 +186,15 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       unawaited(widget.storage.setSeenHowTo());
       await showCozySheet(context, const HowToSheet());
     }
-    if (fromFriend != null) _toastFriend(fromFriend, puzzle.number);
+    final joined = _joinedToast;
+    if (joined != null) {
+      _joinedToast = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) showToast(context, joined, icon: Icons.groups_rounded, duration: const Duration(seconds: 6));
+      });
+    } else if (fromFriend != null) {
+      _toastFriend(fromFriend, puzzle.number);
+    }
     final x = _incomingReaction;
     if (x != null) {
       _incomingReaction = null;
@@ -190,15 +204,24 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   bool _tookIncoming = false;
 
+  /// "You joined Family", shown once the screen is up.
+  String? _joinedToast;
+
   /// Saves the friend's result from the link that opened the app.
   Future<FriendResult?> _takeIncoming(int today) async {
     if (_tookIncoming) return null;
     _tookIncoming = true;
     final r = FriendResult.decode(widget.incomingResult);
     final x = Reaction.decode(incomingReactionParam());
+    final join = incomingJoinParam();
     clearIncomingParam();
     if (x != null && x.number <= today && await _reactions.receive(x, today: today)) _incomingReaction = x;
+    if (join != null) {
+      final said = await _takeLink(null, join);
+      if (said != null) _joinedToast = said;
+    }
     if (r == null || r.number > today) return null;
+    await _groups.noteResult(r);
     final added = await _friends.add(r, today: today);
     return added ? r : null;
   }
@@ -323,6 +346,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
             attempts: d.attempts,
             streak: widget.storage.stats.currentStreak(d.puzzle.number),
             path: d.history,
+            groups: _groups.ids,
           ).encode(),
         ),
       );
@@ -335,6 +359,71 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (r == ShareOutcome.copied && mounted) {
       showToast(context, 'Copied. Paste it in your group chat!', icon: Icons.content_copy_rounded);
     }
+  }
+
+  /// Shares a group's invite, with your result today if you have one.
+  Future<void> _inviteGroup(Group g) async {
+    final name = await ensureName(context, widget.storage);
+    final d = _daily;
+    final mine = d != null && d.status == GameStatus.won
+        ? FriendResult(
+            name: name.isEmpty ? 'A friend' : name,
+            number: d.puzzle.number,
+            moves: d.movesUsed,
+            attempts: d.attempts,
+            streak: widget.storage.stats.currentStreak(d.puzzle.number),
+            path: d.history,
+            groups: _groups.ids,
+          ).encode()
+        : null;
+    final link = groupLink(g.invite(name), result: mine);
+    Analytics.send('Group.invited');
+    final r = await shareResult(
+      'Join our Daily Sort group "${g.name}": one cozy color puzzle a day, and we compare on our own board. $link',
+    );
+    if (r == ShareOutcome.copied && mounted) {
+      showToast(context, 'Invite copied. Paste it in the ${g.name} chat!', icon: Icons.content_copy_rounded);
+    }
+  }
+
+  /// Phones: a friend's link opens the web, so it can be pasted in here.
+  Future<String?> _pasteLink() async {
+    final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '';
+    final match = RegExp(r'https?://\S+').firstMatch(text);
+    final q = match == null ? null : Uri.tryParse(match.group(0)!)?.queryParameters;
+    final said = q == null ? null : await _takeLink(q['r'], q['join']);
+    if (!mounted) return said;
+    showToast(
+      context,
+      said ?? 'Copy a friend\'s Daily Sort link first, then tap Paste.',
+      icon: said == null ? Icons.content_paste_off_rounded : Icons.check_circle_rounded,
+    );
+    return said;
+  }
+
+  /// Saves a friend's result and/or joins a group from a link. Returns a
+  /// line saying what happened, or null if nothing did.
+  Future<String?> _takeLink(String? result, String? join) async {
+    final today = _today;
+    String? said;
+    final invite = Group.decodeInvite(join);
+    if (invite != null) {
+      final (g, inviter) = invite;
+      if (await _groups.join(g)) {
+        Analytics.send('Group.joined');
+        said =
+            'You joined ${g.name}${inviter.isEmpty ? '' : ' with $inviter'}. Share your result to show up on its board.';
+      } else {
+        said = 'You\'re in ${Groups.max} groups already. Leave one to join ${g.name}.';
+      }
+    }
+    final r = FriendResult.decode(result);
+    if (r != null && r.number <= today) {
+      await _groups.noteResult(r);
+      if (await _friends.add(r, today: today)) said ??= '${r.name}\'s result is on your board.';
+    }
+    if (mounted) setState(() {});
+    return said;
   }
 
   void _openFriends() {
@@ -350,10 +439,25 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         onInvite: _shareToFriends,
         reactions: _reactions,
         onReact: _react,
+        groups: _groups,
+        league: _league,
+        onInviteGroup: _inviteGroup,
+        onPasteLink: kIsWeb ? null : _pasteLink,
       ),
     ).then((_) {
       if (mounted) setState(() {});
     });
+  }
+
+  late final Gallery _gallery = Gallery(widget.storage, _puzzles);
+
+  void _openGallery() {
+    if (Navigator.of(context).canPop()) Navigator.of(context).pop();
+    Analytics.send('Gallery.opened');
+    showCozySheet(
+      context,
+      GallerySheet(gallery: _gallery, storage: widget.storage, today: _today, onPastPuzzles: _openArchive),
+    );
   }
 
   void _openArchive() {
@@ -664,6 +768,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         onShareToFriends: _shareToFriends,
         onArchive: _openArchive,
         onPlus: _openPaywall,
+        onGallery: _openGallery,
       ),
     );
   }
@@ -723,6 +828,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
             onPlay: _playFromHome,
             onUnwind: () => _setMode(true),
             onArchive: _openArchive,
+            onGallery: _openGallery,
             onExtras: _openShop,
             onStats: () => _openResults(statsOnly: _daily?.status != GameStatus.won),
             onSettings: _openSettings,

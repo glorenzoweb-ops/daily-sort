@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../services/analytics.dart';
+import '../services/gallery.dart';
 import '../services/storage.dart';
 import 'board.dart';
 import 'daily.dart';
@@ -50,6 +51,22 @@ class PourInfo {
   final int destSlot; // height the first ball landed at
   final bool completedTube;
   const PourInfo(this.move, this.color, this.count, this.destSlot, this.completedTube);
+}
+
+/// The pours of [moves] played from [start], with what the song and painting
+/// need. Stops at a move that doesn't fit.
+List<PourInfo> poursFor(BoardState start, List<Move> moves) {
+  final out = <PourInfo>[];
+  var b = start;
+  for (final m in moves) {
+    if (!b.canPour(m.from, m.to)) break;
+    final n = b.pourCount(m.from, m.to);
+    final color = b.topColor(m.from)!;
+    final slot = b.tubes[m.to].length;
+    b = b.apply(m);
+    out.add(PourInfo(m, color, n, slot, b.isTubeComplete(m.to)));
+  }
+  return out;
 }
 
 class GameController extends ChangeNotifier {
@@ -246,18 +263,7 @@ class GameController extends ChangeNotifier {
   }
 
   /// Every pour so far, with what the song and painting need.
-  List<PourInfo> get pours {
-    final out = <PourInfo>[];
-    var b = puzzle.start;
-    for (final m in history) {
-      final n = b.pourCount(m.from, m.to);
-      final color = b.topColor(m.from)!;
-      final slot = b.tubes[m.to].length;
-      b = b.apply(m);
-      out.add(PourInfo(m, color, n, slot, b.isTubeComplete(m.to)));
-    }
-    return out;
-  }
+  List<PourInfo> get pours => poursFor(puzzle.start, history);
 
   /// Saves the moves so far. Not right away: writing goes through the phone's
   /// settings store on the main thread, so it waits until the pour has landed
@@ -328,6 +334,8 @@ class GameController extends ChangeNotifier {
       ..attempts = attempts
       ..moves = List.of(history);
     storage.saveDay(puzzle.number, r);
+    // The painting, for the gallery.
+    storage.setArt(puzzle.number, encodeArt(puzzle.start.tubeCount, pours));
     if (archive) {
       Analytics.send('Archive.solved', {'puzzle': puzzle.number, 'stars': starsFor(history.length, puzzle.par)});
       return;

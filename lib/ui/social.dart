@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../game/daily.dart';
 import '../services/friends.dart';
+import '../services/league.dart';
 import '../services/reactions.dart';
 import '../services/share.dart';
 import '../services/storage.dart';
 import 'duel.dart';
+import 'groups.dart';
 import 'palette.dart';
 import 'sheets.dart';
 import 'squish.dart';
@@ -253,6 +255,17 @@ class FriendsSheet extends StatefulWidget {
   /// Sends a friend a reaction to today's result.
   final Future<void> Function(BoardEntry friend, int emoji) onReact;
 
+  /// Your groups, and the weekly league.
+  final Groups groups;
+  final League league;
+
+  /// Shares a group's invite link.
+  final Future<void> Function(Group group) onInviteGroup;
+
+  /// Reads a friend's link from the clipboard (phones, where links open the
+  /// web). Null on the web. Returns what it added, for the toast.
+  final Future<String?> Function()? onPasteLink;
+
   const FriendsSheet({
     super.key,
     required this.storage,
@@ -262,6 +275,10 @@ class FriendsSheet extends StatefulWidget {
     required this.onInvite,
     required this.reactions,
     required this.onReact,
+    required this.groups,
+    required this.league,
+    required this.onInviteGroup,
+    this.onPasteLink,
     this.puzzle,
   });
 
@@ -289,49 +306,173 @@ class _FriendsSheetState extends State<FriendsSheet> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final today = widget.friends.forDay(widget.today);
-    final rows = rankDay(today, me: widget.me);
-    final waiting = widget.friends.names
-        .where((n) => !today.any((r) => r.name.toLowerCase() == n.toLowerCase()))
-        .toList();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SheetTitle('Friends today'),
-        const SizedBox(height: 6),
-        Text(
-          widget.me == null && today.isNotEmpty
-              ? 'Solve today\'s puzzle to take your place.'
-              : 'Fewest moves wins. Tap a friend to watch both solves side by side.',
+  /// The group whose board is showing (null: everyone).
+  String? _groupId;
+  bool _week = false;
+  Future<(List<LeagueRow>, (LeagueRow, int)?)>? _weekRows;
+
+  Group? get _group => _groupId == null ? null : widget.groups.byId(_groupId!);
+
+  void _loadWeek() {
+    final g = _group;
+    _weekRows = () async {
+      final rows = await widget.league.week(widget.today, group: g);
+      final last = await widget.league.lastWinner(widget.today, group: g);
+      return (rows, last);
+    }();
+  }
+
+  void _select(String? id) => setState(() {
+    _groupId = id;
+    if (_week) _loadWeek();
+  });
+
+  Future<void> _newGroup() async {
+    final name = await askGroupName(context);
+    if (name == null || !mounted) return;
+    final g = await widget.groups.create(name);
+    if (g == null || !mounted) return;
+    _select(g.id);
+    await widget.onInviteGroup(g);
+  }
+
+  Future<void> _members(Group g) async {
+    final picked = await pickMembers(context, g, widget.friends.names);
+    if (picked == null) return;
+    await widget.groups.setMembers(g.id, picked);
+    if (mounted) _select(g.id);
+  }
+
+  Future<void> _leave(Group g) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: Palette.card,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        title: Text('Leave ${g.name}?', textAlign: TextAlign.center, style: Palette.display(size: 22)),
+        content: Text(
+          'Its board goes away on this phone. Your friends stay on Everyone.',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Palette.inkSoft),
         ),
-        const SizedBox(height: 14),
-        if (rows.isEmpty)
-          const _EmptyBoard()
-        else
-          for (var i = 0; i < rows.length; i++)
-            BoardRow(
-              onTap: _duelFor(rows[i]),
-              rank: i + 1,
-              e: rows[i],
-              received: rows[i].isMe ? widget.reactions.forDay(widget.today) : const [],
-              sent: rows[i].isMe ? null : widget.reactions.sentTo(rows[i].name, widget.today),
-              onReact: rows[i].isMe
-                  ? null
-                  : (emoji) async {
-                      await widget.onReact(rows[i], emoji);
-                      if (mounted) setState(() {});
-                    },
+        actionsAlignment: MainAxisAlignment.spaceBetween,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(
+              'Stay',
+              style: TextStyle(fontWeight: FontWeight.w800, color: Palette.inkSoft),
             ),
-        if (waiting.isNotEmpty) ...[
-          const SizedBox(height: 12),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text(
+              'Leave',
+              style: TextStyle(fontWeight: FontWeight.w900, color: Palette.danger),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await widget.groups.leave(g.id);
+    if (mounted) _select(null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final group = _group;
+    bool inGroup(String name) => group == null || group.has(name);
+    final today = widget.friends.forDay(widget.today).where((r) => inGroup(r.name)).toList();
+    final rows = rankDay(today, me: widget.me);
+    final waiting = (group?.members ?? widget.friends.names)
+        .where((n) => !today.any((r) => r.name.toLowerCase() == n.toLowerCase()))
+        .toList();
+    final soft = TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Palette.inkSoft);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SheetTitle(group?.name ?? (_week ? 'Friends this week' : 'Friends today')),
+        const SizedBox(height: 12),
+        GroupChips(groups: widget.groups.all, selected: _groupId, onSelect: _select, onNew: _newGroup),
+        const SizedBox(height: 10),
+        BoardSwitch(
+          week: _week,
+          onChanged: (w) => setState(() {
+            _week = w;
+            if (w) _loadWeek();
+          }),
+        ),
+        const SizedBox(height: 12),
+        if (_week)
+          FutureBuilder(
+            future: _weekRows,
+            builder: (context, snap) {
+              final d = snap.data;
+              if (d == null) {
+                return const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Center(child: CircularProgressIndicator(color: Palette.gold)),
+                );
+              }
+              return LeagueView(rows: d.$1, lastWinner: d.$2, daysSoFar: dayForNumber(widget.today).weekday);
+            },
+          )
+        else ...[
           Text(
-            'Waiting on ${waiting.take(4).join(', ')}${waiting.length > 4 ? ' and ${waiting.length - 4} more' : ''}',
+            widget.me == null && today.isNotEmpty
+                ? 'Solve today\'s puzzle to take your place.'
+                : 'Fewest moves wins. Tap a friend to watch both solves side by side.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Palette.inkSoft),
+            style: soft,
+          ),
+          const SizedBox(height: 10),
+          if (rows.isEmpty)
+            group == null ? const _EmptyBoard() : _EmptyGroup(group)
+          else
+            for (var i = 0; i < rows.length; i++)
+              BoardRow(
+                onTap: _duelFor(rows[i]),
+                rank: i + 1,
+                e: rows[i],
+                received: rows[i].isMe ? widget.reactions.forDay(widget.today) : const [],
+                sent: rows[i].isMe ? null : widget.reactions.sentTo(rows[i].name, widget.today),
+                onReact: rows[i].isMe
+                    ? null
+                    : (emoji) async {
+                        await widget.onReact(rows[i], emoji);
+                        if (mounted) setState(() {});
+                      },
+              ),
+          if (waiting.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(
+              'Waiting on ${waiting.take(4).join(', ')}${waiting.length > 4 ? ' and ${waiting.length - 4} more' : ''}',
+              textAlign: TextAlign.center,
+              style: soft.copyWith(fontSize: 13),
+            ),
+          ],
+        ],
+        if (group != null) ...[
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: SmallButton(
+                  label: 'Invite',
+                  icon: Icons.person_add_alt_1_rounded,
+                  onTap: () => widget.onInviteGroup(group),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: SmallButton(label: 'Members', icon: Icons.group_rounded, onTap: () => _members(group)),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: SmallButton(label: 'Leave', icon: Icons.logout_rounded, onTap: () => _leave(group)),
+              ),
+            ],
           ),
         ],
         const SizedBox(height: 18),
@@ -343,6 +484,17 @@ class _FriendsSheetState extends State<FriendsSheet> {
             if (mounted) setState(() => _name.text = widget.storage.myName);
           },
         ),
+        if (widget.onPasteLink != null) ...[
+          const SizedBox(height: 8),
+          SmallButton(
+            label: 'Paste a friend\'s link',
+            icon: Icons.content_paste_rounded,
+            onTap: () async {
+              await widget.onPasteLink!();
+              if (mounted) setState(() {});
+            },
+          ),
+        ],
         const SizedBox(height: 16),
         Row(
           children: [
@@ -376,6 +528,27 @@ class _FriendsSheetState extends State<FriendsSheet> {
       ],
     );
   }
+}
+
+class _EmptyGroup extends StatelessWidget {
+  final Group group;
+  const _EmptyGroup(this.group);
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(18),
+    decoration: BoxDecoration(color: Palette.background, borderRadius: BorderRadius.circular(20)),
+    child: Column(
+      children: [
+        const Text('🏡', style: TextStyle(fontSize: 34)),
+        const SizedBox(height: 6),
+        Text(
+          'Send the ${group.name} link to the group chat. Whoever joins and shares a result lands on this board.',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 14, height: 1.35, fontWeight: FontWeight.w700, color: Palette.ink),
+        ),
+      ],
+    ),
+  );
 }
 
 class _EmptyBoard extends StatelessWidget {

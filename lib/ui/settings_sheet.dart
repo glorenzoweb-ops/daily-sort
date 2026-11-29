@@ -172,6 +172,23 @@ class _SettingsSheetState extends State<SettingsSheet> {
         const SizedBox(height: 4),
         SwitchListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+          title: Text('True black', style: _title),
+          value: widget.appearance.trueBlack,
+          activeThumbColor: Palette.gold,
+          onChanged: (v) {
+            widget.appearance.setTrueBlack(v);
+            setState(() {});
+          },
+        ),
+        Text(
+          widget.appearance.choice == ThemeChoice.light
+              ? 'Pure black in dark mode, for OLED screens. Pick Dark or Auto to see it.'
+              : 'Pure black in dark mode. On OLED screens those pixels switch off, which saves battery.',
+          style: _note,
+        ),
+        const SizedBox(height: 4),
+        SwitchListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 4),
           title: Text('Colorblind mode', style: _title),
           subtitle: Padding(
             padding: const EdgeInsets.only(top: 6),

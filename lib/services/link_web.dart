@@ -18,14 +18,24 @@ String? incomingReactionParam() {
   }
 }
 
+/// The `join` parameter (an invite to a group), if any.
+String? incomingJoinParam() {
+  try {
+    return Uri.base.queryParameters['join'];
+  } catch (_) {
+    return null;
+  }
+}
+
 /// Removes `?r=...` from the address bar so a reload doesn't re-add it.
 void clearIncomingParam() {
   try {
     final u = Uri.base;
-    if (!u.queryParameters.containsKey('r') && !u.queryParameters.containsKey('x')) return;
+    if (!['r', 'x', 'join'].any(u.queryParameters.containsKey)) return;
     final q = Map<String, String>.of(u.queryParameters)
       ..remove('r')
-      ..remove('x');
+      ..remove('x')
+      ..remove('join');
     final query = q.isEmpty ? '' : '?${Uri(queryParameters: q).query}';
     final clean = '${u.path}$query${u.hasFragment ? '#${u.fragment}' : ''}';
     web.window.history.replaceState(null, '', clean);
