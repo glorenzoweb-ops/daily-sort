@@ -10,6 +10,8 @@ import 'package:daily_sort/services/puzzles.dart';
 import 'package:daily_sort/services/storage.dart';
 import 'package:daily_sort/ui/palette.dart';
 import 'package:daily_sort/services/reactions.dart';
+import 'package:daily_sort/services/premium.dart';
+import 'package:daily_sort/ui/archive.dart';
 import 'package:daily_sort/ui/social.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -161,6 +163,37 @@ void main() {
     }
     expect(find.text('Your week'), findsOneWidget);
     expect(find.text('Ana'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.binding.setSurfaceSize(null);
+  });
+
+  testWidgets('My puzzles shows paintings and counts the days to fill', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 2400));
+    late Storage s;
+    await tester.runAsync(() async {
+      s = await fresh();
+      const pours = [PourInfo(Move(0, 2), 3, 2, 1, false)];
+      await s.saveDay(5, DayRecord(solved: true, solvedMoves: 10, par: 10, moves: const [Move(0, 2)]));
+      await s.setArt(5, encodeArt(6, pours));
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: ArchiveSheet(
+              today: 6,
+              storage: s,
+              premium: ComingSoonPremium(),
+              gallery: Gallery(s, Puzzles(s)),
+              onPick: (_) {},
+              onUnlock: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('My puzzles'), findsOneWidget);
+    expect(find.text('1 painting · 4 days to fill'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.binding.setSurfaceSize(null);
   });

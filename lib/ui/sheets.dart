@@ -250,9 +250,6 @@ class ResultSheet extends StatefulWidget {
   final VoidCallback onArchive;
   final VoidCallback onPlus;
 
-  /// Opens the painting gallery (no button when null).
-  final VoidCallback? onGallery;
-
   const ResultSheet({
     super.key,
     required this.game,
@@ -266,7 +263,6 @@ class ResultSheet extends StatefulWidget {
     this.friends = const [],
     this.me,
     this.showResult = true,
-    this.onGallery,
   });
 
   @override
@@ -552,7 +548,7 @@ class _ResultSheetState extends State<ResultSheet> {
         Row(
           children: [
             Expanded(
-              child: SmallButton(label: 'Past puzzles', icon: Icons.calendar_month_rounded, onTap: widget.onArchive),
+              child: SmallButton(label: 'My puzzles', icon: Icons.brush_rounded, onTap: widget.onArchive),
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -560,10 +556,6 @@ class _ResultSheetState extends State<ResultSheet> {
             ),
           ],
         ),
-        if (widget.onGallery != null && !g.puzzle.isPractice) ...[
-          const SizedBox(height: 8),
-          SmallButton(label: 'My paintings', icon: Icons.brush_rounded, onTap: widget.onGallery!),
-        ],
         const SizedBox(height: 22),
         if (solved && !g.puzzle.isPractice && !g.archive) ...[
           Text(

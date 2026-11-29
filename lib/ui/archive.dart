@@ -1,21 +1,27 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../game/daily.dart';
+import '../services/gallery.dart';
 import '../services/links.dart';
 import '../services/premium.dart';
 import '../services/reminders.dart';
 import '../services/storage.dart';
+import 'gallery.dart';
 import 'palette.dart';
 import 'sheets.dart';
+import 'solve_art.dart';
 import 'squish.dart';
 import 'toast.dart';
 
-/// Every past daily puzzle, with your stars on the ones you solved. The last
-/// few days are free; the rest is Daily Sort+.
-class ArchiveSheet extends StatelessWidget {
+/// My puzzles: every daily so far. A solved day shows its painting and
+/// stars, and opens to the painting redrawing itself with its song. An
+/// unsolved day is an empty frame to fill: the last few are free, the rest
+/// is Daily Sort+.
+class ArchiveSheet extends StatefulWidget {
   final int today;
   final Storage storage;
   final PremiumService premium;
+  final Gallery gallery;
   final ValueChanged<int> onPick;
   final VoidCallback onUnlock;
 
@@ -24,35 +30,97 @@ class ArchiveSheet extends StatelessWidget {
     required this.today,
     required this.storage,
     required this.premium,
+    required this.gallery,
     required this.onPick,
     required this.onUnlock,
   });
 
   @override
+  State<ArchiveSheet> createState() => _ArchiveSheetState();
+}
+
+class _ArchiveSheetState extends State<ArchiveSheet> {
+  final _paintings = <int, Painting>{};
+
+  @override
+  void initState() {
+    super.initState();
+    for (var n = widget.today; n >= 1; n--) {
+      final p = widget.gallery.saved(n);
+      if (p != null) _paintings[n] = p;
+    }
+    _paintMissing();
+  }
+
+  /// Solves from before paintings were saved are painted again from their
+  /// moves, one at a time, newest first.
+  Future<void> _paintMissing() async {
+    for (var n = widget.today; n >= 1; n--) {
+      if (_paintings.containsKey(n) || !widget.gallery.solved(n)) continue;
+      try {
+        final p = await widget.gallery.load(n);
+        if (!mounted) return;
+        if (p != null) setState(() => _paintings[n] = p);
+      } catch (_) {}
+    }
+  }
+
+  void _openPainting(int n) {
+    final p = _paintings[n];
+    if (p == null) return widget.onPick(n);
+    final r = widget.storage.day(n);
+    showCozySheet<void>(
+      context,
+      PaintingSheet(
+        painting: p,
+        moves: r?.solvedMoves,
+        par: r?.par,
+        onOpen: () {
+          Navigator.of(context).pop();
+          widget.onPick(n);
+        },
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final today = widget.today, storage = widget.storage, premium = widget.premium;
+    final solvedToday = storage.day(today)?.solved ?? false;
+    // Today shows here once it's solved (before that it's on the main screen).
+    final days = [if (solvedToday) today, for (var n = today - 1; n >= 1; n--) n];
     final past = [for (var n = today - 1; n >= 1; n--) n];
-    final solvedCount =
-        past.where((n) => storage.day(n)?.solved ?? false).length + (storage.day(today)?.solved ?? false ? 1 : 0);
+    final painted = days.where((n) => storage.day(n)?.solved ?? false).length;
+    final toFill = past.where((n) => !(storage.day(n)?.solved ?? false)).length;
     // Puzzles you already played stay open: they're yours.
     bool isLocked(int n) => archiveLocked(n, today, premium) && storage.day(n) == null;
     final locked = past.where(isLocked).length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SheetTitle('Past puzzles'),
+        const SheetTitle('My puzzles'),
         const SizedBox(height: 6),
         Text(
-          'Solved: $solvedCount of $today',
+          [
+            '$painted ${painted == 1 ? 'painting' : 'paintings'}',
+            if (toFill > 0) '$toFill ${toFill == 1 ? 'day' : 'days'} to fill',
+          ].join(' · '),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Palette.inkSoft),
         ),
+        const SizedBox(height: 4),
+        Text(
+          'Every daily you solve paints a picture. Tap one to watch it again.',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Palette.inkSoft),
+        ),
         const SizedBox(height: 14),
-        if (past.isEmpty)
+        if (days.isEmpty)
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(color: Palette.background, borderRadius: BorderRadius.circular(20)),
             child: Text(
-              'The archive starts tomorrow. Every day\'s puzzle will wait for you here.',
+              'Solve today\'s puzzle to hang your first painting. Every day\'s puzzle will wait for you here.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 15, height: 1.35, fontWeight: FontWeight.w700, color: Palette.ink),
             ),
@@ -64,14 +132,17 @@ class ArchiveSheet extends StatelessWidget {
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 10,
             crossAxisSpacing: 10,
-            childAspectRatio: 1.18,
+            childAspectRatio: 0.95,
             children: [
-              for (final n in past)
+              for (final n in days)
                 _Tile(
                   number: n,
                   record: storage.day(n),
+                  painting: _paintings[n],
                   locked: isLocked(n),
-                  onTap: () => isLocked(n) ? onUnlock() : onPick(n),
+                  onTap: () => isLocked(n)
+                      ? widget.onUnlock()
+                      : ((storage.day(n)?.solved ?? false) ? _openPainting(n) : widget.onPick(n)),
                 ),
             ],
           ),
@@ -79,9 +150,9 @@ class ArchiveSheet extends StatelessWidget {
           const SizedBox(height: 16),
           PlusBanner(
             text: locked > 0
-                ? 'Unlock $locked more ${locked == 1 ? 'puzzle' : 'puzzles'} with Daily Sort+'
+                ? 'Fill $locked more ${locked == 1 ? 'day' : 'days'} with Daily Sort+'
                 : 'The last $freeArchiveDays days are free. Daily Sort+ keeps every puzzle forever.',
-            onTap: onUnlock,
+            onTap: widget.onUnlock,
           ),
         ],
       ],
@@ -92,9 +163,16 @@ class ArchiveSheet extends StatelessWidget {
 class _Tile extends StatelessWidget {
   final int number;
   final DayRecord? record;
+  final Painting? painting;
   final bool locked;
   final VoidCallback onTap;
-  const _Tile({required this.number, required this.record, required this.locked, required this.onTap});
+  const _Tile({
+    required this.number,
+    required this.record,
+    required this.painting,
+    required this.locked,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -125,7 +203,7 @@ class _Tile extends StatelessWidget {
                     children: [
                       Opacity(
                         opacity: locked ? 0.55 : 1,
-                        child: _TileFace(day: day, record: record),
+                        child: _TileFace(day: day, record: record, painting: painting),
                       ),
                       if (locked)
                         Center(
@@ -489,7 +567,8 @@ class _PlanCard extends StatelessWidget {
 class _TileFace extends StatelessWidget {
   final DateTime day;
   final DayRecord? record;
-  const _TileFace({required this.day, required this.record});
+  final Painting? painting;
+  const _TileFace({required this.day, required this.record, this.painting});
 
   static const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -499,6 +578,7 @@ class _TileFace extends StatelessWidget {
     final solved = r?.solved ?? false;
     final par = r?.par, moves = r?.solvedMoves;
     final stars = !solved || par == null || moves == null ? 0 : (moves <= par ? 3 : (moves == par + 1 ? 2 : 1));
+    final p = painting;
     return Container(
       decoration: BoxDecoration(
         color: solved ? Palette.picked : Palette.background,
@@ -507,15 +587,52 @@ class _TileFace extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(_weekdays[day.weekday - 1], style: Palette.display(size: 22)),
-          const SizedBox(height: 4),
+          if (solved)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(6, 6, 6, 2),
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: p == null
+                      // Being painted again from the saved moves.
+                      ? Center(
+                          child: SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Palette.inkSoft),
+                          ),
+                        )
+                      : CustomPaint(
+                          painter: SolveArtPainter(pours: p.pours, tubeCount: p.tubeCount, showGuides: false),
+                        ),
+                ),
+              ),
+            )
+          else ...[
+            // An empty frame, waiting to be filled.
+            Container(
+              width: 54,
+              height: 54,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Palette.card,
+                border: Border.all(color: Palette.line, width: 1.5),
+              ),
+              alignment: Alignment.center,
+              child: Text(_weekdays[day.weekday - 1], style: Palette.display(size: 16, color: Palette.inkSoft)),
+            ),
+            const SizedBox(height: 6),
+          ],
           if (solved && stars == 0)
             const Text(
               '✓',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFF1F9A7A)),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF1F9A7A)),
             )
-          else
-            _Stars(count: stars, size: 16),
+          else if (solved)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: _Stars(count: stars, size: 15),
+            ),
         ],
       ),
     );
