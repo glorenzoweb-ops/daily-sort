@@ -53,43 +53,6 @@ Future<Float32List> synthPadAsync([Future<void> Function()? pause]) async {
   return normalize(out, rms: 0.05, peak: 0.6);
 }
 
-/// A wind chime tuned to the high pour notes: a few bell strikes that ring
-/// out. [variant] picks a different pattern.
-Float32List synthChime(int variant) {
-  final r = math.Random(variant * 31 + 5);
-  final n = (sampleRate * 3.0).round();
-  final out = Float32List(n);
-  const partials = [1.0, 2.0, 3.01, 4.17];
-  const amps = [1.0, 0.35, 0.18, 0.08];
-  var at = 0.0;
-  for (var s = 0; s < 5; s++) {
-    final f = scale[5 + r.nextInt(5)];
-    final amp = 0.5 + r.nextDouble() * 0.5;
-    final start = (at * sampleRate).round();
-    // Each partial is a decaying oscillator stepped by rotation, which is
-    // ~10x cheaper than calling sin() and exp() for every sample.
-    for (var p = 0; p < partials.length; p++) {
-      final dw = 2 * math.pi * f * partials[p] / sampleRate;
-      final decay = math.exp(-(1.6 + p * 1.4) / sampleRate);
-      final cs = math.cos(dw) * decay, sn = math.sin(dw) * decay;
-      var x = amp * amps[p], y = 0.0;
-      for (var i = start; i < n; i++) {
-        final k = i - start;
-        out[i] += k < 132 ? y * k / 132 : y; // 3 ms attack
-        final nx = x * cs - y * sn;
-        y = x * sn + y * cs;
-        x = nx;
-      }
-    }
-    at += 0.12 + r.nextDouble() * 0.3;
-  }
-  // Fade the very end so nothing clicks.
-  for (var i = n - 2000; i < n; i++) {
-    out[i] *= (n - i) / 2000;
-  }
-  return normalize(out, peak: 0.35);
-}
-
 /// The solve, when a soundscape or music is on: a warm chord rolled upward
 /// on the music's felt notes (C4 E4 G4 C5 E5), like a sigh of relief. It
 /// replaced a synthesized birdsong whose 3 to 4 kHz chirps sounded shrill on

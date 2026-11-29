@@ -7,15 +7,16 @@ import 'package:material_ui/material_ui.dart';
 import '../services/analytics.dart';
 import '../services/backup.dart';
 import '../services/feedback.dart';
+import '../services/reminders.dart';
+import '../services/share.dart';
 import '../services/sound.dart';
 import '../services/sound/ambience.dart';
 import '../services/storage.dart';
-import 'palette.dart';
-import 'squish.dart';
-import '../services/reminders.dart';
-import '../services/share.dart';
 import 'appearance.dart';
+import 'palette.dart';
 import 'sheets.dart';
+import 'squish.dart';
+import 'styles.dart';
 import 'toast.dart';
 
 /// Look (light or dark, colorblind mode) and sound (soundscape, music, notes).
@@ -51,7 +52,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
   }
 
   TextStyle get _title => TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Palette.ink);
-  TextStyle get _note => TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Palette.inkSoft);
+  TextStyle get _note => Styles.small;
 
   Widget _switch(String title, String? subtitle, bool value, ValueChanged<bool> onChanged) => SwitchListTile(
     contentPadding: const EdgeInsets.symmetric(horizontal: 4),
@@ -212,11 +213,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
         ],
         Divider(height: 32, color: Palette.line),
         _heading('Sound'),
-        Text(
-          'Pick a soundscape. It softens as your tubes fill.',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Palette.inkSoft),
-        ),
+        Text('Pick a soundscape. It softens as your tubes fill.', textAlign: TextAlign.center, style: Styles.note),
         const SizedBox(height: 18),
         // Three per row; a shorter last row sits in the middle, not with a gap.
         LayoutBuilder(
@@ -258,11 +255,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
           Sounds.setMusicLevel(v);
           widget.storage.setVolume('music', v);
         }, enabled: Sounds.music),
-        Text(
-          'On iPhone, turn off the silent switch to hear sound.',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Palette.inkSoft),
-        ),
+        Text('On iPhone, turn off the silent switch to hear sound.', textAlign: TextAlign.center, style: Styles.tiny),
         Divider(height: 32, color: Palette.line),
         _heading('Comfort'),
         _switch('Vibration', 'A soft tap when you pick and pour', Haptics.enabled, (v) {
@@ -278,7 +271,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
         ),
         _switch(
           'Share results as words',
-          'No emoji squares, so screen readers read it nicely',
+          'No emoji squares, so screen readers can read it',
           plainShareOn(context, widget.storage),
           widget.storage.setPlainShare,
         ),
@@ -397,10 +390,7 @@ class _RestoreDialogState extends State<_RestoreDialog> {
             const SizedBox(height: 4),
             Text('On this device: ${_summary(here)}', style: style.copyWith(color: Palette.inkSoft)),
             const SizedBox(height: 8),
-            Text(
-              'Restoring replaces the progress and settings on this device.',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Palette.inkSoft),
-            ),
+            Text('Restoring replaces the progress and settings on this device.', style: Styles.small),
           ] else if (_text.text.trim().isNotEmpty)
             const Text(
               "That doesn't look like a backup code. Copy the whole code and try again.",
@@ -437,21 +427,18 @@ class _AmbienceTile extends StatelessWidget {
     return Material(
       color: selected ? Palette.picked : Palette.panel,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(Radii.card),
         side: BorderSide(color: selected ? Palette.gold : Palette.line, width: 2),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(Radii.card),
         onTap: onTap,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(ambienceEmoji(ambience), style: const TextStyle(fontSize: 26)),
             const SizedBox(height: 4),
-            Text(
-              ambienceLabel(ambience),
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Palette.ink),
-            ),
+            Text(ambienceLabel(ambience), style: Styles.label),
           ],
         ),
       ),
@@ -474,11 +461,11 @@ class _ThemePicker extends StatelessWidget {
           child: Material(
             color: on ? Palette.picked : Palette.panel,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(Radii.medium),
               side: BorderSide(color: on ? Palette.gold : Palette.line, width: 2),
             ),
             child: InkWell(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(Radii.medium),
               onTap: () => onChanged(c),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
@@ -486,10 +473,7 @@ class _ThemePicker extends StatelessWidget {
                   children: [
                     Icon(icon, color: Palette.ink, size: 22),
                     const SizedBox(height: 2),
-                    Text(
-                      label,
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Palette.ink),
-                    ),
+                    Text(label, style: Styles.labelSmall),
                   ],
                 ),
               ),

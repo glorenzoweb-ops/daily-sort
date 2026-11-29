@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../game/daily.dart';
 import '../game/game_controller.dart';
 import '../services/storage.dart';
+import 'advent.dart' show adventSeason;
 import 'game_widgets.dart' show TwistChip;
 import 'motion.dart';
 import 'palette.dart';
@@ -12,6 +13,7 @@ import 'perf.dart';
 import 'sheets.dart';
 import 'squish.dart';
 import 'streak.dart';
+import 'styles.dart';
 
 /// The calm first screen: a greeting, today's puzzle and one big button.
 /// The sky behind it is the game's own, so it follows the hour.
@@ -28,6 +30,9 @@ class HomeView extends StatefulWidget {
   final VoidCallback onSettings;
   final VoidCallback onHowTo;
   final VoidCallback onStreak;
+
+  /// Opens the advent calendar; shown only in its season.
+  final VoidCallback? onAdvent;
   final DateTime? now;
   const HomeView({
     super.key,
@@ -41,6 +46,7 @@ class HomeView extends StatefulWidget {
     required this.onSettings,
     required this.onHowTo,
     required this.onStreak,
+    this.onAdvent,
     this.now,
   });
 
@@ -88,61 +94,73 @@ class _HomeViewState extends State<HomeView> {
     final d = widget.daily;
     final stats = widget.storage.stats;
     final today = d?.puzzle.number ?? puzzleNumberFor(now);
-    final soft = TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Palette.inkSoft);
+    final soft = Styles.body;
     return LayoutBuilder(
-      builder: (context, box) => SingleChildScrollView(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: box.maxHeight),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-            child: Column(
-              // The content sits in the middle; the icons stay at the bottom.
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const SizedBox.shrink(),
-                Column(
-                  children: [
-                    Text(
-                      greeting(now, widget.storage.myName),
-                      textAlign: TextAlign.center,
-                      style: soft.copyWith(fontSize: 17),
-                    ),
-                    const SizedBox(height: 10),
-                    const SecretTaps(child: DroppingLogo()),
-                    const SizedBox(height: 26),
-                    _TodayCard(game: d, storage: widget.storage, now: now, onPlay: widget.onPlay),
-                    const SizedBox(height: 18),
-                    StreakFlame(
-                      streak: stats.currentStreak(today),
-                      litToday: stats.lastSolvedNumber >= today,
-                      freezes: stats.freezes,
-                      onTap: widget.onStreak,
-                    ),
-                    const SizedBox(height: 10),
-                    WeekDots(storage: widget.storage, today: today, now: now),
-                    const SizedBox(height: 22),
-                    _UnwindCard(solved: widget.storage.practiceSolved, onTap: widget.onUnwind),
-                    if (_yesterday(widget.storage, today) case final y?) ...[
-                      const SizedBox(height: 14),
-                      Text(y, textAlign: TextAlign.center, style: soft.copyWith(fontSize: 14)),
+      builder: (context, box) {
+        // Short phones (iPhone SE): tighter gaps, so everything down to the
+        // bottom icons fits without scrolling.
+        final compact = box.maxHeight < 700;
+        return SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: box.maxHeight),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+              child: Column(
+                // The content sits in the middle; the icons stay at the bottom.
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const SizedBox.shrink(),
+                  Column(
+                    children: [
+                      Text(
+                        greeting(now, widget.storage.myName),
+                        textAlign: TextAlign.center,
+                        style: soft.copyWith(fontSize: 17),
+                      ),
+                      const SizedBox(height: 10),
+                      const SecretTaps(child: DroppingLogo()),
+                      SizedBox(height: compact ? 16 : 26),
+                      _TodayCard(game: d, storage: widget.storage, now: now, onPlay: widget.onPlay),
+                      SizedBox(height: compact ? 12 : 18),
+                      // A brand-new player sees just Play; the flame shows up
+                      // with their first solve.
+                      if (stats.maxStreak > 0 || stats.freezes > 0)
+                        StreakFlame(
+                          streak: stats.currentStreak(today),
+                          litToday: stats.lastSolvedNumber >= today,
+                          freezes: stats.freezes,
+                          onTap: widget.onStreak,
+                        ),
+                      const SizedBox(height: 10),
+                      WeekDots(storage: widget.storage, today: today, now: now),
+                      SizedBox(height: compact ? 14 : 22),
+                      _DoorCard.unwind(solved: widget.storage.practiceSolved, compact: compact, onTap: widget.onUnwind),
+                      if (widget.onAdvent case final open? when adventSeason(now)) ...[
+                        SizedBox(height: compact ? 8 : 10),
+                        _DoorCard.advent(compact: compact, onTap: open),
+                      ],
+                      if (_yesterday(widget.storage, today) case final y?) ...[
+                        const SizedBox(height: 14),
+                        Text(y, textAlign: TextAlign.center, style: soft.copyWith(fontSize: 14)),
+                      ],
                     ],
-                  ],
-                ),
-                const SizedBox(height: 16),
-                _BottomIcons(
-                  items: [
-                    (Icons.brush_rounded, 'My puzzles', widget.onArchive),
-                    (Icons.palette_rounded, 'Extras', widget.onExtras),
-                    (Icons.bar_chart_rounded, 'Stats', widget.onStats),
-                    (Icons.help_outline_rounded, 'How to', widget.onHowTo),
-                    (Icons.tune_rounded, 'Settings', widget.onSettings),
-                  ],
-                ),
-              ],
+                  ),
+                  const SizedBox(height: 16),
+                  _BottomIcons(
+                    items: [
+                      (Icons.brush_rounded, 'My puzzles', widget.onArchive),
+                      (Icons.palette_rounded, 'Extras', widget.onExtras),
+                      (Icons.bar_chart_rounded, 'Stats', widget.onStats),
+                      (Icons.help_outline_rounded, 'How to', widget.onHowTo),
+                      (Icons.tune_rounded, 'Settings', widget.onSettings),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -158,7 +176,7 @@ class _TodayCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final g = game;
-    final soft = TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Palette.inkSoft);
+    final soft = Styles.body;
     final String label;
     final String status;
     if (g == null) {
@@ -291,7 +309,7 @@ class _BottomIcons extends StatelessWidget {
           child: Squish(
             pressedScale: 0.85,
             child: InkWell(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(Radii.medium),
               onTap: onTap,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
@@ -365,13 +383,17 @@ class _DroppingLogoState extends State<DroppingLogo> with SingleTickerProviderSt
         header: true,
         label: 'Daily Sort',
         excludeSemantics: true,
-        child: AnimatedBuilder(
-          animation: _c,
-          builder: (_, _) => Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var i = 0; i < _text.length; i++) _text[i] == ' ' ? const SizedBox(width: 14) : _letter(i, style),
-            ],
+        // Big text sizes shrink the logo to fit instead of spilling over.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: AnimatedBuilder(
+            animation: _c,
+            builder: (_, _) => Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < _text.length; i++) _text[i] == ' ' ? const SizedBox(width: 14) : _letter(i, style),
+              ],
+            ),
           ),
         ),
       ),
@@ -428,11 +450,52 @@ String? _yesterday(Storage storage, int today) {
   return r.moves.isEmpty ? null : 'Yesterday\'s puzzle is still open in the archive';
 }
 
-/// The way into Unwind: a soft card with how many calm puzzles are behind you.
-class _UnwindCard extends StatelessWidget {
-  final int solved;
+/// A soft card that leads somewhere (Unwind, the advent calendar).
+class _DoorCard extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final Color iconBackground;
+  final String title;
+  final String subtitle;
   final VoidCallback onTap;
-  const _UnwindCard({required this.solved, required this.onTap});
+
+  /// Less padding, for short phones.
+  final bool compact;
+  const _DoorCard({
+    required this.icon,
+    required this.iconColor,
+    required this.iconBackground,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    this.compact = false,
+  });
+
+  /// The way into Unwind, with how many calm puzzles are behind you.
+  factory _DoorCard.unwind({required int solved, required VoidCallback onTap, bool compact = false}) => _DoorCard(
+    icon: Icons.spa_rounded,
+    iconColor: const Color(0xFF2E9E78),
+    iconBackground: Palette.dark ? const Color(0xFF1C3A31) : const Color(0xFFDDF2E8),
+    title: 'Unwind',
+    subtitle: solved > 0
+        ? 'Endless calm puzzles · $solved solved'
+        : compact
+        ? 'Endless calm puzzles'
+        : 'Endless calm puzzles, no move limit',
+    onTap: onTap,
+    compact: compact,
+  );
+
+  /// The advent calendar, in its season.
+  factory _DoorCard.advent({required VoidCallback onTap, bool compact = false}) => _DoorCard(
+    icon: Icons.park_rounded,
+    iconColor: const Color(0xFFC8553D),
+    iconBackground: Palette.dark ? const Color(0xFF3A2320) : const Color(0xFFFBE3DC),
+    title: 'Advent calendar',
+    subtitle: 'A cozy puzzle a day, Dec 1 to 24',
+    onTap: onTap,
+    compact: compact,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -442,32 +505,29 @@ class _UnwindCard extends StatelessWidget {
         child: Material(
           color: Palette.card.withValues(alpha: 0.85),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(Radii.card),
             side: BorderSide(color: Palette.line, width: 1.5),
           ),
           child: InkWell(
-            customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+            customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.card)),
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+              padding: EdgeInsets.fromLTRB(16, compact ? 10 : 14, 12, compact ? 10 : 14),
               child: Row(
                 children: [
                   Container(
                     width: 44,
                     height: 44,
-                    decoration: const BoxDecoration(color: Color(0xFFDDF2E8), shape: BoxShape.circle),
-                    child: const Icon(Icons.spa_rounded, color: Color(0xFF2E9E78)),
+                    decoration: BoxDecoration(color: iconBackground, shape: BoxShape.circle),
+                    child: Icon(icon, color: iconColor),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Unwind', style: Palette.display(size: 20)),
-                        Text(
-                          solved == 0 ? 'Endless calm puzzles, no move limit' : 'Endless calm puzzles · $solved solved',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Palette.inkSoft),
-                        ),
+                        Text(title, style: Palette.display(size: 20)),
+                        Text(subtitle, style: Styles.note),
                       ],
                     ),
                   ),

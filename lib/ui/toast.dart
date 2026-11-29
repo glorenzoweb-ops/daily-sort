@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../services/premium.dart';
 import 'palette.dart';
+import 'styles.dart';
 
 /// The one style for every short message at the bottom of the screen: a
 /// floating navy card with rounded corners, an icon (or any small picture)
@@ -20,7 +22,7 @@ SnackBar cozyToast(
     duration: duration,
     elevation: 6,
     margin: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.card)),
     content: Row(
       children: [
         if (lead != null) ...[lead, const SizedBox(width: 12)],
@@ -54,4 +56,14 @@ void showToast(
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(cozyToast(text, icon: icon, leading: leading, color: color, duration: duration, action: action));
+}
+
+/// Says so when a purchase failed for a reason other than cancelling.
+void toastPurchaseFailed(BuildContext context, PremiumService premium) {
+  if (!premium.lastPurchaseFailed || !context.mounted) return;
+  showToast(
+    context,
+    'The purchase didn\'t go through. Please try again in a moment.',
+    icon: Icons.error_outline_rounded,
+  );
 }

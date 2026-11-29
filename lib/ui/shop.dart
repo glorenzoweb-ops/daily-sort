@@ -2,14 +2,15 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../services/sound/kits.dart';
 import '../services/premium.dart';
+import '../services/sound/kits.dart';
 import '../services/storage.dart';
 import 'appearance.dart';
 import 'archive.dart';
 import 'outfits.dart';
 import 'palette.dart';
 import 'squish.dart';
+import 'styles.dart';
 import 'themes.dart';
 import 'toast.dart';
 
@@ -59,7 +60,9 @@ class _ShopSheetState extends State<ShopSheet> {
     }
     setState(() => _buying = p.id);
     final ok = await premium.purchase(p);
-    if (mounted) setState(() => _buying = null);
+    if (!mounted) return ok;
+    setState(() => _buying = null);
+    if (!ok) toastPurchaseFailed(context, premium);
     return ok;
   }
 
@@ -80,7 +83,7 @@ class _ShopSheetState extends State<ShopSheet> {
   @override
   Widget build(BuildContext context) {
     final premium = widget.premium;
-    final note = TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Palette.inkSoft);
+    final note = Styles.small;
     Widget heading(String t) => Padding(
       padding: const EdgeInsets.only(top: 6, bottom: 8),
       child: Text(t, style: Palette.display(size: 20)),
@@ -131,7 +134,7 @@ class _ShopSheetState extends State<ShopSheet> {
           sub: premium.hasAdvent
               ? 'Yours. A new door opens every day, Dec 1 to 24.'
               : 'A cozy puzzle a day, Dec 1 to 24. Door 1 is free. '
-                    '${premium.priceOf(adventPack)} once, or included with Plus.',
+                    '${premium.priceOf(adventPack)} once, or included with Daily Sort+.',
           action: 'Open',
           onTap: widget.onAdvent,
         ),
@@ -145,11 +148,7 @@ class _ShopSheetState extends State<ShopSheet> {
         if (premium.isSupporter)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: Text(
-              '💛 You\'re a supporter. Thank you!',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: Palette.ink),
-            ),
+            child: Text('💛 You\'re a supporter. Thank you!', textAlign: TextAlign.center, style: Styles.title),
           ),
         Row(
           children: [
@@ -200,11 +199,11 @@ class _ThemeRow extends StatelessWidget {
           child: Material(
             color: inUse ? Palette.picked : Palette.panel,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(Radii.card),
               side: BorderSide(color: inUse ? Palette.gold : Palette.line, width: 2),
             ),
             child: InkWell(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(Radii.card),
               onTap: inUse ? null : onTap,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
@@ -222,14 +221,8 @@ class _ThemeRow extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            theme.name,
-                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: Palette.ink),
-                          ),
-                          Text(
-                            '${theme.blurb} · ${SoundKit.byTheme(theme.id).instrument}',
-                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Palette.inkSoft),
-                          ),
+                          Text(theme.name, style: Styles.title),
+                          Text('${theme.blurb} · ${SoundKit.byTheme(theme.id).instrument}', style: Styles.tiny),
                         ],
                       ),
                     ),
@@ -237,7 +230,7 @@ class _ThemeRow extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
                         color: inUse ? Colors.transparent : (owned ? Palette.card : Palette.ink),
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(Radii.medium),
                         border: Border.all(color: inUse ? Colors.transparent : Palette.line),
                       ),
                       child: Text(
@@ -298,10 +291,7 @@ class _TipButton extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text('$emoji $label', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900)),
-                Text(
-                  price,
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Palette.inkSoft),
-                ),
+                Text(price, style: Styles.small),
               ],
             ),
     ),
@@ -362,11 +352,11 @@ class _OutfitChip extends StatelessWidget {
         child: Material(
           color: inUse ? Palette.picked : Palette.panel,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(Radii.medium),
             side: BorderSide(color: inUse ? Palette.gold : Palette.line, width: 2),
           ),
           child: InkWell(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(Radii.medium),
             onTap: inUse ? null : onTap,
             child: SizedBox(
               width: 76,
@@ -379,11 +369,17 @@ class _OutfitChip extends StatelessWidget {
                       child: CustomPaint(size: const Size(44, 50), painter: _OutfitPreview(outfit)),
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      earned ? outfit.label.split(' ').last : '🔒 ${outfit.days} days',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Palette.ink),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        outfit == Outfit.none
+                            ? 'None'
+                            : earned
+                            ? outfit.label.split(' ').last
+                            : '🔒 ${outfit.days} days',
+                        maxLines: 1,
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Palette.ink),
+                      ),
                     ),
                   ],
                 ),
@@ -396,7 +392,7 @@ class _OutfitChip extends StatelessWidget {
   }
 }
 
-/// A plain golden ball wearing [outfit].
+/// A plain golden marble wearing [outfit].
 class _OutfitPreview extends CustomPainter {
   final Outfit outfit;
   _OutfitPreview(this.outfit);

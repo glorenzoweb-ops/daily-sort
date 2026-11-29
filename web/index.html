@@ -42,7 +42,8 @@
   <link rel="icon" type="image/png" href="favicon.png"/>
 
   <title>Daily Sort: one color puzzle a day</title>
-  <meta name="theme-color" content="#FFF7EA">
+  <meta name="theme-color" content="#FFF7EA" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0E1024" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="Daily Sort">
   <meta property="og:description" content="One color-sort puzzle a day, same for everyone. Can you hit par?">
   <meta property="og:image" content="icons/Icon-512.png">
@@ -51,6 +52,10 @@
     html, body { margin: 0; background: #FFF7EA; }
     #splash { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
       font: 800 20px/1 system-ui, sans-serif; color: #8A8070; letter-spacing: .5px; }
+    @media (prefers-color-scheme: dark) {
+      html, body { background: #0E1024; }
+      #splash { color: #A9A3BC; }
+    }
   </style>
   <link rel="manifest" href="manifest.json">
 </head>

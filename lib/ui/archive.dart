@@ -10,6 +10,7 @@ import 'palette.dart';
 import 'sheets.dart';
 import 'solve_art.dart';
 import 'squish.dart';
+import 'styles.dart';
 
 /// My puzzles: every daily so far. A solved day shows its painting and
 /// stars, and opens to the painting redrawing itself with its song. An
@@ -104,19 +105,19 @@ class _ArchiveSheetState extends State<ArchiveSheet> {
             if (toFill > 0) '$toFill ${toFill == 1 ? 'day' : 'days'} to fill',
           ].join(' · '),
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Palette.inkSoft),
+          style: Styles.noteStrong,
         ),
         const SizedBox(height: 4),
         Text(
           'Every daily you solve paints a picture. Tap one to watch it again.',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Palette.inkSoft),
+          style: Styles.small,
         ),
         const SizedBox(height: 14),
         if (days.isEmpty)
           Container(
             padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(color: Palette.background, borderRadius: BorderRadius.circular(20)),
+            decoration: BoxDecoration(color: Palette.background, borderRadius: BorderRadius.circular(Radii.card)),
             child: Text(
               'Solve today\'s puzzle to hang your first painting. Every day\'s puzzle will wait for you here.',
               textAlign: TextAlign.center,
@@ -184,7 +185,7 @@ class _Tile extends StatelessWidget {
       child: Material(
         color: Palette.card,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(Radii.card),
           side: BorderSide(color: solved ? Palette.gold : Palette.line, width: 1.5),
         ),
         clipBehavior: Clip.antiAlias,
@@ -220,12 +221,7 @@ class _Tile extends StatelessWidget {
                     Text('#$number', style: Palette.display(size: 16)),
                     const SizedBox(width: 6),
                     Expanded(
-                      child: Text(
-                        dayLabel(day),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Palette.inkSoft),
-                      ),
+                      child: Text(dayLabel(day), maxLines: 1, overflow: TextOverflow.ellipsis, style: Styles.tiny),
                     ),
                   ],
                 ),
@@ -256,9 +252,9 @@ class PlusBanner extends StatelessWidget {
   Widget build(BuildContext context) => Squish(
     child: Material(
       color: Palette.picked,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(Radii.card),
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(Radii.card),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
@@ -298,7 +294,7 @@ class _TileFace extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: solved ? Palette.picked : Palette.background,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(Radii.small),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

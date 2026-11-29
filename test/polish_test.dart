@@ -22,7 +22,7 @@ void main() {
     expect(t.labelLarge!.fontWeight, FontWeight.w600);
   });
 
-  testWidgets('no streak yet shows an invitation, not a 0', (tester) async {
+  testWidgets('the flame shows a plain count, never a second "Start" button', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -30,8 +30,9 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Start'), findsOneWidget);
-    expect(find.text('0'), findsNothing);
+    // Home hides the flame until the first solve, so 0 here means a streak
+    // that ended.
+    expect(find.text('Start'), findsNothing);
     // Let the bundled fonts finish loading before the test ends.
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await tester.pump();

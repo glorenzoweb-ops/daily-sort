@@ -12,6 +12,7 @@ import 'groups.dart';
 import 'palette.dart';
 import 'sheets.dart';
 import 'squish.dart';
+import 'styles.dart';
 
 /// Asks once for the name friends will see. Returns the name, or '' if the
 /// player skipped (we don't ask again).
@@ -63,7 +64,7 @@ class _NameDialogState extends State<_NameDialog> {
           Text(
             'Friends who open your link will see this name on their board.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Palette.inkSoft),
+            style: Styles.note,
           ),
           const SizedBox(height: 14),
           TextField(
@@ -78,7 +79,7 @@ class _NameDialogState extends State<_NameDialog> {
               counterText: '',
               filled: true,
               fillColor: Palette.background,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.card), borderSide: BorderSide.none),
             ),
             onSubmitted: (v) => Navigator.pop(context, v),
           ),
@@ -182,7 +183,7 @@ class BoardRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: e.isMe ? Palette.picked : Palette.card,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(Radii.card),
         border: Border.all(color: e.isMe ? Palette.gold : Palette.line, width: 1.5),
       ),
       child: Row(
@@ -202,18 +203,13 @@ class BoardRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  e.isMe ? 'You' : e.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: Palette.ink),
-                ),
+                Text(e.isMe ? 'You' : e.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: Styles.title),
                 Text(
                   [
                     e.attempts == 1 ? '1st try' : '${ordinal(e.attempts)} try',
                     if (e.streak >= 2) '🔥${e.streak}',
                   ].join('  ·  '),
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Palette.inkSoft),
+                  style: Styles.tiny,
                 ),
                 if (received.isNotEmpty)
                   Text(
@@ -228,7 +224,7 @@ class BoardRow extends StatelessWidget {
           if (onTap != null) ...[
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-              decoration: BoxDecoration(color: Palette.navy, borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(color: Palette.navy, borderRadius: BorderRadius.circular(Radii.small)),
               child: const Text(
                 'VS',
                 style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Palette.gold),
@@ -366,7 +362,7 @@ class _FriendsSheetState extends State<FriendsSheet> {
         content: Text(
           'Its board goes away on this phone. Your friends stay on Everyone.',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Palette.inkSoft),
+          style: Styles.note,
         ),
         actionsAlignment: MainAxisAlignment.spaceBetween,
         actions: [
@@ -401,7 +397,7 @@ class _FriendsSheetState extends State<FriendsSheet> {
     final waiting = (group?.members ?? widget.friends.names)
         .where((n) => !today.any((r) => r.name.toLowerCase() == n.toLowerCase()))
         .toList();
-    final soft = TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Palette.inkSoft);
+    final soft = Styles.note;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -511,10 +507,7 @@ class _FriendsSheetState extends State<FriendsSheet> {
         const SizedBox(height: 16),
         Row(
           children: [
-            Text(
-              'Your name',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Palette.inkSoft),
-            ),
+            Text('Your name', style: Styles.noteStrong),
             const SizedBox(width: 12),
             Expanded(
               child: TextField(
@@ -528,7 +521,10 @@ class _FriendsSheetState extends State<FriendsSheet> {
                   hintText: 'So friends know it\'s you',
                   filled: true,
                   fillColor: Palette.background,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(Radii.medium),
+                    borderSide: BorderSide.none,
+                  ),
                 ),
                 onChanged: (v) {
                   widget.storage.setMyName(cleanName(v));
@@ -549,7 +545,7 @@ class _EmptyGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(18),
-    decoration: BoxDecoration(color: Palette.background, borderRadius: BorderRadius.circular(20)),
+    decoration: BoxDecoration(color: Palette.background, borderRadius: BorderRadius.circular(Radii.card)),
     child: Column(
       children: [
         const Text('🏡', style: TextStyle(fontSize: 34)),
@@ -569,7 +565,7 @@ class _EmptyBoard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(18),
-    decoration: BoxDecoration(color: Palette.background, borderRadius: BorderRadius.circular(20)),
+    decoration: BoxDecoration(color: Palette.background, borderRadius: BorderRadius.circular(Radii.card)),
     child: Column(
       children: [
         const Text('👋', style: TextStyle(fontSize: 34)),
@@ -614,7 +610,7 @@ class FriendsChip extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(4, 4, 14, 4),
           decoration: BoxDecoration(
             color: Palette.card,
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(Radii.card),
             border: Border.all(color: Palette.tubeStroke, width: 1.5),
             boxShadow: const [BoxShadow(color: Color(0x1A241A10), blurRadius: 8, offset: Offset(0, 3))],
           ),
@@ -633,12 +629,7 @@ class FriendsChip extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Flexible(
-                child: Text(
-                  text,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Palette.ink),
-                ),
+                child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: Styles.labelSmall),
               ),
             ],
           ),
@@ -659,7 +650,7 @@ class _ReactButton extends StatelessWidget {
     tooltip: 'React',
     onSelected: onReact,
     color: Palette.card,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.card)),
     position: PopupMenuPosition.under,
     itemBuilder: (_) => [
       for (var i = 0; i < reactionEmoji.length; i++)

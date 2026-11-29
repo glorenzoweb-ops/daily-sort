@@ -331,8 +331,10 @@ class SkyPainter extends CustomPainter {
 
     // Moon and stars.
     if (nightA > 0) {
-      final r = math.min(w, H) * 0.06;
-      final c = Offset(w * 0.8, H * 0.11);
+      // Tucked into the right edge, below the top buttons, so it never sits
+      // behind a title.
+      final r = math.min(w, H) * 0.05;
+      final c = Offset(w * 0.93, H * 0.16);
       canvas.drawCircle(
         c,
         r * 3.5,

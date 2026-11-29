@@ -6,10 +6,19 @@ import 'outfits.dart';
 import 'palette.dart';
 import 'rolling_number.dart';
 import 'squish.dart';
+import 'styles.dart';
 
 const _flameTop = Color(0xFFFFC23F);
 const _flameBottom = Color(0xFFFF6A3D);
 const _ice = Color(0xFF5AB8F0);
+
+/// The icy card around streak freezes, by day and by night.
+Color get _iceCard =>
+    Palette.dark ? (Palette.black ? const Color(0xFF07131C) : const Color(0xFF172B3D)) : const Color(0xFFF1F8FD);
+Color get _iceLine => Palette.dark ? const Color(0xFF2A5577) : const Color(0xFFBFE2F7);
+Color get _iceText => Palette.dark ? const Color(0xFF9FD3F5) : const Color(0xFF2F6E95);
+Color get _iceDot => Palette.dark ? const Color(0xFF29425A) : const Color(0xFFDCEAF3);
+Color get _iceFill => Palette.dark ? const Color(0xFF1D3A52) : const Color(0xFFE3F3FD);
 
 /// Streak lengths that get a full-screen celebration.
 const streakMilestones = {3, 7, 14, 30, 50, 100, 200, 365};
@@ -113,20 +122,13 @@ class _StreakFlameState extends State<StreakFlame> with SingleTickerProviderStat
                     children: [
                       _flameIcon(28, lit: widget.litToday),
                       const SizedBox(width: 2),
-                      // No streak yet: an invitation instead of a lonely 0.
-                      if (widget.streak == 0 && !widget.litToday)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 2),
-                          child: Text('Start', style: Palette.display(size: 18, color: Palette.inkSoft)),
-                        )
-                      else
-                        RollingNumber(
-                          widget.streak,
-                          style: Palette.display(
-                            size: 22,
-                            color: widget.litToday ? const Color(0xFFE5602B) : Palette.inkSoft,
-                          ),
+                      RollingNumber(
+                        widget.streak,
+                        style: Palette.display(
+                          size: 22,
+                          color: widget.litToday ? const Color(0xFFE5602B) : Palette.inkSoft,
                         ),
+                      ),
                     ],
                   ),
                 ),
@@ -138,7 +140,7 @@ class _StreakFlameState extends State<StreakFlame> with SingleTickerProviderStat
                       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                       decoration: BoxDecoration(
                         color: _ice,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(Radii.small),
                         border: Border.all(color: Colors.white, width: 2),
                       ),
                       child: Row(
@@ -178,10 +180,10 @@ class FreezeSlots extends StatelessWidget {
           margin: const EdgeInsets.symmetric(horizontal: 4),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: i < freezes ? const Color(0xFFE3F3FD) : Palette.panel,
+            color: i < freezes ? _iceFill : Palette.panel,
             border: Border.all(color: i < freezes ? _ice : Palette.tubeStroke, width: 2),
           ),
-          child: Icon(Icons.ac_unit_rounded, color: i < freezes ? _ice : const Color(0xFFD8CFC0), size: 24),
+          child: Icon(Icons.ac_unit_rounded, color: i < freezes ? _ice : Palette.tubeStroke, size: 24),
         ),
     ],
   );
@@ -208,9 +210,9 @@ class FreezeProgress extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F8FD),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFBFE2F7), width: 2),
+        color: _iceCard,
+        borderRadius: BorderRadius.circular(Radii.card),
+        border: Border.all(color: _iceLine, width: 2),
       ),
       child: Column(
         children: [
@@ -225,10 +227,7 @@ class FreezeProgress extends StatelessWidget {
                     width: 12,
                     height: 12,
                     margin: const EdgeInsets.symmetric(horizontal: 2.5),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: i < stats.freezeProgress ? _ice : const Color(0xFFDCEAF3),
-                    ),
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: i < stats.freezeProgress ? _ice : _iceDot),
                   ),
               ],
             ],
@@ -237,7 +236,7 @@ class FreezeProgress extends StatelessWidget {
           Text(
             line,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF2F6E95)),
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: _iceText),
           ),
         ],
       ),
@@ -279,14 +278,14 @@ class StreakSheet extends StatelessWidget {
                     ? 'Solve today\'s puzzle and your flame lights up. Keep it lit day after day.'
                     : 'Solve today\'s puzzle to keep your streak alive.'),
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Palette.inkSoft),
+          style: Styles.body,
         ),
         if (stats.maxStreak > 0) ...[
           const SizedBox(height: 4),
           Text(
             'Best: ${stats.maxStreak} ${stats.maxStreak == 1 ? 'day' : 'days'}',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Palette.inkSoft),
+            style: Styles.noteStrong,
           ),
         ],
         const SizedBox(height: 18),

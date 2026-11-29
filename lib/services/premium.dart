@@ -101,6 +101,10 @@ abstract class PremiumService extends ChangeNotifier {
 
   /// Starts the purchase flow. Returns true if it went through.
   Future<bool> purchase(Product p);
+
+  /// Set when the last purchase failed for a reason other than the player
+  /// cancelling (no network, payment declined), so the screen can say so.
+  bool lastPurchaseFailed = false;
   Future<void> restore();
 }
 

@@ -5,6 +5,7 @@ import '../services/share.dart';
 import '../services/storage.dart';
 import 'palette.dart';
 import 'sheets.dart';
+import 'styles.dart';
 
 /// One past daily puzzle, as this device remembers it.
 class HistoryDay {
@@ -91,7 +92,7 @@ class _HistoryCalendarState extends State<HistoryCalendar> {
           margin: const EdgeInsets.all(2.5),
           decoration: BoxDecoration(
             color: fill,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(Radii.small),
             border: Border.all(
               color: _picked == n
                   ? Palette.ink
@@ -150,12 +151,7 @@ class _HistoryCalendarState extends State<HistoryCalendar> {
         const SizedBox(height: 8),
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 180),
-          child: Text(
-            _detail(),
-            key: ValueKey(_picked),
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Palette.ink),
-          ),
+          child: Text(_detail(), key: ValueKey(_picked), textAlign: TextAlign.center, style: Styles.labelSmall),
         ),
         const SizedBox(height: 10),
         Row(
@@ -225,10 +221,7 @@ class _Mini extends StatelessWidget {
         )
       else
         Text(value, style: Palette.display(size: 20)),
-      Text(
-        legend ? '1 · 2 · 3 stars' : label,
-        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Palette.inkSoft),
-      ),
+      Text(legend ? '1 · 2 · 3 stars' : label, style: Styles.tiny),
     ],
   );
 }

@@ -7,8 +7,8 @@ import '../services/analytics.dart';
 import '../services/storage.dart';
 import 'board_view.dart';
 import 'palette.dart';
-import 'squish.dart';
 import 'sheets.dart';
+import 'squish.dart';
 
 /// A tiny board for the guided first puzzle: two colors, three tubes,
 /// solved in three moves.

@@ -6,6 +6,7 @@ import '../services/gallery.dart';
 import 'palette.dart';
 import 'sheets.dart';
 import 'solve_art.dart';
+import 'styles.dart';
 
 /// One painting, large, drawing itself again with its song.
 class PaintingSheet extends StatelessWidget {
@@ -32,7 +33,7 @@ class PaintingSheet extends StatelessWidget {
             if (stars != null) '⭐' * stars,
           ].join(' · '),
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Palette.inkSoft),
+          style: Styles.body,
         ),
         const SizedBox(height: 14),
         AspectRatio(
@@ -40,7 +41,7 @@ class PaintingSheet extends StatelessWidget {
           child: Container(
             decoration: BoxDecoration(
               color: Palette.background,
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.circular(Radii.card),
               border: Border.all(color: Palette.line, width: 2),
             ),
             clipBehavior: Clip.antiAlias,
