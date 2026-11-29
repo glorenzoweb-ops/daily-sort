@@ -2,6 +2,8 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../services/sound.dart';
+import '../services/sound/kits.dart';
 import '../services/storage.dart';
 import 'motion.dart';
 import 'palette.dart';
@@ -103,6 +105,7 @@ class Appearance extends ChangeNotifier {
         reduceMotion != Motion.reduced ||
         theme.id != Palette.themeId;
     Palette.themeId = theme.id;
+    Sounds.setKit(SoundKit.byTheme(theme.id));
     Palette.themeBalls = theme.colorsFor(dark: dark);
     Palette.skyTint = theme.scene.sky;
     Palette.nightSkyTint = theme.scene.nightSky;

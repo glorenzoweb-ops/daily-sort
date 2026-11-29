@@ -7,6 +7,7 @@ import 'sound/ambience.dart';
 import 'sound/cache.dart';
 import 'sound/engine.dart';
 import 'sound/engine_native.dart' if (dart.library.js_interop) 'sound/engine_web.dart';
+import 'sound/kits.dart';
 import 'sound/music.dart';
 import 'sound/synth.dart';
 
@@ -16,8 +17,22 @@ class Sounds {
   static bool enabled = true;
   static NoteEngine? _engine;
 
-  static const _clinkFreqs = [2200.0, 2550.0, 2950.0];
   static final _rnd = math.Random();
+
+  /// The marble theme's instrument and landing sound. Candy's are loaded at
+  /// start; another kit loads the first time its theme is picked.
+  static SoundKit kit = SoundKit.candy;
+
+  /// Where each loaded kit starts among the engine's sounds: its notes
+  /// (one per [scale] step), then its three landing sounds.
+  static final Map<SoundKit, int> _kitBase = {SoundKit.candy: 0};
+  static const _landings = 3;
+  static int get _base => _kitBase[kit] ?? 0;
+
+  /// How many sounds the engine holds; loads run one after another so each
+  /// kit knows where it starts.
+  static int _loaded = 0;
+  static Future<void> _loadQueue = Future.value();
 
   /// The chosen background soundscape. Browsers only allow audio to start
   /// from a tap, so a saved choice starts on the first tap ([wake]).
@@ -62,8 +77,8 @@ class Sounds {
   /// get there.
   static double _calm = 0;
 
-  // One-shot sample indices after the notes and clinks.
-  static int get _chime0 => scale.length + _clinkFreqs.length;
+  // One-shot sample indices after Candy's notes and clinks.
+  static int get _chime0 => scale.length + _landings;
   static const _chimes = 3;
   static int get _sunrise => _chime0 + _chimes;
   static int get _pop => _sunrise + 1;
@@ -71,6 +86,10 @@ class Sounds {
   /// The music's felt notes: C4 D4 E4 G4 A4 C5 D5 E5, below every pour.
   static int get _felt0 => _pop + 1;
   static const _feltFreqs = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+
+  /// Marbles rolling down the glass, one sound for 1 to 5 marbles.
+  static int get _roll0 => _felt0 + _feltFreqs.length;
+  static const _rolls = 5;
 
   /// A cork pops into a finished tube.
   static void pop() {
@@ -83,24 +102,53 @@ class Sounds {
   static Future<void> init() async {
     try {
       final e = createEngine();
-      // After the first launch every sound comes from disk.
-      Future<Float32List> make(String key, Float32List Function() synth) =>
-          cachedSamples(key, () => runInBackground(synth));
-      await e.load([for (final (i, f) in scale.indexed) await make('note$i', () => pluck(f))]);
-      await e.load([for (final (i, f) in _clinkFreqs.indexed) await make('clink$i', () => synthClink(f))]);
+      Future<void> load(List<Float32List> sounds) async {
+        await e.load(sounds);
+        _loaded += sounds.length;
+      }
+
+      const candy = SoundKit.candy;
+      await load([for (final (i, f) in scale.indexed) await _make('note$i', () => candy.note(f))]);
+      await load([for (final (i, f) in candy.landFreqs.indexed) await _make('clink$i', () => candy.land(f))]);
       _engine = e;
       for (var v = 0; v < _chimes; v++) {
-        await e.load([await make('chime$v', () => synthChime(v))]);
+        await load([await _make('chime$v', () => synthChime(v))]);
       }
-      await e.load([await make('sunrise', synthSunrise)]);
-      await e.load([await make('pop', synthPop)]);
-      await e.load([for (final (i, f) in _feltFreqs.indexed) await make('felt$i', () => synthFelt(f))]);
+      await load([await _make('sunrise', synthSunrise)]);
+      await load([await _make('pop', synthPop)]);
+      await load([for (final (i, f) in _feltFreqs.indexed) await _make('felt$i', () => synthFelt(f))]);
+      await load([for (var m = 1; m <= _rolls; m++) await _make('roll$m', () => synthRoll(m))]);
+      if (kit != SoundKit.candy) await _loadKit(kit);
       await _prepareAmbience(ambience);
       if (music) await _preparePad();
     } catch (_) {
       // Sound is a nice-to-have; never block the game.
     }
   }
+
+  /// After the first launch every sound comes from disk.
+  static Future<Float32List> _make(String key, Float32List Function() synth) =>
+      cachedSamples(key, () => runInBackground(synth));
+
+  /// Switches to a marble theme's sounds (loading them the first time).
+  static void setKit(SoundKit k) {
+    kit = k;
+    if (_engine != null && !_kitBase.containsKey(k)) _loadKit(k);
+  }
+
+  static Future<void> _loadKit(SoundKit k) => _loadQueue = _loadQueue.then((_) async {
+    final e = _engine;
+    if (e == null || _kitBase.containsKey(k)) return;
+    try {
+      final sounds = [
+        for (final (i, f) in scale.indexed) await _make('${k.name}_note$i', () => k.note(f)),
+        for (final (i, f) in k.landFreqs.indexed) await _make('${k.name}_land$i', () => k.land(f)),
+      ];
+      await e.load(sounds);
+      _kitBase[k] = _loaded;
+      _loaded += sounds.length;
+    } catch (_) {}
+  });
 
   static Future<Float32List?> _prepareAmbience(Ambience a) async {
     if (a == Ambience.off) return null;
@@ -120,17 +168,35 @@ class Sounds {
   /// The note a pour plays: its color, raised by how high it lands.
   static int noteFor(int color, int destSlot) => (color + destSlot).clamp(0, scale.length - 1);
 
+  /// Plays step [index] of [scale] on the theme's instrument.
   static void note(int index, {double volume = 0.8}) {
     if (!enabled) return;
     try {
-      _engine?.play(index, volume * effectsLevel);
+      _engine?.play(_base + index.clamp(0, scale.length - 1), volume * effectsLevel);
     } catch (_) {}
   }
 
-  static void pour(int color, int destSlot) => note(noteFor(color, destSlot));
+  /// A pour: the marbles roll down the glass, and each one plays a note a
+  /// step higher than the one below it, so a filling tube climbs.
+  static void pour(int color, int destSlot, {int count = 1}) {
+    note(noteFor(color, destSlot));
+    if (!enabled || _engine == null) return;
+    _oneShot(_roll0 + (count.clamp(1, _rolls) - 1), 0.35 * effectsLevel);
+    for (var k = 1; k < count; k++) {
+      Timer(Duration(milliseconds: 70 * k), () => note(noteFor(color, destSlot + k), volume: 0.55));
+    }
+  }
 
+  /// A finished tube plays its chord: three notes rolling upward from the
+  /// tube's own note.
   static void tubeComplete(int color) {
-    note(noteFor(color, 0) + 5 > 9 ? 9 : noteFor(color, 0) + 5, volume: 0.6);
+    final root = noteFor(color, 0);
+    note(root, volume: 0.5);
+    if (_engine != null) {
+      for (final (k, step) in const [2, 4, 5].indexed) {
+        Timer(Duration(milliseconds: 80 * (k + 1)), () => note(root + step, volume: 0.5 - 0.06 * k));
+      }
+    }
     // A wind chime answers when a soundscape or music is on.
     if (ambience != Ambience.off || music) _oneShot(_chime0 + _rnd.nextInt(_chimes), 0.5 * effectsLevel);
   }
@@ -173,8 +239,11 @@ class Sounds {
 
   static void invalid() => note(0, volume: 0.25);
 
-  /// Soft glass clink when balls land.
-  static void clink() => note(scale.length + _rnd.nextInt(_clinkFreqs.length), volume: 0.35);
+  /// The theme's landing sound (a glass clink for Candy).
+  static void clink() {
+    if (!enabled) return;
+    _oneShot(_base + scale.length + _rnd.nextInt(_landings), 0.35 * effectsLevel);
+  }
 
   /// Call from any tap: starts the saved soundscape once audio is allowed.
   static void wake() {

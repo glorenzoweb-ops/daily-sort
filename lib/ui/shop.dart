@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../services/sound/kits.dart';
 import '../services/premium.dart';
 import '../services/storage.dart';
 import 'appearance.dart';
@@ -192,7 +193,8 @@ class _ThemeRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Semantics(
         button: !inUse,
-        label: '${theme.name} theme, ${theme.blurb}. $action',
+        label:
+            '${theme.name} theme, ${theme.blurb}, ${SoundKit.byTheme(theme.id).instrument.toLowerCase()} sounds. $action',
         excludeSemantics: true,
         child: Squish(
           child: Material(
@@ -225,7 +227,7 @@ class _ThemeRow extends StatelessWidget {
                             style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: Palette.ink),
                           ),
                           Text(
-                            theme.blurb,
+                            '${theme.blurb} · ${SoundKit.byTheme(theme.id).instrument}',
                             style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Palette.inkSoft),
                           ),
                         ],
