@@ -89,16 +89,42 @@ DailyPuzzle puzzleForDay(DateTime anyTimeThatDay) {
   );
 }
 
+/// How hard Unwind puzzles are. Medium is the original mix; Hard is
+/// Daily Sort+. Daily puzzles never change with it: they stay the same for
+/// everyone.
+enum UnwindLevel {
+  easy('Easy'),
+  medium('Medium'),
+  hard('Hard');
+
+  final String label;
+  const UnwindLevel(this.label);
+}
+
+/// The recipes each level picks from.
+const Map<UnwindLevel, List<PuzzleSpec>> unwindSpecs = {
+  // 3 colors: short, gentle puzzles (par 5 to 8).
+  UnwindLevel.easy: [PuzzleSpec(Difficulty.easy, Twist.classic, 3, 2, 4, 5, 8)],
+  // The original calm mix: 4 colors, no locked tube.
+  UnwindLevel.medium: [
+    PuzzleSpec(Difficulty.easy, Twist.classic, 4, 2, 4, 7, 9),
+    PuzzleSpec(Difficulty.medium, Twist.tallTubes, 4, 2, 5, 9, 13),
+    PuzzleSpec(Difficulty.medium, Twist.pickyTube, 4, 2, 4, 9, 13),
+    PuzzleSpec(Difficulty.medium, Twist.classic, 4, 2, 4, 10, 13),
+  ],
+  // 5 colors, like the weekend dailies, plus a locked tube.
+  UnwindLevel.hard: [
+    PuzzleSpec(Difficulty.hard, Twist.classic, 5, 2, 4, 12, 16),
+    PuzzleSpec(Difficulty.hard, Twist.pickyTube, 5, 2, 4, 12, 16),
+    PuzzleSpec(Difficulty.hard, Twist.lockedTube, 5, 2, 4, 12, 16),
+  ],
+};
+
 /// An endless Unwind puzzle: no move limit, no fail state. Doesn't count for
-/// stats or streaks.
-DailyPuzzle practicePuzzle(int seed) {
-  // Calmer mix for Unwind: 4 colors only, no locked tube.
-  final specs = [
-    weekdaySpecs[DateTime.monday]!,
-    weekdaySpecs[DateTime.tuesday]!,
-    weekdaySpecs[DateTime.wednesday]!,
-    weekdaySpecs[DateTime.friday]!,
-  ];
+/// stats or streaks. The same seed and level always give the same puzzle
+/// (the advent calendar relies on it, at Medium).
+DailyPuzzle practicePuzzle(int seed, {UnwindLevel level = UnwindLevel.medium}) {
+  final specs = unwindSpecs[level]!;
   final spec = specs[SeededRng(seed ^ 0x51ed).nextInt(specs.length)];
   return generatePuzzle(seed: seed, spec: spec, number: 0, day: dayOf(DateTime.now()));
 }

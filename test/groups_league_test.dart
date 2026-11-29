@@ -17,6 +17,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+String encodeBoard(DailyPuzzle p) => p.start.tubes.map((t) => t.join()).join('|');
+
 Future<Storage> fresh([Map<String, Object> values = const {}]) async {
   SharedPreferences.setMockInitialValues(values);
   return Storage.open();
@@ -215,6 +217,30 @@ void main() {
       expect(await g.findHintInBackground(), isTrue);
       expect(g.hint, isNotNull);
       expect(g.hintUndo, 0);
+    });
+  });
+
+  test('Unwind levels: Easy has 3 colors, Hard 5, Medium is the old mix', () {
+    for (var seed = 1; seed <= 6; seed++) {
+      final easy = practicePuzzle(seed * 31, level: UnwindLevel.easy);
+      final hard = practicePuzzle(seed * 31, level: UnwindLevel.hard);
+      expect(easy.spec.colors, 3);
+      expect(hard.spec.colors, 5);
+      expect(easy.par, inInclusiveRange(1, 8));
+      // Medium (the default) gives exactly the puzzles it always did, so the
+      // advent calendar doesn't change.
+      expect(encodeBoard(practicePuzzle(seed * 31)), encodeBoard(practicePuzzle(seed * 31, level: UnwindLevel.medium)));
+    }
+  });
+
+  test('the Unwind level is saved, and prefetching follows it', () async {
+    await TestWidgetsFlutterBinding.ensureInitialized().runAsync(() async {
+      final s = await fresh();
+      final ps = Puzzles(s);
+      expect(ps.level, UnwindLevel.medium);
+      ps.prefetchUnwind();
+      await s.setUnwindLevel('easy');
+      expect((await ps.unwind()).spec.colors, 3);
     });
   });
 }

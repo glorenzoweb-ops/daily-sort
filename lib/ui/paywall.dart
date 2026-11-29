@@ -156,6 +156,7 @@ class _PaywallSheetState extends State<PaywallSheet> {
         const SizedBox(height: 14),
         perk('🗓️', 'The whole archive', 'Every past puzzle, any time, at your pace'),
         perk('💡', 'Unlimited hints', 'One free hint a day for everyone, as many as you like with Plus'),
+        perk('🧠', 'Hard Unwind puzzles', '5 colors and locked tubes, as many as you like'),
         perk('🎨', 'Every ball theme', 'Pastel, Jewel and Neon, and the ones that come next'),
         perk('🎄', 'The advent calendar', '24 cozy winter puzzles, Dec 1 to 24'),
         perk('👨‍👩‍👧', 'Share with your family', 'One plan covers up to 6 people with Family Sharing'),

@@ -46,17 +46,28 @@ class Puzzles {
     }
   }
 
-  /// The next Unwind puzzle: already prepared if [prefetchUnwind] ran.
+  /// The level Unwind puzzles are made at (saved).
+  UnwindLevel get level => UnwindLevel.values.asNameMap()[storage.unwindLevel] ?? UnwindLevel.medium;
+
+  /// The next Unwind puzzle: already prepared if [prefetchUnwind] ran at
+  /// the same level.
   Future<DailyPuzzle> unwind() {
-    final next = _nextUnwind ?? _makeUnwind();
+    final l = level;
+    final next = _nextLevel == l ? _nextUnwind : null;
     _nextUnwind = null;
-    return next;
+    return next ?? _makeUnwind(l);
   }
 
-  void prefetchUnwind() => _nextUnwind ??= _makeUnwind();
+  void prefetchUnwind() {
+    if (_nextUnwind != null && _nextLevel == level) return;
+    _nextLevel = level;
+    _nextUnwind = _makeUnwind(level);
+  }
 
-  Future<DailyPuzzle> _makeUnwind() {
+  UnwindLevel? _nextLevel;
+
+  Future<DailyPuzzle> _makeUnwind(UnwindLevel level) {
     final seed = _rnd.nextInt(0x7FFFFFFF);
-    return runInBackground(() => practicePuzzle(seed));
+    return runInBackground(() => practicePuzzle(seed, level: level));
   }
 }

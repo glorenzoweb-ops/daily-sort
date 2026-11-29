@@ -455,3 +455,58 @@ class TwistChip extends StatelessWidget {
 }
 
 String colorName(int c) => const ['red', 'yellow', 'green', 'blue', 'purple', 'orange'][c % 6];
+
+/// Easy · Medium · Hard for Unwind. A lock on Hard without Daily Sort+.
+class LevelPicker extends StatelessWidget {
+  final UnwindLevel level;
+  final bool hardLocked;
+  final ValueChanged<UnwindLevel> onChanged;
+  const LevelPicker({super.key, required this.level, required this.hardLocked, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget seg(UnwindLevel l) {
+      final on = l == level;
+      final locked = l == UnwindLevel.hard && hardLocked;
+      return Semantics(
+        button: true,
+        selected: on,
+        label: '${l.label}${locked ? ', Daily Sort+' : ''}',
+        excludeSemantics: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: on ? null : () => onChanged(l),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            decoration: BoxDecoration(
+              color: on ? Palette.card : Colors.transparent,
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: on ? const [BoxShadow(color: Color(0x14000000), blurRadius: 6, offset: Offset(0, 2))] : null,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l.label,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                    color: on ? Palette.ink : Palette.inkSoft,
+                  ),
+                ),
+                if (locked) ...[const SizedBox(width: 4), Icon(Icons.lock_rounded, size: 13, color: Palette.inkSoft)],
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(color: Palette.panel.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(17)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [for (final l in UnwindLevel.values) seg(l)]),
+    );
+  }
+}
