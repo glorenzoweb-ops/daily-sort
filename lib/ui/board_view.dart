@@ -221,13 +221,14 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
         Haptics.land();
       }
     });
-    PerfLog.time('sound: clink', Sounds.clink);
+    // A finished tube's chord takes the place of the landing sound.
+    if (!p.completedTube) PerfLog.time('sound: clink', Sounds.clink);
     _landAt[p.move.to] = _now;
     _splash(p.move.to, p.color, p.before.tubes[p.move.to].length + p.count - 1);
     _wake();
     if (p.completedTube) {
       PerfLog.time('sound: tube done', () => Sounds.tubeComplete(p.color));
-      Future<void>.delayed(const Duration(milliseconds: 330), Sounds.pop);
+      Future<void>.delayed(const Duration(milliseconds: 520), Sounds.pop);
       _glowTube = p.move.to;
       _glow.forward(from: 0);
       PerfLog.time('board: confetti', () => _burst(p.move.to, p.color));
