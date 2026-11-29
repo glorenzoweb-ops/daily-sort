@@ -159,7 +159,11 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
     return false;
   }
 
-  void _onGame() => PerfLog.time('board: update', _onGameNow);
+  void _onGame() {
+    final t = PerfLog.start();
+    _onGameNow();
+    PerfLog.stop('board: update', t);
+  }
 
   void _onGameNow() {
     // Undo / restart change the board without a tap: drop any animation.

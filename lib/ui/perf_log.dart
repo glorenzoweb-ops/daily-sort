@@ -16,6 +16,15 @@ class PerfLog {
 
   static bool get on => showPerformance.value;
 
+  /// Starts timing; null (and nothing allocated) while the graphs are off.
+  /// For code that runs every frame: `final t = PerfLog.start(); ...;
+  /// PerfLog.stop('step', t);`
+  static Stopwatch? start() => on ? (Stopwatch()..start()) : null;
+
+  static void stop(String step, Stopwatch? sw) {
+    if (sw != null) record(step, sw.elapsedMicroseconds / 1000);
+  }
+
   /// Runs [f], timing it as [step] when the graphs are on.
   static T time<T>(String step, T Function() f) {
     if (!on) return f();

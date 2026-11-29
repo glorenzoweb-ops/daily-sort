@@ -58,7 +58,11 @@ class _BoardPainter extends CustomPainter {
   static double _seg(double t, double a, double b) => ((t - a) / (b - a)).clamp(0.0, 1.0);
 
   @override
-  void paint(Canvas canvas, Size size) => PerfLog.time('board: draw', () => _paint(canvas, size));
+  void paint(Canvas canvas, Size size) {
+    final t = PerfLog.start();
+    _paint(canvas, size);
+    PerfLog.stop('board: draw', t);
+  }
 
   void _paint(Canvas canvas, Size size) {
     final L = layout;

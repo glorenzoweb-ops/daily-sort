@@ -733,7 +733,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   Widget _buildGame(GameController g) {
     return ListenableBuilder(
       listenable: g,
-      builder: (context, _) => PerfLog.time('screen: rebuild', () => _gameColumn(g)),
+      builder: (context, _) {
+        final t = PerfLog.start();
+        final w = _gameColumn(g);
+        PerfLog.stop('screen: rebuild', t);
+        return w;
+      },
     );
   }
 
