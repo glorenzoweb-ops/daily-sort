@@ -317,7 +317,7 @@ class StreakSheet extends StatelessWidget {
 String _milestoneText(int days) {
   final o = Outfit.unlockedAt(days);
   final line = _milestoneLine(days);
-  return o == null ? line : '$line\nYour buddies earned a ${o.label.toLowerCase()}! Put it on in Extras.';
+  return o == null ? line : '$line\nYour marbles earned a ${o.label.toLowerCase()}! Put it on in Extras.';
 }
 
 String _milestoneLine(int days) => switch (days) {

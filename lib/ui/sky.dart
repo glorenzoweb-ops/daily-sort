@@ -59,6 +59,18 @@ class _Mood {
   final Color top, mid, bottom, hills, glow;
   const _Mood(this.top, this.mid, this.bottom, this.hills, this.glow);
 
+  /// The mood with the marble theme's tint mixed in. True black keeps its
+  /// black sky and tints only the hills and the glow.
+  _Mood tinted(Tint? t, {bool keepSky = false}) => t == null
+      ? this
+      : _Mood(
+          keepSky ? top : Palette.tinted(top, t),
+          keepSky ? mid : Palette.tinted(mid, t),
+          keepSky ? bottom : Palette.tinted(bottom, t),
+          Palette.tinted(hills, t),
+          Palette.tinted(glow, t),
+        );
+
   static _Mood lerp(_Mood a, _Mood b, double t) => _Mood(
     Color.lerp(a.top, b.top, t)!,
     Color.lerp(a.mid, b.mid, t)!,
@@ -105,7 +117,15 @@ const _keys = <(double, _Mood)>[
 }
 
 _Mood _moodAt(double h) {
-  if (Palette.dark) return Palette.black ? _oledNight : _deepNight;
+  if (Palette.dark) {
+    return Palette.black
+        ? _oledNight.tinted(Palette.nightSkyTint, keepSky: true)
+        : _deepNight.tinted(Palette.nightSkyTint);
+  }
+  return _clockMood(h).tinted(Palette.skyTint);
+}
+
+_Mood _clockMood(double h) {
   for (var i = 0; i < _keys.length - 1; i++) {
     final (h0, m0) = _keys[i];
     final (h1, m1) = _keys[i + 1];
@@ -129,6 +149,7 @@ class SkyPainter extends CustomPainter {
   ui.Image? _base;
   Size? _baseSize;
   int _baseBucket = -1;
+  int _baseLook = -1;
   double _baseDpr = 0;
   ui.Image? _cloudImg, _starImg;
 
@@ -157,11 +178,12 @@ class SkyPainter extends CustomPainter {
     // draw them into one image every 10 minutes. (Making the image means a
     // read back from the graphics card, so not too often.)
     final bucket = Palette.dark ? (Palette.black ? -2 : -1) : (h * 6).floor();
-    if (_base == null || _baseSize != size || _baseBucket != bucket || _baseDpr != dpr) {
+    if (_base == null || _baseSize != size || _baseBucket != bucket || _baseDpr != dpr || _baseLook != Palette.look) {
       _base?.dispose();
       _base = _render(size, dpr, (c) => _paintStatic(c, size, h));
       _baseSize = size;
       _baseBucket = bucket;
+      _baseLook = Palette.look;
       _baseDpr = dpr;
     }
     final full = Offset.zero & size;

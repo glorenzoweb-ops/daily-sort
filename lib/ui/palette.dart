@@ -95,16 +95,36 @@ class Palette {
   static List<Color> themeBalls = candyBalls;
   static String themeId = 'candy';
 
-  /// Changes whenever ball colors change: for image caches.
-  static String get ballsKey => colorblind ? 'cb' : themeId;
+  /// The chosen theme's tints over the sky by day and by night, and over the
+  /// shelf (see `ThemeScene`). Null: the plain Candy room.
+  static Tint? skyTint, nightSkyTint, shelfTint;
 
+  /// [c] with [t] mixed in.
+  static Color tinted(Color c, Tint? t) => t == null ? c : Color.lerp(c, t.$1, t.$2)!;
+
+  /// Changes whenever ball colors change: for image caches.
+  static String get ballsKey => colorblind ? 'cb' : '$themeId${dark ? '-night' : ''}';
+
+  /// Candy, the free classic. Each set of marble colors keeps the same six
+  /// roles, and each color sits at its own brightness (purple darkest, yellow
+  /// lightest), so they stay apart at a glance and in dim light.
   static const candyBalls = <Color>[
-    Color(0xFFFF4D6D), // red
-    Color(0xFFFFC23F), // yellow
-    Color(0xFF2EC4A0), // green
-    Color(0xFF4D7CFF), // blue
-    Color(0xFFA066F0), // purple
-    Color(0xFFFF8A3D), // orange
+    Color(0xFFF34E6A), // red
+    Color(0xFFFEC84A), // yellow
+    Color(0xFF2FCDA3), // green
+    Color(0xFF3789FD), // blue
+    Color(0xFF8747D7), // purple
+    Color(0xFFFD8537), // orange
+  ];
+
+  /// Candy in dark mode: a touch lighter, so the marbles glow on the night.
+  static const candyBallsNight = <Color>[
+    Color(0xFFFD6278),
+    Color(0xFFFEC85D),
+    Color(0xFF43DAB0),
+    Color(0xFF56A0FC),
+    Color(0xFF9956E6),
+    Color(0xFFFD9659),
   ];
 
   /// Based on the Okabe-Ito set, which stays distinct with red-green and
@@ -143,6 +163,9 @@ class Palette {
   /// What a screen reader calls each ball color.
   static const ballNames = <String>['red', 'yellow', 'green', 'blue', 'purple', 'orange'];
 }
+
+/// A color and how much of it to mix in, from 0 to 1.
+typedef Tint = (Color, double);
 
 /// A ball's name for screen readers, with its shape in colorblind mode.
 String ballName(int color) {

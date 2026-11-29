@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:daily_sort/game/daily.dart';
 import 'package:daily_sort/services/premium.dart';
 import 'package:daily_sort/services/storage.dart';
@@ -54,12 +56,45 @@ void main() {
     });
   });
 
-  group('ball themes', () {
-    test('every theme has six distinct colors', () {
+  group('marble themes', () {
+    test('every theme has six distinct colors, by day and by night', () {
       for (final t in ballThemes) {
-        expect(t.colors.length, 6);
-        expect(t.colors.toSet().length, 6, reason: t.id);
+        for (final set in [t.colors, t.night]) {
+          expect(set.length, 6);
+          expect(set.toSet().length, 6, reason: t.id);
+        }
       }
+    });
+
+    test('every pair of marbles is easy to tell apart, and brightness is spread out', () {
+      for (final t in ballThemes) {
+        for (final (name, set) in [('day', t.colors), ('night', t.night)]) {
+          final lab = set.map(_oklab).toList();
+          for (var i = 0; i < 6; i++) {
+            for (var j = i + 1; j < 6; j++) {
+              expect(_dist(lab[i], lab[j]), greaterThan(0.1), reason: '${t.id} $name: colors $i and $j');
+            }
+          }
+          // Purple is the darkest marble and yellow the lightest.
+          final l = [for (final c in lab) c.$1];
+          expect(l[4], lessThan([l[0], l[1], l[2], l[3], l[5]].reduce(math.min)), reason: '${t.id} $name');
+          expect(l[1], greaterThan([l[0], l[2], l[3], l[4], l[5]].reduce(math.max)), reason: '${t.id} $name');
+        }
+      }
+    });
+
+    test('dark mode switches to the night colors and the theme tints the room', () async {
+      SharedPreferences.setMockInitialValues({'ballTheme': 'neon', 'theme': 'dark'});
+      final storage = await Storage.open();
+      final a = Appearance(storage)..owns = (_) => true;
+      a.systemChanged();
+      expect(Palette.balls, neonTheme.night);
+      expect(Palette.shelfTint, neonTheme.scene.shelf);
+      a.setChoice(ThemeChoice.light);
+      expect(Palette.balls, neonTheme.colors);
+      a.setBallTheme('candy');
+      expect(Palette.shelfTint, isNull);
+      expect(Palette.skyTint, isNull);
     });
 
     test('a theme you no longer own falls back to Candy', () async {
@@ -139,3 +174,22 @@ void main() {
 }
 
 String encodePuzzleBoard(DailyPuzzle p) => p.start.tubes.toString();
+
+/// A color in the OKLab space, where distance matches how different two
+/// colors look.
+(double, double, double) _oklab(Color c) {
+  double lin(double v) => v <= 0.04045 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
+  final r = lin(c.r), g = lin(c.g), b = lin(c.b);
+  double cbrt(double v) => math.pow(v, 1 / 3).toDouble();
+  final l = cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  final m = cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  final s = cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return (
+    0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s,
+  );
+}
+
+double _dist((double, double, double) a, (double, double, double) b) =>
+    math.sqrt(math.pow(a.$1 - b.$1, 2) + math.pow(a.$2 - b.$2, 2) + math.pow(a.$3 - b.$3, 2));

@@ -103,7 +103,10 @@ class Appearance extends ChangeNotifier {
         reduceMotion != Motion.reduced ||
         theme.id != Palette.themeId;
     Palette.themeId = theme.id;
-    Palette.themeBalls = theme.colors;
+    Palette.themeBalls = theme.colorsFor(dark: dark);
+    Palette.skyTint = theme.scene.sky;
+    Palette.nightSkyTint = theme.scene.nightSky;
+    Palette.shelfTint = theme.scene.shelf;
     Palette.dark = dark;
     Palette.black = trueBlack;
     Palette.colorblind = colorblind;

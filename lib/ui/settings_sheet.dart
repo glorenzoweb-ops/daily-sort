@@ -205,10 +205,10 @@ class _SettingsSheetState extends State<SettingsSheet> {
             setState(() {});
           },
         ),
-        Text('Easier-to-tell colors, and a shape on every ball.', style: _note),
+        Text('Easier-to-tell colors, and a shape on every marble.', style: _note),
         if (widget.onShop != null) ...[
           const SizedBox(height: 10),
-          SmallButton(label: 'Ball themes and extras', icon: Icons.palette_rounded, onTap: widget.onShop!),
+          SmallButton(label: 'Marble themes and extras', icon: Icons.palette_rounded, onTap: widget.onShop!),
         ],
         Divider(height: 32, color: Palette.line),
         _heading('Sound'),
