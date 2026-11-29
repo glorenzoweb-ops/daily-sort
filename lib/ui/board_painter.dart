@@ -904,6 +904,19 @@ class _BoardPainter extends CustomPainter {
       Offset.zero,
     );
     _face(canvas, r, mood, phase, lookX == null ? 0 : ((lookX - c.dx) / (r * 4)).clamp(-1.0, 1.0));
+    final outfit = Outfit.current;
+    if (outfit != Outfit.none) {
+      sprites.draw(
+        canvas,
+        sprites.get(
+          'outfit:${outfit.name}:${r.toStringAsFixed(1)}',
+          Rect.fromLTRB(-r * 1.2, -r * 1.8, r * 1.2, r * 1.3),
+          (c) => outfit.paint(c, r),
+          sharpness: 1.4,
+        ),
+        Offset.zero,
+      );
+    }
     canvas.restore();
   }
 

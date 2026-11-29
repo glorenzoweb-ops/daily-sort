@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../services/feedback.dart';
 import '../services/storage.dart';
+import 'outfits.dart';
 import 'palette.dart';
 import 'rolling_number.dart';
 import 'squish.dart';
@@ -312,6 +313,13 @@ class StreakSheet extends StatelessWidget {
   }
 }
 
+/// The milestone's line, plus the outfit it earns.
+String _milestoneText(int days) {
+  final o = Outfit.unlockedAt(days);
+  final line = _milestoneLine(days);
+  return o == null ? line : '$line\nYour buddies earned a ${o.label.toLowerCase()}! Put it on in Extras.';
+}
+
 String _milestoneLine(int days) => switch (days) {
   3 => 'A habit is forming.',
   7 => 'A whole week of calm sorting.',
@@ -396,7 +404,7 @@ class _MilestoneState extends State<_Milestone> with SingleTickerProviderStateMi
               Text('${widget.days}-day streak!', textAlign: TextAlign.center, style: Palette.display(size: 32)),
               const SizedBox(height: 6),
               Text(
-                _milestoneLine(widget.days),
+                _milestoneText(widget.days),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Palette.inkSoft),
               ),

@@ -286,6 +286,10 @@ class Storage {
 
   /// Ball theme id (see `themes.dart`).
   String get ballTheme => _prefs.getString('ballTheme') ?? 'candy';
+
+  /// The buddies' outfit (see ui/outfits.dart), by name.
+  String get outfit => _prefs.getString('outfit') ?? 'none';
+  Future<void> setOutfit(String v) => _prefs.setString('outfit', v);
   Future<void> setBallTheme(String v) => _prefs.setString('ballTheme', v);
 
   /// Advent calendar doors solved (1..24).

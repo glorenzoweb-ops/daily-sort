@@ -17,6 +17,7 @@ import 'services/sound.dart';
 import 'services/storage.dart';
 import 'ui/appearance.dart';
 import 'ui/game_screen.dart';
+import 'ui/outfits.dart';
 import 'ui/palette.dart';
 import 'ui/perf.dart';
 import 'ui/perf_log.dart';
@@ -33,6 +34,8 @@ Future<void> main() async {
   // A new iPhone or a reinstall: bring the streak back from iCloud.
   final fromCloud = await CloudSync.restoreIfNew(storage);
   applySoundAndHaptics(storage);
+  final outfit = Outfit.byName(storage.outfit);
+  Outfit.current = outfit.earned(storage.stats.maxStreak) ? outfit : Outfit.none;
   Haptics.prepare();
   unawaited(Analytics.start(storage));
   unawaited(DailyReminder.reschedule(storage));

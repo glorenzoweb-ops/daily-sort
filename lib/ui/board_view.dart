@@ -11,6 +11,7 @@ import '../services/feedback.dart';
 import '../services/sound.dart';
 import 'ambient_clock.dart';
 import 'motion.dart';
+import 'outfits.dart';
 import 'palette.dart';
 import 'perf_log.dart';
 
