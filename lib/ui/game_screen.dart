@@ -36,7 +36,6 @@ import 'social.dart';
 import 'perf_log.dart';
 import 'streak.dart';
 import 'tutorial.dart';
-import 'gallery.dart';
 import 'game_widgets.dart';
 import 'settings_sheet.dart';
 import 'warmup.dart';
@@ -233,7 +232,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       final mine = widget.storage.day(r.number);
       final String text;
       if (!isToday) {
-        text = '${r.name} solved #${r.number} in ${r.moves} moves. Find it in Past puzzles.';
+        text = '${r.name} solved #${r.number} in ${r.moves} moves. Find it in My puzzles.';
       } else if (mine?.solved ?? false) {
         final m = mine!.solvedMoves!;
         text = m < r.moves
@@ -451,15 +450,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   late final Gallery _gallery = Gallery(widget.storage, _puzzles);
 
-  void _openGallery() {
-    if (Navigator.of(context).canPop()) Navigator.of(context).pop();
-    Analytics.send('Gallery.opened');
-    showCozySheet(
-      context,
-      GallerySheet(gallery: _gallery, storage: widget.storage, today: _today, onPastPuzzles: _openArchive),
-    );
-  }
-
   void _openArchive() {
     if (Navigator.of(context).canPop()) Navigator.of(context).pop();
     showCozySheet(
@@ -468,6 +458,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         today: _today,
         storage: widget.storage,
         premium: widget.premium,
+        gallery: _gallery,
         onPick: (n) {
           Navigator.of(context).pop();
           _playArchive(n);
@@ -768,7 +759,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         onShareToFriends: _shareToFriends,
         onArchive: _openArchive,
         onPlus: _openPaywall,
-        onGallery: _openGallery,
       ),
     );
   }
@@ -828,7 +818,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
             onPlay: _playFromHome,
             onUnwind: () => _setMode(true),
             onArchive: _openArchive,
-            onGallery: _openGallery,
             onExtras: _openShop,
             onStats: () => _openResults(statsOnly: _daily?.status != GameStatus.won),
             onSettings: _openSettings,

@@ -23,7 +23,6 @@ class HomeView extends StatefulWidget {
   final VoidCallback onPlay;
   final VoidCallback onUnwind;
   final VoidCallback onArchive;
-  final VoidCallback onGallery;
   final VoidCallback onExtras;
   final VoidCallback onStats;
   final VoidCallback onSettings;
@@ -37,7 +36,6 @@ class HomeView extends StatefulWidget {
     required this.onPlay,
     required this.onUnwind,
     required this.onArchive,
-    required this.onGallery,
     required this.onExtras,
     required this.onStats,
     required this.onSettings,
@@ -133,8 +131,7 @@ class _HomeViewState extends State<HomeView> {
                 const SizedBox(height: 16),
                 _BottomIcons(
                   items: [
-                    (Icons.calendar_month_rounded, 'Archive', widget.onArchive),
-                    (Icons.brush_rounded, 'Paintings', widget.onGallery),
+                    (Icons.brush_rounded, 'My puzzles', widget.onArchive),
                     (Icons.palette_rounded, 'Extras', widget.onExtras),
                     (Icons.bar_chart_rounded, 'Stats', widget.onStats),
                     (Icons.help_outline_rounded, 'How to', widget.onHowTo),
