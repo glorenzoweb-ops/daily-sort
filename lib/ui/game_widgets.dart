@@ -436,7 +436,7 @@ class TwistChip extends StatelessWidget {
         Palette.balls[b.rules.pickyColor],
       ),
       Twist.lockedTube => ('🔒', 'Locked tube opens after ${b.rules.unlockAfter} moves', Palette.ink),
-      Twist.tallTubes => ('📏', 'Tall tubes: 5 balls each', Palette.ink),
+      Twist.tallTubes => ('📏', 'Tall tubes: 5 marbles each', Palette.ink),
       Twist.classic => ('', '', Palette.ink),
     };
     return Container(

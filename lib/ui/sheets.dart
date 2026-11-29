@@ -210,7 +210,7 @@ class HowToSheet extends StatelessWidget {
       children: [
         const SheetTitle('How to play'),
         const SizedBox(height: 16),
-        row('👆', 'Tap a tube to pick up its top ball, then tap another tube to pour it in.'),
+        row('👆', 'Tap a tube to pick up its top marble, then tap another tube to pour it in.'),
         row('🎨', 'You can only pour onto the same color, or into an empty tube.'),
         row('🧪', 'Sort every color into its own tube before you run out of moves.'),
         row('⭐', 'Par is the fewest moves possible. Hit par for three stars.'),

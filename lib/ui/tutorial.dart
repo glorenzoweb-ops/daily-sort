@@ -53,12 +53,12 @@ class _TutorialViewState extends State<TutorialView> {
       return (3, 'That\'s it!', 'Every day brings one new puzzle, the same for everyone. Fewer moves, more stars.');
     }
     if (g.history.isEmpty && g.selected == null) {
-      return (1, 'Tap the first tube', 'You pick up its top ball.');
+      return (1, 'Tap the first tube', 'You pick up its top marble.');
     }
     if (g.history.isEmpty) {
-      return (2, 'Now tap the empty tube', 'The ball pours in.');
+      return (2, 'Now tap the empty tube', 'The marble pours in.');
     }
-    return (3, 'Sort each color into its own tube', 'A ball only goes onto the same color, or into an empty tube.');
+    return (3, 'Sort each color into its own tube', 'A marble only goes onto the same color, or into an empty tube.');
   }
 
   @override

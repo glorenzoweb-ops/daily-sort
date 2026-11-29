@@ -33,9 +33,9 @@ Create one subscription group named **Daily Sort+**, with:
 | Product ID | Type | Name | Price (US) |
 | --- | --- | --- | --- |
 | `plus_lifetime` | Non-Consumable | Daily Sort+ Lifetime | $34.99 |
-| `theme_pastel` | Non-Consumable | Pastel balls | $1.99 |
-| `theme_jewel` | Non-Consumable | Jewel balls | $1.99 |
-| `theme_neon` | Non-Consumable | Neon balls | $1.99 |
+| `theme_pastel` | Non-Consumable | Pastel marbles | $1.99 |
+| `theme_jewel` | Non-Consumable | Jewel marbles | $1.99 |
+| `theme_neon` | Non-Consumable | Neon marbles | $1.99 |
 | `advent_2026` | Non-Consumable | Advent calendar 2026 | $3.99 |
 | `tip_small` | Consumable | A coffee for the developer | $2.99 |
 | `tip_large` | Consumable | A cake for the developer | $4.99 |
@@ -85,7 +85,7 @@ To try everything without the store (screenshots, demos), use `--dart-define=FAK
 | Yearly is pre-selected, with "Save 66%" next to monthly | `yearlyPlan`, `PaywallSheet` |
 | 7-day trial, with a local reminder 2 days before it ends | `lib/services/reminders_native.dart` |
 | Family Sharing promised on the paywall | turn it on in step 3 |
-| Ball themes as one-time buys | `lib/ui/themes.dart`, `lib/ui/shop.dart` |
+| Marble themes as one-time buys | `lib/ui/themes.dart`, `lib/ui/shop.dart` |
 | Advent calendar, Dec 1 to 24, door 1 free | `lib/ui/advent.dart` |
 | Tip jar with a supporter thank-you | `lib/ui/shop.dart` |
 | The paywall opens only when you tap something that needs Plus; the result-sheet note waits for 3 solves | `solvesBeforePlusNote` |

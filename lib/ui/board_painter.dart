@@ -264,6 +264,11 @@ class _BoardPainter extends CustomPainter {
   /// A wooden shelf the tubes stand on, with a soft shadow under each tube.
   void _shelf(Canvas canvas) {
     final L = layout;
+    // The marble theme can paint the wood (cream, mahogany, black lacquer),
+    // more gently at night so the shelf doesn't outshine the marbles.
+    final tint = Palette.shelfTint;
+    final paint = tint == null || !Palette.dark ? tint : (tint.$1, tint.$2 * 0.5);
+    Color wood(Color c) => Palette.tinted(c, paint);
     final y = L.tubeTop + L.tubeH;
     final left = L.x0 - L.gap * 1.2, right = L.x0 + L.tubes * L.tubeW + (L.tubes - 1) * L.gap + L.gap * 1.2;
     final h = L.ball * 0.34;
@@ -283,8 +288,8 @@ class _BoardPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: Palette.dark
-              ? const [Color(0xFF5A3E2A), Color(0xFF412C1E)]
-              : const [Color(0xFFD9A877), Color(0xFFC18E5E)],
+              ? [wood(const Color(0xFF5A3E2A)), wood(const Color(0xFF412C1E))]
+              : [wood(const Color(0xFFD9A877)), wood(const Color(0xFFC18E5E))],
         ).createShader(front),
     );
     canvas.drawRRect(
@@ -294,8 +299,8 @@ class _BoardPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: Palette.dark
-              ? const [Color(0xFF7C5A3E), Color(0xFF684A32)]
-              : const [Color(0xFFF6D9B4), Color(0xFFE9C392)],
+              ? [wood(const Color(0xFF7C5A3E)), wood(const Color(0xFF684A32))]
+              : [wood(const Color(0xFFF6D9B4)), wood(const Color(0xFFE9C392))],
         ).createShader(top),
     );
     // Wood grain.

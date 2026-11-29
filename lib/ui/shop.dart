@@ -95,7 +95,7 @@ class _ShopSheetState extends State<ShopSheet> {
           style: note.copyWith(fontSize: 14),
         ),
         const SizedBox(height: 14),
-        heading('Ball themes'),
+        heading('Marble themes'),
         if (Palette.colorblind)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -119,7 +119,7 @@ class _ShopSheetState extends State<ShopSheet> {
             ),
           ),
         const SizedBox(height: 10),
-        heading('Buddy outfits'),
+        heading('Marble outfits'),
         Text('Earned with your streak, free, and yours to keep.', style: note.copyWith(fontSize: 14)),
         const SizedBox(height: 8),
         _Outfits(storage: widget.appearance.storage, onChanged: () => setState(() {})),
@@ -208,7 +208,7 @@ class _ThemeRow extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                 child: Row(
                   children: [
-                    for (final c in theme.colors.take(6))
+                    for (final c in theme.colorsFor(dark: Palette.dark).take(6))
                       Container(
                         width: 18,
                         height: 18,
