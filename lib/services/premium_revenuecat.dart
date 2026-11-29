@@ -96,8 +96,12 @@ class RevenueCatPremium extends PremiumService {
 
   @override
   Future<bool> purchase(Product p) async {
+    lastPurchaseFailed = false;
     final product = _products[p.id];
-    if (product == null) return false;
+    if (product == null) {
+      lastPurchaseFailed = true;
+      return false;
+    }
     try {
       final r = await rc.Purchases.purchase(rc.PurchaseParams.storeProduct(product));
       _apply(r.customerInfo);
@@ -110,6 +114,7 @@ class RevenueCatPremium extends PremiumService {
       // Cancelling is not an error worth showing.
       if (rc.PurchasesErrorHelper.getErrorCode(e) != rc.PurchasesErrorCode.purchaseCancelledError) {
         debugPrint('Purchase failed: $e');
+        lastPurchaseFailed = true;
       }
       return false;
     }

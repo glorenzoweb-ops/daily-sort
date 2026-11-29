@@ -8,6 +8,7 @@ import '../game/game_controller.dart';
 import 'palette.dart';
 import 'sheets.dart';
 import 'social.dart';
+import 'styles.dart';
 
 /// The boards a path goes through, from the start. Stops at the first move
 /// that doesn't fit (a damaged link), so a bad path can't break the replay.
@@ -87,11 +88,7 @@ class _DuelSheetState extends State<DuelSheet> {
       children: [
         SheetTitle('You vs ${widget.friendName}'),
         const SizedBox(height: 4),
-        Text(
-          'Today\'s puzzle #${widget.puzzle.number} · par $par',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Palette.inkSoft),
-        ),
+        Text('Today\'s puzzle #${widget.puzzle.number} · par $par', textAlign: TextAlign.center, style: Styles.note),
         const SizedBox(height: 16),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -140,7 +137,7 @@ class _Side extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
       decoration: BoxDecoration(
         color: done ? Palette.picked : Palette.card,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(Radii.card),
         border: Border.all(color: done ? Palette.gold : Palette.line, width: 1.5),
       ),
       child: Column(
@@ -151,22 +148,14 @@ class _Side extends StatelessWidget {
               Avatar(avatar, size: 26),
               const SizedBox(width: 6),
               Flexible(
-                child: Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: Palette.ink),
-                ),
+                child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: Styles.title),
               ),
             ],
           ),
           const SizedBox(height: 8),
           AspectRatio(aspectRatio: 1.25, child: CustomPaint(painter: MiniBoardPainter(boards[at]))),
           const SizedBox(height: 8),
-          Text(
-            done ? '$total moves ${'⭐' * stars}' : 'move $at',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Palette.ink),
-          ),
+          Text(done ? '$total moves ${'⭐' * stars}' : 'move $at', style: Styles.label),
         ],
       ),
     );

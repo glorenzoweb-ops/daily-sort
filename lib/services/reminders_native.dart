@@ -62,7 +62,7 @@ class TrialReminder {
         ),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         title: 'Your Daily Sort+ trial ends in 2 days',
-        body: 'Want to keep it? Nothing to do. Not for you? Cancel any time in your App Store subscriptions.',
+        body: 'Want to keep it? Nothing to do. Not for you? Cancel anytime in your App Store subscriptions.',
       );
       return true;
     } catch (e) {

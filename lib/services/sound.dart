@@ -78,9 +78,7 @@ class Sounds {
   static double _calm = 0;
 
   // One-shot sample indices after Candy's notes and clinks.
-  static int get _chime0 => scale.length + _landings;
-  static const _chimes = 3;
-  static int get _sunrise => _chime0 + _chimes;
+  static int get _sunrise => scale.length + _landings;
   static int get _pop => _sunrise + 1;
 
   /// The music's felt notes: C4 D4 E4 G4 A4 C5 D5 E5, below every pour.
@@ -111,9 +109,6 @@ class Sounds {
       await load([for (final (i, f) in scale.indexed) await _make('note$i', () => candy.note(f))]);
       await load([for (final (i, f) in candy.landFreqs.indexed) await _make('clink$i', () => candy.land(f))]);
       _engine = e;
-      for (var v = 0; v < _chimes; v++) {
-        await load([await _make('chime$v', () => synthChime(v))]);
-      }
       await load([await _make('sunrise', synthSunrise)]);
       await load([await _make('pop', synthPop)]);
       await load([for (final (i, f) in _feltFreqs.indexed) await _make('felt$i', () => synthFelt(f))]);

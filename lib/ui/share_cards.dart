@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../game/game_controller.dart';
 import 'palette.dart';
 import 'solve_art.dart';
+import 'styles.dart';
 
 /// What every share card shows.
 class ShareCardData {
@@ -254,8 +255,8 @@ void _story(Canvas c, Size s, ShareCardData d, {int? atMove, List<List<int>>? tu
       Rect.fromLTWH(x - 48, shelfY - cap * ballR * 2.1 - 40, 96, cap * ballR * 2.1 + 40),
       bottomLeft: const Radius.circular(48),
       bottomRight: const Radius.circular(48),
-      topLeft: const Radius.circular(10),
-      topRight: const Radius.circular(10),
+      topLeft: const Radius.circular(Radii.small),
+      topRight: const Radius.circular(Radii.small),
     );
     c.drawRRect(tube, Paint()..color = Colors.white.withValues(alpha: 0.22));
     for (var k = 0; k < shelf[i].length; k++) {
@@ -270,7 +271,7 @@ void _story(Canvas c, Size s, ShareCardData d, {int? atMove, List<List<int>>? tu
     );
   }
   c.drawRRect(
-    RRect.fromRectAndRadius(Rect.fromLTWH(80, shelfY, w - 160, 30), const Radius.circular(14)),
+    RRect.fromRectAndRadius(Rect.fromLTWH(80, shelfY, w - 160, 30), const Radius.circular(Radii.medium)),
     Paint()..color = const Color(0xFF9A6A3E),
   );
 

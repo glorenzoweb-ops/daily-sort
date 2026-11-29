@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../game/daily.dart';
-
 import '../services/friends.dart';
 import '../services/league.dart';
 import 'palette.dart';
 import 'social.dart';
+import 'styles.dart';
 
 /// Everyone, then each group, then "New group".
 class GroupChips extends StatelessWidget {
@@ -35,7 +35,7 @@ class GroupChips extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
               color: on ? Palette.ink : Palette.card,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(Radii.card),
               border: Border.all(color: on ? Palette.ink : Palette.tubeStroke, width: 1.5),
             ),
             child: Row(
@@ -87,7 +87,7 @@ class BoardSwitch extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 9),
             decoration: BoxDecoration(
               color: on ? Palette.card : Colors.transparent,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(Radii.medium),
               boxShadow: on ? const [BoxShadow(color: Color(0x14000000), blurRadius: 6, offset: Offset(0, 2))] : null,
             ),
             child: Text(
@@ -101,7 +101,7 @@ class BoardSwitch extends StatelessWidget {
     );
     return Container(
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: Palette.panel, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: Palette.panel, borderRadius: BorderRadius.circular(Radii.card)),
       child: Row(children: [seg('Today', !week, false), seg('This week', week, true)]),
     );
   }
@@ -120,7 +120,7 @@ class LeagueView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final me = rows.firstWhere((r) => r.isMe, orElse: () => const LeagueRow('', true, [], 0));
-    final soft = TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Palette.inkSoft);
+    final soft = Styles.small;
     final left = 7 - daysSoFar;
     final w = lastWinner;
     return Column(
@@ -131,7 +131,7 @@ class LeagueView extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
           decoration: BoxDecoration(
             color: Palette.picked,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(Radii.card),
             border: Border.all(color: Palette.gold, width: 1.5),
           ),
           child: Column(
@@ -208,7 +208,7 @@ class _LeagueRowView extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: r.isMe ? Palette.picked : Palette.card,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(Radii.card),
           border: Border.all(color: r.isMe ? Palette.gold : Palette.line, width: 1.5),
         ),
         child: Row(
@@ -228,12 +228,7 @@ class _LeagueRowView extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    r.isMe ? 'You' : r.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: Palette.ink),
-                  ),
+                  Text(r.isMe ? 'You' : r.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: Styles.title),
                   const SizedBox(height: 4),
                   Row(
                     children: [
@@ -303,7 +298,7 @@ class _GroupNameDialogState extends State<_GroupNameDialog> {
         Text(
           'Family, the office, the book club… It gets its own board and weekly league.',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Palette.inkSoft),
+          style: Styles.note,
         ),
         const SizedBox(height: 14),
         TextField(
@@ -318,7 +313,7 @@ class _GroupNameDialogState extends State<_GroupNameDialog> {
             counterText: '',
             filled: true,
             fillColor: Palette.background,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.card), borderSide: BorderSide.none),
           ),
           onSubmitted: (v) => Navigator.pop(context, v),
         ),
@@ -379,7 +374,7 @@ class _MembersDialogState extends State<_MembersDialog> {
               'Friends who share a result with you can be added here. Or send the group link: whoever joins shows up '
               'on their own.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Palette.inkSoft),
+              style: Styles.note,
             )
           : ListView(
               shrinkWrap: true,

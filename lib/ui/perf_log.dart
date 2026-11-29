@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'perf.dart';
+import 'styles.dart';
 
 /// Times the steps of a move while the performance graphs are on, and shows
 /// the slowest of each on screen. A frame has about 16 ms; a step that takes
@@ -93,7 +94,7 @@ class PerfLogPanel extends StatelessWidget {
           child: Container(
             margin: const EdgeInsets.all(8),
             padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-            decoration: BoxDecoration(color: const Color(0xD0000000), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: const Color(0xD0000000), borderRadius: BorderRadius.circular(Radii.small)),
             child: ValueListenableBuilder(
               valueListenable: PerfLog.changed,
               builder: (context, _, _) {

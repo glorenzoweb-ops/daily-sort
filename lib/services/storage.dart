@@ -284,9 +284,6 @@ class Storage {
   bool get soundOn => _prefs.getBool('sound') ?? true;
   Future<void> setSound(bool v) => _prefs.setBool('sound', v);
 
-  bool twistSeen(String twist) => _prefs.getBool('twistSeen_$twist') ?? false;
-  Future<void> setTwistSeen(String twist) => _prefs.setBool('twistSeen_$twist', true);
-
   /// The name friends see on your results (empty until you pick one).
   String get myName => _prefs.getString('myName') ?? '';
   Future<void> setMyName(String v) => _prefs.setString('myName', v);

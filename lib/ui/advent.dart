@@ -6,6 +6,7 @@ import '../services/storage.dart';
 import 'palette.dart';
 import 'sheets.dart';
 import 'squish.dart';
+import 'styles.dart';
 import 'toast.dart';
 
 /// The advent calendar runs in this December, and stays open to replay
@@ -62,8 +63,10 @@ class _AdventSheetState extends State<AdventSheet> {
       return;
     }
     setState(() => _busy = true);
-    await premium.purchase(adventPack);
-    if (mounted) setState(() => _busy = false);
+    final ok = await premium.purchase(adventPack);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (!ok) toastPurchaseFailed(context, premium);
   }
 
   void _tap(int n, bool open, bool unlocked) {
@@ -83,7 +86,7 @@ class _AdventSheetState extends State<AdventSheet> {
     final now = widget.now ?? DateTime.now();
     final owned = widget.premium.hasAdvent;
     final solved = widget.storage.adventSolved;
-    final note = TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Palette.inkSoft);
+    final note = Styles.small;
     final started = adventDoorOpen(1, now);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -159,7 +162,7 @@ class _Door extends StatelessWidget {
           child: Container(
             decoration: BoxDecoration(
               color: fill,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(Radii.small),
               border: Border.all(color: open ? const Color(0x33FFFFFF) : Palette.line, width: 1.5),
             ),
             alignment: Alignment.center,

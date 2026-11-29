@@ -5,33 +5,9 @@ import '../game/game_controller.dart';
 import 'palette.dart';
 import 'rolling_number.dart';
 import 'squish.dart';
+import 'styles.dart';
 
 /// "Back to today" while replaying an archive puzzle.
-/// A small door to the advent calendar, in its season.
-class AdventChip extends StatelessWidget {
-  final VoidCallback onTap;
-  const AdventChip({super.key, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) => Squish(
-    child: Material(
-      color: Palette.card,
-      shape: StadiumBorder(side: BorderSide(color: Palette.line, width: 1.5)),
-      child: InkWell(
-        customBorder: const StadiumBorder(),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-          child: Text(
-            '🎄  Advent calendar',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Palette.ink),
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
 class TodayPill extends StatelessWidget {
   final VoidCallback onTap;
   const TodayPill({super.key, required this.onTap});
@@ -349,13 +325,15 @@ class ModeSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const segW = 84.0, h = 40.0;
+    // 44 pt tall: Apple's smallest comfortable tap target.
+    const segW = 84.0, h = 44.0;
     Widget seg(bool isUnwind, IconData icon, String label) {
       final on = unwind == isUnwind;
       return Semantics(
         button: true,
         selected: on,
         label: label,
+        excludeSemantics: true,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => onChanged(isUnwind),
@@ -367,15 +345,20 @@ class ModeSwitch extends StatelessWidget {
               children: [
                 Icon(icon, size: 17, color: on ? (unwind ? Colors.white : Palette.onInk) : Palette.ink),
                 const SizedBox(width: 5),
-                AnimatedDefaultTextStyle(
-                  duration: const Duration(milliseconds: 200),
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    color: on ? (unwind ? Colors.white : Palette.onInk) : Palette.ink,
-                    fontFamily: DefaultTextStyle.of(context).style.fontFamily,
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: AnimatedDefaultTextStyle(
+                      duration: const Duration(milliseconds: 200),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: on ? (unwind ? Colors.white : Palette.onInk) : Palette.ink,
+                        fontFamily: DefaultTextStyle.of(context).style.fontFamily,
+                      ),
+                      child: Text(label),
+                    ),
                   ),
-                  child: Text(label),
                 ),
               ],
             ),
@@ -443,13 +426,10 @@ class TwistChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
         color: Palette.card,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(Radii.card),
         border: Border.all(color: color.withValues(alpha: 0.6), width: 2),
       ),
-      child: Text(
-        '$icon  $text',
-        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Palette.ink),
-      ),
+      child: Text('$icon  $text', style: Styles.label),
     );
   }
 }
@@ -481,7 +461,7 @@ class LevelPicker extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(
               color: on ? Palette.card : Colors.transparent,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(Radii.medium),
               boxShadow: on ? const [BoxShadow(color: Color(0x14000000), blurRadius: 6, offset: Offset(0, 2))] : null,
             ),
             child: Row(
@@ -505,7 +485,10 @@ class LevelPicker extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(color: Palette.panel.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(17)),
+      decoration: BoxDecoration(
+        color: Palette.panel.withValues(alpha: 0.85),
+        borderRadius: BorderRadius.circular(Radii.medium),
+      ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [for (final l in UnwindLevel.values) seg(l)]),
     );
   }

@@ -69,6 +69,9 @@ PremiumService _premium() {
   return RevenueCatPremium(key)..init();
 }
 
+/// The largest text size the app follows from the phone's settings.
+const double maxTextScale = 1.3;
+
 class DailySortApp extends StatefulWidget {
   final Storage storage;
   final PremiumService premium;
@@ -193,7 +196,12 @@ class _DailySortAppState extends State<DailySortApp> with WidgetsBindingObserver
         title: 'Daily Sort',
         scaffoldMessengerKey: _messenger,
         showPerformanceOverlay: perf,
-        builder: (context, child) => Stack(children: [child!, if (perf) const PerfLogPanel()]),
+        // Bigger iPhone text sizes are honored up to 1.3x: beyond that the
+        // board and its labels would no longer fit a phone screen.
+        builder: (context, child) => MediaQuery.withClampedTextScaling(
+          maxScaleFactor: maxTextScale,
+          child: Stack(children: [child!, if (perf) const PerfLogPanel()]),
+        ),
         debugShowCheckedModeBanner: false,
         theme: base.copyWith(textTheme: bundledWeights(GoogleFonts.nunitoTextTheme(base.textTheme))),
         home: GameScreen(

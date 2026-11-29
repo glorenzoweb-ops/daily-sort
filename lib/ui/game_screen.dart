@@ -10,37 +10,38 @@ import '../game/game_controller.dart';
 import '../services/analytics.dart';
 import '../services/background.dart';
 import '../services/cloud_sync.dart';
-import '../services/premium.dart';
-import '../services/storage.dart';
-import 'board_view.dart';
-import 'confetti.dart';
-import 'home.dart';
-import 'motion.dart';
-import 'perf.dart';
-import 'palette.dart';
-import 'paywall.dart';
-import 'sky.dart';
 import '../services/friends.dart';
 import '../services/gallery.dart';
 import '../services/league.dart';
 import '../services/link.dart';
+import '../services/premium.dart';
 import '../services/puzzles.dart';
 import '../services/reactions.dart';
 import '../services/reminders.dart';
 import '../services/share.dart';
+import '../services/storage.dart';
 import 'advent.dart';
 import 'appearance.dart';
 import 'archive.dart';
+import 'board_view.dart';
+import 'confetti.dart';
+import 'game_widgets.dart';
+import 'home.dart';
+import 'motion.dart';
+import 'palette.dart';
+import 'paywall.dart';
+import 'perf.dart';
+import 'perf_log.dart';
+import 'settings_sheet.dart';
 import 'sheets.dart';
 import 'shop.dart';
+import 'sky.dart';
 import 'social.dart';
-import 'perf_log.dart';
 import 'streak.dart';
-import 'tutorial.dart';
-import 'game_widgets.dart';
-import 'settings_sheet.dart';
-import 'warmup.dart';
+import 'styles.dart';
 import 'toast.dart';
+import 'tutorial.dart';
+import 'warmup.dart';
 
 part 'game_screen_friends.dart';
 
@@ -607,6 +608,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, _F
             onSettings: _openSettings,
             onHowTo: () => showCozySheet(context, const HowToSheet()),
             onStreak: _openStreak,
+            onAdvent: _openAdvent,
           )
         : g == null || (_loadingArchive && !_inUnwind)
         ? LoadingView(unwind: _inUnwind, onBack: _daily == null ? null : () => _setMode(false))
@@ -674,7 +676,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, _F
               : (g.archive
                     ? '#${p.number}  ·  ${dayLabel(p.day)}  ·  archive  ·  par ${p.par}'
                     : '#${p.number}  ·  ${dayLabel(p.day)}  ·  ${difficultyLabel(p.difficulty)}  ·  par ${p.par}'),
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Palette.inkSoft),
+          style: Styles.body,
         ),
         if (p.isPractice && _adventDoor == null) ...[
           const SizedBox(height: 8),
@@ -697,7 +699,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, _F
             if (g.archive) ...[
               const SizedBox(width: 10),
               TodayPill(onTap: () => _setMode(false)),
-            ] else if (!p.isPractice) ...[
+            ] else if (!p.isPractice && g.status == GameStatus.won) ...[
+              // Hidden while you play, so the board has the room; it lights
+              // up here the moment you solve.
               const SizedBox(width: 10),
               Builder(
                 builder: (context) {
@@ -713,19 +717,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, _F
             ],
           ],
         ),
-        // The day's twist and the advent door share one row.
-        if (p.twist != Twist.classic || (!p.isPractice && !g.archive && adventSeason(DateTime.now()))) ...[
-          const SizedBox(height: 10),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              if (p.twist != Twist.classic) TwistChip(puzzle: p),
-              if (!p.isPractice && !g.archive && adventSeason(DateTime.now())) AdventChip(onTap: _openAdvent),
-            ],
-          ),
-        ],
+        if (p.twist != Twist.classic) ...[const SizedBox(height: 10), TwistChip(puzzle: p)],
         // Only when it says something the pill doesn't: solved, or out of moves.
         if (g.status != GameStatus.playing) ...[
           const SizedBox(height: 8),
@@ -734,7 +726,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, _F
                 ? 'Solved!  ·  par ${p.par}'
                 // Players who run out wonder if it was even possible.
                 : 'Proven solvable in ${p.par}  ·  try again?',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Palette.inkSoft),
+            style: Styles.noteStrong,
           ),
         ],
         if (friendsToday.isNotEmpty) ...[

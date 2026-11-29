@@ -5,8 +5,7 @@ import 'solver.dart';
 /// Day #1 of Daily Sort. Puzzle numbers count up from here.
 final DateTime launchDate = DateTime.utc(2026, 11, 20);
 
-/// How many moves above par the player is allowed. Hard mode (premium,
-/// later) can set this to 0.
+/// How many moves above par the player is allowed on a daily.
 const int defaultMoveSlack = 2;
 
 enum Difficulty { easy, medium, hard }

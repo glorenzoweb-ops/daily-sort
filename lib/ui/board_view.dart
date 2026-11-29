@@ -16,6 +16,7 @@ import 'palette.dart';
 import 'perf_log.dart';
 
 part 'board_painter.dart';
+part 'board_pieces.dart';
 part 'board_sprites.dart';
 
 /// Geometry for laying tubes out in one row, sized to the available width.
