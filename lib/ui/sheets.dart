@@ -250,6 +250,9 @@ class ResultSheet extends StatefulWidget {
   final VoidCallback onArchive;
   final VoidCallback onPlus;
 
+  /// Opens the painting gallery (no button when null).
+  final VoidCallback? onGallery;
+
   const ResultSheet({
     super.key,
     required this.game,
@@ -263,6 +266,7 @@ class ResultSheet extends StatefulWidget {
     this.friends = const [],
     this.me,
     this.showResult = true,
+    this.onGallery,
   });
 
   @override
@@ -471,10 +475,34 @@ class _ResultSheetState extends State<ResultSheet> {
             style: TextStyle(fontSize: 13, color: Palette.inkSoft, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 16),
-          BigButton(
-            label: _sharing ? 'Painting…' : 'Share my painting',
-            icon: Icons.ios_share_rounded,
-            onTap: _shareImage,
+          BigButton(label: 'Next puzzle', icon: Icons.arrow_forward_rounded, onTap: widget.onPractice),
+          if (!g.puzzle.isPractice) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Today\'s daily is done. Unwind has endless calm puzzles.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, color: Palette.inkSoft, fontWeight: FontWeight.w700),
+            ),
+          ],
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: SmallButton(
+                  label: _sharing ? 'Painting…' : 'Share',
+                  icon: Icons.ios_share_rounded,
+                  onTap: _shareImage,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: SmallButton(
+                  label: _copied ? 'Copied!' : 'Copy emoji',
+                  icon: _copied ? Icons.check_rounded : Icons.grid_view_rounded,
+                  onTap: _copy,
+                ),
+              ),
+            ],
           ),
           if (SolveClip.supported) ...[
             const SizedBox(height: 8),
@@ -484,26 +512,6 @@ class _ResultSheetState extends State<ResultSheet> {
               onTap: _shareClip,
             ),
           ],
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: SmallButton(
-                  label: _copied ? 'Copied!' : 'Copy emoji',
-                  icon: _copied ? Icons.check_rounded : Icons.grid_view_rounded,
-                  onTap: _copy,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: SmallButton(
-                  label: g.puzzle.isPractice ? 'Next puzzle' : 'Unwind',
-                  icon: Icons.spa_rounded,
-                  onTap: widget.onPractice,
-                ),
-              ),
-            ],
-          ),
           const SizedBox(height: 22),
         ] else ...[
           const SheetTitle('Statistics'),
@@ -551,6 +559,10 @@ class _ResultSheetState extends State<ResultSheet> {
             ),
           ],
         ),
+        if (widget.onGallery != null && !g.puzzle.isPractice) ...[
+          const SizedBox(height: 8),
+          SmallButton(label: 'My paintings', icon: Icons.brush_rounded, onTap: widget.onGallery!),
+        ],
         const SizedBox(height: 22),
         if (solved && !g.puzzle.isPractice && !g.archive) ...[
           Text(

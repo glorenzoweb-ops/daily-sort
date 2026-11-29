@@ -173,6 +173,10 @@ class Storage {
     }
   }
 
+  /// The painting of a solved daily (see gallery.dart).
+  String? art(int number) => _prefs.getString('art_$number');
+  Future<void> setArt(int number, String raw) => _prefs.setString('art_$number', raw);
+
   Future<void> saveDay(int number, DayRecord r) => _prefs.setString('day_$number', jsonEncode(r.toJson()));
 
   /// A fresh copy each time (callers change it and save it), built from the
@@ -297,6 +301,9 @@ class Storage {
   Future<void> addAdventSolved(int door) => _prefs.setStringList('adventSolved', [
     ...{...adventSolved, door}.map((d) => '$d'),
   ]);
+
+  bool get trueBlack => _prefs.getBool('trueBlack') ?? false;
+  Future<void> setTrueBlack(bool v) => _prefs.setBool('trueBlack', v);
 
   bool get colorblind => _prefs.getBool('colorblind') ?? false;
   Future<void> setColorblind(bool v) => _prefs.setBool('colorblind', v);

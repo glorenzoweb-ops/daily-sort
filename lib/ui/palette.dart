@@ -15,6 +15,11 @@ class Palette {
   /// Dark menus and a night sky.
   static bool dark = false;
 
+  /// True black in dark mode: pure black backgrounds, so OLED screens switch
+  /// those pixels off (saves battery, deepest contrast).
+  static bool black = false;
+  static bool get _oled => dark && black;
+
   /// Goes up whenever the look changes (theme, ball colors, dark mode), so
   /// drawings cached as images know to redraw.
   static int look = 0;
@@ -27,29 +32,57 @@ class Palette {
   /// drawn on bright candy colors (faces, the moves pill).
   static const navy = Color(0xFF1B1B2F);
 
-  static Color get background => dark ? const Color(0xFF15172A) : const Color(0xFFFFF7EA);
+  static Color get background => _oled
+      ? const Color(0xFF000000)
+      : dark
+      ? const Color(0xFF15172A)
+      : const Color(0xFFFFF7EA);
   static Color get ink => dark ? const Color(0xFFF4EFE6) : navy;
   static Color get inkSoft => dark ? const Color(0xFFA9A3BC) : const Color(0xFF8A8070);
 
   /// Cards, buttons and sheets.
-  static Color get card => dark ? const Color(0xFF242740) : Colors.white;
+  static Color get card => _oled
+      ? const Color(0xFF111114)
+      : dark
+      ? const Color(0xFF242740)
+      : Colors.white;
 
   /// The bottom of a sheet's gradient.
-  static Color get cardLow => dark ? const Color(0xFF1C1F34) : const Color(0xFFFFFAF2);
+  static Color get cardLow => _oled
+      ? const Color(0xFF000000)
+      : dark
+      ? const Color(0xFF1C1F34)
+      : const Color(0xFFFFFAF2);
 
   /// Soft panels inside a card.
-  static Color get panel => dark ? const Color(0xFF1B1E33) : const Color(0xFFFFF7EA);
+  static Color get panel => _oled
+      ? const Color(0xFF09090B)
+      : dark
+      ? const Color(0xFF1B1E33)
+      : const Color(0xFFFFF7EA);
 
   /// Hairlines and quiet borders.
-  static Color get line => dark ? const Color(0xFF383C58) : const Color(0xFFEDE6D9);
+  static Color get line => _oled
+      ? const Color(0xFF26262C)
+      : dark
+      ? const Color(0xFF383C58)
+      : const Color(0xFFEDE6D9);
 
   /// The warm fill behind something picked (your row, the chosen tile).
-  static Color get picked => dark ? const Color(0xFF3B3424) : const Color(0xFFFFF3D6);
+  static Color get picked => _oled
+      ? const Color(0xFF2A2416)
+      : dark
+      ? const Color(0xFF3B3424)
+      : const Color(0xFFFFF3D6);
 
   /// Text and icons on an [ink]-filled button.
   static Color get onInk => dark ? navy : Colors.white;
 
-  static Color get tubeStroke => dark ? const Color(0xFF474B6A) : const Color(0xFFD8CFC0);
+  static Color get tubeStroke => _oled
+      ? const Color(0xFF3A3A42)
+      : dark
+      ? const Color(0xFF474B6A)
+      : const Color(0xFFD8CFC0);
   static const gridLine = Color(0x09000000);
   static const gold = Color(0xFFFFC23F);
   static const danger = Color(0xFFE5484D);

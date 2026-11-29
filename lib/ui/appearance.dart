@@ -14,6 +14,9 @@ class Appearance extends ChangeNotifier {
   ThemeChoice choice;
   bool colorblind;
 
+  /// Pure black backgrounds whenever the app is dark (for OLED screens).
+  bool trueBlack;
+
   /// Null: follow the phone.
   bool? reduceMotionChoice;
 
@@ -25,6 +28,7 @@ class Appearance extends ChangeNotifier {
   Appearance(this.storage)
     : choice = ThemeChoice.values.asNameMap()[storage.theme] ?? ThemeChoice.auto,
       colorblind = storage.colorblind,
+      trueBlack = storage.trueBlack,
       reduceMotionChoice = storage.reduceMotion,
       ballTheme = storage.ballTheme {
     _apply(notify: false);
@@ -56,6 +60,7 @@ class Appearance extends ChangeNotifier {
     ballTheme = storage.ballTheme;
     choice = ThemeChoice.values.asNameMap()[storage.theme] ?? ThemeChoice.auto;
     colorblind = storage.colorblind;
+    trueBlack = storage.trueBlack;
     reduceMotionChoice = storage.reduceMotion;
     _apply();
   }
@@ -63,6 +68,12 @@ class Appearance extends ChangeNotifier {
   void setChoice(ThemeChoice c) {
     choice = c;
     storage.setTheme(c.name);
+    _apply();
+  }
+
+  void setTrueBlack(bool v) {
+    trueBlack = v;
+    storage.setTrueBlack(v);
     _apply();
   }
 
@@ -87,12 +98,14 @@ class Appearance extends ChangeNotifier {
     if (pack != null && !owns(pack.id)) theme = candyTheme;
     final changed =
         dark != Palette.dark ||
+        trueBlack != Palette.black ||
         colorblind != Palette.colorblind ||
         reduceMotion != Motion.reduced ||
         theme.id != Palette.themeId;
     Palette.themeId = theme.id;
     Palette.themeBalls = theme.colors;
     Palette.dark = dark;
+    Palette.black = trueBlack;
     Palette.colorblind = colorblind;
     Motion.reduced = reduceMotion;
     if (changed) Palette.look++;
