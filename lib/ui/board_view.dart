@@ -27,11 +27,12 @@ class BoardLayout {
   late final double tubeW, gap, ball, tubeH, tubeTop, x0, liftY;
 
   BoardLayout(this.size, this.tubes, this.capacity) {
-    // Width decides on busy days: tighter gaps and edges make every tube
-    // (and ball) a little bigger. Fewer tubes may grow a bit larger too.
+    // Width decides on busy days: tight gaps make every tube (and ball) a
+    // little bigger, with a 10 pt margin so the row never touches the
+    // edges. Fewer tubes may grow a bit larger too.
     const maxTube = 80.0, gapRatio = 0.2;
     tubeW = math.min(
-      math.min(maxTube, (size.width - 6) / (tubes + (tubes - 1) * gapRatio)),
+      math.min(maxTube, (size.width - 20) / (tubes + (tubes - 1) * gapRatio)),
       size.height / (capacity * 0.8 + 1.5), // fits short phones too
     );
     gap = tubeW * gapRatio;

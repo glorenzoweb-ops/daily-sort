@@ -416,6 +416,14 @@ class _RestoreDialogState extends State<_RestoreDialog> {
   }
 }
 
+const _ambienceIcon = {
+  Ambience.off: (Icons.volume_off_rounded, Hue.slate),
+  Ambience.rain: (Icons.water_drop_rounded, Hue.blue),
+  Ambience.waves: (Icons.waves_rounded, Hue.green),
+  Ambience.fireplace: (Icons.local_fire_department_rounded, Hue.coral),
+  Ambience.night: (Icons.bedtime_rounded, Hue.purple),
+};
+
 class _AmbienceTile extends StatelessWidget {
   final Ambience ambience;
   final bool selected;
@@ -436,7 +444,7 @@ class _AmbienceTile extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(ambienceEmoji(ambience), style: const TextStyle(fontSize: 26)),
+            IconBadge(_ambienceIcon[ambience]!.$1, _ambienceIcon[ambience]!.$2, size: 40),
             const SizedBox(height: 4),
             Text(ambienceLabel(ambience), style: Styles.label),
           ],

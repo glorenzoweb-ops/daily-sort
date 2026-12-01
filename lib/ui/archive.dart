@@ -260,7 +260,7 @@ class PlusBanner extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              const Text('✨', style: TextStyle(fontSize: 26)),
+              const IconBadge(Icons.auto_awesome_rounded, Hue.gold, size: 40),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(

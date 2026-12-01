@@ -19,6 +19,7 @@ import 'ui/appearance.dart';
 import 'ui/game_screen.dart';
 import 'ui/outfits.dart';
 import 'ui/palette.dart';
+import 'ui/styles.dart';
 import 'ui/perf.dart';
 import 'ui/perf_log.dart';
 import 'ui/warmup.dart';
@@ -189,6 +190,15 @@ class _DailySortAppState extends State<DailySortApp> with WidgetsBindingObserver
         surface: Palette.background,
       ),
       scaffoldBackgroundColor: Palette.background,
+      // Calm iPhone-style toggles: a white knob on a soft track, green when on.
+      switchTheme: SwitchThemeData(
+        thumbColor: const WidgetStatePropertyAll(Colors.white),
+        trackColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? Hue.green.strong : Palette.inkSoft.withValues(alpha: 0.35),
+        ),
+        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+        thumbIcon: const WidgetStatePropertyAll(null),
+      ),
     );
     return ValueListenableBuilder(
       valueListenable: showPerformance,

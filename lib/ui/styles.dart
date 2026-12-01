@@ -35,3 +35,41 @@ abstract final class Radii {
   static const double medium = 16;
   static const double card = 20;
 }
+
+/// The hues an [IconBadge] can take. Each has a strong icon color and a
+/// soft background, for light and for dark mode.
+enum Hue {
+  green(Color(0xFF2E9E78), Color(0xFFDDF2E8), Color(0xFF1C3A31)),
+  coral(Color(0xFFC8553D), Color(0xFFFBE3DC), Color(0xFF3A2320)),
+  gold(Color(0xFFC98A12), Color(0xFFFCEFCF), Color(0xFF3A3018)),
+  blue(Color(0xFF3B7DD8), Color(0xFFDFEBFB), Color(0xFF1C2A40)),
+  purple(Color(0xFF8A5CD0), Color(0xFFEDE4FA), Color(0xFF2C2240)),
+  pink(Color(0xFFD0508A), Color(0xFFFBE2EE), Color(0xFF3C1F2E)),
+  slate(Color(0xFF6B7287), Color(0xFFE9EAF0), Color(0xFF2A2C38));
+
+  final Color strong;
+  final Color soft;
+  final Color softDark;
+  const Hue(this.strong, this.soft, this.softDark);
+
+  Color get icon => Palette.dark ? Color.lerp(strong, Colors.white, 0.25)! : strong;
+  Color get background => Palette.dark ? softDark : soft;
+}
+
+/// A rounded icon on a soft tinted disc: the app's one way of putting a
+/// picture beside a row, in place of emoji (which look different on every
+/// phone).
+class IconBadge extends StatelessWidget {
+  final IconData icon;
+  final Hue tint;
+  final double size;
+  const IconBadge(this.icon, this.tint, {super.key, this.size = 36});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(color: tint.background, shape: BoxShape.circle),
+    child: Icon(icon, color: tint.icon, size: size * 0.55),
+  );
+}

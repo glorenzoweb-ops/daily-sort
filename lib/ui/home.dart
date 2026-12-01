@@ -6,6 +6,7 @@ import '../game/daily.dart';
 import '../game/game_controller.dart';
 import '../services/storage.dart';
 import 'advent.dart' show adventSeason;
+import 'archive.dart' show StarRow;
 import 'game_widgets.dart' show TwistChip;
 import 'motion.dart';
 import 'palette.dart';
@@ -54,20 +55,21 @@ class HomeView extends StatefulWidget {
   State<HomeView> createState() => _HomeViewState();
 }
 
-/// "Good evening, Gio 🌙": by the hour, with the player's name if known.
+/// "Good evening, Gio": by the hour, with the player's name if known. The
+/// sky behind already shows the sun or moon, so it needs no emoji.
 String greeting(DateTime now, String name) {
   final h = now.hour;
-  final (String hello, String emoji) = h < 5
-      ? ('Good night', '🌙')
+  final hello = h < 5
+      ? 'Good night'
       : h < 12
-      ? ('Good morning', '☀️')
+      ? 'Good morning'
       : h < 18
-      ? ('Good afternoon', '🌤️')
+      ? 'Good afternoon'
       : h < 22
-      ? ('Good evening', '🌙')
-      : ('Good night', '✨');
+      ? 'Good evening'
+      : 'Good night';
   final n = name.trim();
-  return n.isEmpty ? '$hello $emoji' : '$hello, $n $emoji';
+  return n.isEmpty ? hello : '$hello, $n';
 }
 
 class _HomeViewState extends State<HomeView> {
@@ -143,9 +145,9 @@ class _HomeViewState extends State<HomeView> {
                         const SizedBox(height: 14),
                         Text(y, textAlign: TextAlign.center, style: soft.copyWith(fontSize: 14)),
                       ],
+                      const SizedBox(height: 16),
                     ],
                   ),
-                  const SizedBox(height: 16),
                   _BottomIcons(
                     items: [
                       (Icons.brush_rounded, 'My puzzles', widget.onArchive),
@@ -185,7 +187,7 @@ class _TodayCard extends StatelessWidget {
     } else if (g.status == GameStatus.won) {
       label = 'See my result';
       final left = DateTime(now.year, now.month, now.day + 1).difference(now);
-      status = '${'⭐' * g.stars} in ${g.movesUsed} moves · next puzzle in ${left.inHours} h ${left.inMinutes % 60} min';
+      status = 'Solved in ${g.movesUsed} moves · next puzzle in ${left.inHours} h ${left.inMinutes % 60} min';
     } else if (g.movesUsed > 0) {
       label = 'Continue';
       status = '${g.movesUsed} ${g.movesUsed == 1 ? 'move' : 'moves'} in · pick up where you left off';
@@ -204,16 +206,21 @@ class _TodayCard extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            g == null
-                ? 'Today'
-                : 'Daily #${g.puzzle.number} · ${dayLabel(g.puzzle.day)} · ${difficultyLabel(g.puzzle.difficulty)}',
+            g == null ? 'TODAY' : 'DAILY #${g.puzzle.number}  ·  ${difficultyLabel(g.puzzle.difficulty).toUpperCase()}',
             textAlign: TextAlign.center,
-            style: Palette.display(size: 20),
+            style: Styles.tiny.copyWith(fontWeight: FontWeight.w900, letterSpacing: 1.4),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            g == null ? 'One moment' : dayLabelLong(g.puzzle.day),
+            textAlign: TextAlign.center,
+            style: Palette.display(size: 26),
           ),
           if (g != null && g.puzzle.twist != Twist.classic) ...[
             const SizedBox(height: 10),
             TwistChip(puzzle: g.puzzle),
           ],
+          if (g?.status == GameStatus.won) ...[const SizedBox(height: 10), StarRow(count: g!.stars, size: 22)],
           const SizedBox(height: 10),
           Text(status, textAlign: TextAlign.center, style: soft),
           const SizedBox(height: 16),

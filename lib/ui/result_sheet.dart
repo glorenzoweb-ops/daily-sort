@@ -350,7 +350,7 @@ class _FriendsPreview extends StatelessWidget {
                   padding: const EdgeInsets.all(14),
                   child: Row(
                     children: [
-                      const Text('👋', style: TextStyle(fontSize: 26)),
+                      const IconBadge(Icons.waving_hand_rounded, Hue.gold, size: 40),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
