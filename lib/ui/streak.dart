@@ -428,7 +428,8 @@ class _MilestoneState extends State<_Milestone> with SingleTickerProviderStateMi
                   child: FilledButton(
                     style: FilledButton.styleFrom(
                       backgroundColor: const Color(0xFFFF7A3D),
-                      foregroundColor: Colors.white,
+                      // Navy on the flame orange: 5.9:1 (white was 2.6:1).
+                      foregroundColor: Palette.navy,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
                       textStyle: Palette.body(size: 17, weight: FontWeight.w900),
                     ),

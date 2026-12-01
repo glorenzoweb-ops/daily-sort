@@ -409,7 +409,7 @@ class _BoardPainter extends CustomPainter {
     final inhaling = time % 10 < 4;
     final label = inhaling ? 'breathe in' : 'breathe out';
     final edge = inhaling ? (time % 10) / 4 : ((time % 10) - 4) / 6;
-    final alpha = 0.65 + math.sin(edge * math.pi).clamp(0.0, 1.0) * 0.35;
+    final alpha = (Palette.dark ? 0.9 : 0.65) + math.sin(edge * math.pi).clamp(0.0, 1.0) * (Palette.dark ? 0.1 : 0.35);
     final tp = TextPainter(
       text: TextSpan(
         text: label,

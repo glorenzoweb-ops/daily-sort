@@ -252,7 +252,7 @@ class RoundAction extends StatelessWidget {
     // Faded with colors rather than an Opacity layer, which would cost an
     // offscreen pass on every frame.
     final ink = enabled ? Palette.ink : Palette.ink.withValues(alpha: 0.35);
-    final soft = enabled ? Palette.inkSoft : Palette.inkSoft.withValues(alpha: 0.45);
+    final soft = enabled ? Palette.inkSoft : Palette.inkSoft.withValues(alpha: 0.6);
     // One button for screen readers: the circle and its label together.
     return Semantics(
       button: true,

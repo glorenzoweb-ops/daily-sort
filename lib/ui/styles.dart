@@ -52,7 +52,8 @@ enum Hue {
   final Color softDark;
   const Hue(this.strong, this.soft, this.softDark);
 
-  Color get icon => Palette.dark ? Color.lerp(strong, Colors.white, 0.25)! : strong;
+  // By day a touch deeper, so every hue clears 3:1 on its soft disc.
+  Color get icon => Color.lerp(strong, Palette.dark ? Colors.white : Colors.black, Palette.dark ? 0.25 : 0.12)!;
   Color get background => Palette.dark ? softDark : soft;
 }
 
