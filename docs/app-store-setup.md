@@ -32,7 +32,7 @@ Create one subscription group named **Daily Sort+**, with:
 
 | Product ID | Type | Name | Price (US) |
 | --- | --- | --- | --- |
-| `plus_lifetime` | Non-Consumable | Daily Sort+ Lifetime | $34.99 |
+| `plus_lifetime` | Non-Consumable | Daily Sort+ Lifetime | $29.99 |
 | `theme_pastel` | Non-Consumable | Pastel marbles | $1.99 |
 | `theme_jewel` | Non-Consumable | Jewel marbles | $1.99 |
 | `theme_neon` | Non-Consumable | Neon marbles | $1.99 |
