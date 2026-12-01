@@ -191,12 +191,13 @@ class HowToSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget row(String emoji, String text) => Padding(
+    Widget row(IconData glyph, Hue tint, String text) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 36, child: Text(emoji, style: const TextStyle(fontSize: 22))),
+          IconBadge(glyph, tint, size: 32),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(
               text,
@@ -211,15 +212,27 @@ class HowToSheet extends StatelessWidget {
       children: [
         const SheetTitle('How to play'),
         const SizedBox(height: 16),
-        row('👆', 'Tap a tube to pick up its top marble, then tap another tube to pour it in.'),
-        row('🎨', 'You can only pour onto the same color, or into an empty tube.'),
-        row('🧪', 'Sort every color into its own tube before you run out of moves.'),
-        row('⭐', 'Par is the fewest moves possible. Hit par for three stars.'),
-        row('✅', 'A solver checks every puzzle before it reaches you, so par is always possible.'),
-        row('🌍', 'Everyone in the world gets the same puzzle. A new one drops at midnight.'),
-        row('🎯', 'Some days add a twist: a picky tube, a locked tube or tall tubes.'),
-        row('🎵', 'Every pour plays a note. Your solve becomes a song and a painting to share.'),
-        row('🌿', 'Want more? Unwind has endless calm puzzles with no move limit.'),
+        row(
+          Icons.touch_app_rounded,
+          Hue.blue,
+          'Tap a tube to pick up its top marble, then tap another tube to pour it in.',
+        ),
+        row(Icons.water_drop_rounded, Hue.pink, 'You can only pour onto the same color, or into an empty tube.'),
+        row(Icons.science_rounded, Hue.purple, 'Sort every color into its own tube before you run out of moves.'),
+        row(Icons.star_rounded, Hue.gold, 'Par is the fewest moves possible. Hit par for three stars.'),
+        row(
+          Icons.verified_rounded,
+          Hue.green,
+          'A solver checks every puzzle before it reaches you, so par is always possible.',
+        ),
+        row(Icons.public_rounded, Hue.blue, 'Everyone in the world gets the same puzzle. A new one drops at midnight.'),
+        row(Icons.auto_awesome_rounded, Hue.coral, 'Some days add a twist: a picky tube, a locked tube or tall tubes.'),
+        row(
+          Icons.music_note_rounded,
+          Hue.purple,
+          'Every pour plays a note. Your solve becomes a song and a painting to share.',
+        ),
+        row(Icons.spa_rounded, Hue.green, 'Want more? Unwind has endless calm puzzles with no move limit.'),
         const SizedBox(height: 20),
         BigButton(label: "Let's sort", onTap: () => Navigator.pop(context)),
       ],
@@ -302,6 +315,25 @@ class BigButton extends StatelessWidget {
 String dayLabel(DateTime d) {
   const mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   return '${weekdayShort[d.weekday - 1]}, ${mo[d.month - 1]} ${d.day}';
+}
+
+/// "Tuesday, December 1".
+String dayLabelLong(DateTime d) {
+  const mo = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+  return '${weekdayLong[d.weekday - 1]}, ${mo[d.month - 1]} ${d.day}';
 }
 
 String difficultyLabel(Difficulty d) => switch (d) {

@@ -270,7 +270,9 @@ class _BoardPainter extends CustomPainter {
     final paint = tint == null || !Palette.dark ? tint : (tint.$1, tint.$2 * 0.5);
     Color wood(Color c) => Palette.tinted(c, paint);
     final y = L.tubeTop + L.tubeH;
-    final left = L.x0 - L.gap * 1.2, right = L.x0 + L.tubes * L.tubeW + (L.tubes - 1) * L.gap + L.gap * 1.2;
+    // The shelf overhangs the tubes a little, but stays clear of the edges.
+    final overhang = math.max(2.0, math.min(L.gap * 1.2, L.x0 - 6));
+    final left = L.x0 - overhang, right = L.x0 + L.tubes * L.tubeW + (L.tubes - 1) * L.gap + overhang;
     final h = L.ball * 0.34;
     final top = Rect.fromLTRB(left, y - h * 0.25, right, y + h * 0.55);
     final front = Rect.fromLTRB(left, top.bottom - 1, right, top.bottom + h * 0.6);

@@ -128,7 +128,7 @@ class _ShopSheetState extends State<ShopSheet> {
         const SizedBox(height: 8),
         _Outfits(storage: widget.appearance.storage, onChanged: () => setState(() {})),
         const SizedBox(height: 10),
-        heading('Advent calendar 🎄'),
+        heading('Advent calendar'),
         _Card(
           title: '24 winter puzzles',
           sub: premium.hasAdvent
@@ -148,7 +148,7 @@ class _ShopSheetState extends State<ShopSheet> {
         if (premium.isSupporter)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: Text('💛 You\'re a supporter. Thank you!', textAlign: TextAlign.center, style: Styles.title),
+            child: Text('You\'re a supporter. Thank you!', textAlign: TextAlign.center, style: Styles.title),
           ),
         Row(
           children: [
@@ -156,7 +156,7 @@ class _ShopSheetState extends State<ShopSheet> {
               if (i > 0) const SizedBox(width: 10),
               Expanded(
                 child: _TipButton(
-                  emoji: i == 0 ? '☕' : '🍰',
+                  icon: i == 0 ? Icons.coffee_rounded : Icons.cake_rounded,
                   label: t.label,
                   price: premium.priceOf(t),
                   busy: _buying == t.id,
@@ -263,11 +263,12 @@ class _Card extends StatelessWidget {
 }
 
 class _TipButton extends StatelessWidget {
-  final String emoji, label, price;
+  final IconData icon;
+  final String label, price;
   final bool busy;
   final VoidCallback onTap;
   const _TipButton({
-    required this.emoji,
+    required this.icon,
     required this.label,
     required this.price,
     required this.busy,
@@ -290,7 +291,14 @@ class _TipButton extends StatelessWidget {
           : Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('$emoji $label', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900)),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, size: 18, color: Hue.coral.icon),
+                    const SizedBox(width: 6),
+                    Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900)),
+                  ],
+                ),
                 Text(price, style: Styles.small),
               ],
             ),

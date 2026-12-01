@@ -85,17 +85,11 @@ class _PaywallSheetState extends State<PaywallSheet> {
     // show without scrolling.
     final compact = MediaQuery.sizeOf(context).height < 740;
     final icon = compact ? 34.0 : 42.0;
-    Widget perk(String emoji, String title, String sub) => Padding(
+    Widget perk(IconData glyph, Hue tint, String title, String sub) => Padding(
       padding: EdgeInsets.symmetric(vertical: compact ? 2 : 6),
       child: Row(
         children: [
-          Container(
-            width: icon,
-            height: icon,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(color: Palette.background, borderRadius: BorderRadius.circular(Radii.medium)),
-            child: Text(emoji, style: TextStyle(fontSize: compact ? 18 : 22)),
-          ),
+          IconBadge(glyph, tint, size: icon),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -161,13 +155,13 @@ class _PaywallSheetState extends State<PaywallSheet> {
           style: compact ? Styles.small : Styles.note,
         ),
         SizedBox(height: compact ? 8 : 14),
-        perk('🗓️', 'The whole archive', 'Every past puzzle, any time, at your pace'),
-        perk('💡', 'Unlimited hints', 'As many as you like (one a day is free)'),
-        perk('🧠', 'Hard Unwind puzzles', '5 colors and locked tubes'),
-        perk('🎨', 'Every marble theme', 'Pastel, Jewel, Neon and every new one'),
-        perk('🎄', 'The advent calendar', '24 cozy winter puzzles, Dec 1 to 24'),
-        perk('👨‍👩‍👧', 'Share with your family', 'Up to 6 people with Family Sharing'),
-        perk('💛', 'No ads, ever', 'Keeps it calm, and keeps a tiny studio going'),
+        perk(Icons.calendar_month_rounded, Hue.blue, 'The whole archive', 'Every past puzzle, any time, at your pace'),
+        perk(Icons.lightbulb_rounded, Hue.gold, 'Unlimited hints', 'As many as you like (one a day is free)'),
+        perk(Icons.psychology_rounded, Hue.purple, 'Hard Unwind puzzles', '5 colors and locked tubes'),
+        perk(Icons.palette_rounded, Hue.pink, 'Every marble theme', 'Pastel, Jewel, Neon and every new one'),
+        perk(Icons.park_rounded, Hue.coral, 'The advent calendar', '24 cozy winter puzzles, Dec 1 to 24'),
+        perk(Icons.family_restroom_rounded, Hue.green, 'Share with your family', 'Up to 6 people with Family Sharing'),
+        perk(Icons.favorite_rounded, Hue.coral, 'No ads, ever', 'Keeps it calm, and keeps a tiny studio going'),
         SizedBox(height: compact ? 8 : 14),
         Row(
           children: [

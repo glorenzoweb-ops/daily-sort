@@ -16,14 +16,6 @@ String ambienceLabel(Ambience a) => switch (a) {
   Ambience.night => 'Night',
 };
 
-String ambienceEmoji(Ambience a) => switch (a) {
-  Ambience.off => '🔇',
-  Ambience.rain => '🌧️',
-  Ambience.waves => '🌊',
-  Ambience.fireplace => '🔥',
-  Ambience.night => '🌙',
-};
-
 Float32List synthAmbience(Ambience a) {
   final rnd = math.Random(a.index * 7919 + 17);
   final n = (ambienceRate * _seconds).round();

@@ -548,7 +548,7 @@ class _EmptyGroup extends StatelessWidget {
     decoration: BoxDecoration(color: Palette.background, borderRadius: BorderRadius.circular(Radii.card)),
     child: Column(
       children: [
-        const Text('🏡', style: TextStyle(fontSize: 34)),
+        const IconBadge(Icons.home_rounded, Hue.green, size: 48),
         const SizedBox(height: 6),
         Text(
           'Send the ${group.name} link to the group chat. Whoever joins and shares a result lands on this board.',
@@ -568,7 +568,7 @@ class _EmptyBoard extends StatelessWidget {
     decoration: BoxDecoration(color: Palette.background, borderRadius: BorderRadius.circular(Radii.card)),
     child: Column(
       children: [
-        const Text('👋', style: TextStyle(fontSize: 34)),
+        const IconBadge(Icons.waving_hand_rounded, Hue.gold, size: 48),
         const SizedBox(height: 6),
         Text(
           'Send your result to a friend or a group chat. When they solve and share back, they show up here, ranked.',

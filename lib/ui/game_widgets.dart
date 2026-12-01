@@ -412,24 +412,33 @@ class TwistChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final b = puzzle.start;
-    final (String icon, String text, Color color) = switch (puzzle.twist) {
+    final (IconData? icon, String text, Color color) = switch (puzzle.twist) {
       Twist.pickyTube => (
-        '🎯',
+        Icons.filter_alt_rounded,
         'Picky tube: only takes ${colorName(b.rules.pickyColor)}',
         Palette.balls[b.rules.pickyColor],
       ),
-      Twist.lockedTube => ('🔒', 'Locked tube opens after ${b.rules.unlockAfter} moves', Palette.ink),
-      Twist.tallTubes => ('📏', 'Tall tubes: 5 marbles each', Palette.ink),
-      Twist.classic => ('', '', Palette.ink),
+      Twist.lockedTube => (Icons.lock_rounded, 'Locked tube opens after ${b.rules.unlockAfter} moves', Palette.ink),
+      Twist.tallTubes => (Icons.straighten_rounded, 'Tall tubes: 5 marbles each', Palette.ink),
+      Twist.classic => (null, '', Palette.ink),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
         color: Palette.card,
         borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(color: color.withValues(alpha: 0.6), width: 2),
+        border: Border.all(color: color == Palette.ink ? Palette.line : color.withValues(alpha: 0.6), width: 2),
       ),
-      child: Text('$icon  $text', style: Styles.label),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 16, color: color == Palette.ink ? Palette.inkSoft : color),
+            const SizedBox(width: 6),
+          ],
+          Flexible(child: Text(text, style: Styles.label)),
+        ],
+      ),
     );
   }
 }
