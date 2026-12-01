@@ -211,9 +211,9 @@ class _ThemeRow extends StatelessWidget {
                   children: [
                     for (final c in theme.colorsFor(dark: Palette.dark).take(6))
                       Container(
-                        width: 18,
-                        height: 18,
-                        margin: const EdgeInsets.only(right: 3),
+                        width: 14,
+                        height: 14,
+                        margin: const EdgeInsets.only(right: 2),
                         decoration: BoxDecoration(color: c, shape: BoxShape.circle),
                       ),
                     const SizedBox(width: 10),
@@ -222,9 +222,10 @@ class _ThemeRow extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(theme.name, style: Styles.title),
-                          // No line break next to the dot: the sound's name stays whole.
+                          // The dot stays with the words before it and the
+                          // sound's name stays whole, so lines break cleanly.
                           Text(
-                            '${theme.blurb}\u00A0·\u00A0${SoundKit.byTheme(theme.id).instrument.replaceAll(' ', '\u00A0')}',
+                            '${theme.blurb}\u00A0· ${SoundKit.byTheme(theme.id).instrument.replaceAll(' ', '\u00A0')}',
                             style: Styles.tiny,
                           ),
                         ],
@@ -235,14 +236,14 @@ class _ThemeRow extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: inUse ? Colors.transparent : (owned ? Palette.card : Palette.ink),
                         borderRadius: BorderRadius.circular(Radii.medium),
-                        border: Border.all(color: inUse ? Colors.transparent : Palette.line),
+                        border: Border.all(color: inUse ? Palette.goldEdge : Palette.line),
                       ),
                       child: Text(
                         action,
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w900,
-                          color: inUse ? Palette.inkSoft : (owned ? Palette.ink : Palette.onInk),
+                          color: inUse ? Palette.ink : (owned ? Palette.ink : Palette.onInk),
                         ),
                       ),
                     ),
