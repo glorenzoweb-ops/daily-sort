@@ -335,17 +335,7 @@ extension _Pieces on _BoardPainter {
           canvas.drawCircle(e.translate(w * 0.18, -h * 0.22), w * 0.2, Paint()..color = Colors.white);
         }
       }
-      if (mood == Mood.worried) {
-        // Slanted brows.
-        for (final sx in [-1.0, 1.0]) {
-          canvas.drawLine(
-            Offset(sx * (eyeDx + r * 0.1), eyeY - r * 0.2),
-            Offset(sx * (eyeDx - r * 0.08), eyeY - r * 0.27),
-            stroke..strokeWidth = r * 0.06,
-          );
-        }
-        stroke.strokeWidth = r * 0.09;
-      }
+      if (mood == Mood.worried) stroke.strokeWidth = r * 0.08;
     }
 
     // Mouth.
@@ -367,13 +357,9 @@ extension _Pieces on _BoardPainter {
           stroke,
         );
       case Mood.worried:
-        canvas.drawArc(
-          Rect.fromCenter(center: m.translate(0, r * 0.06), width: r * 0.32, height: r * 0.2),
-          1.15 * math.pi,
-          0.7 * math.pi,
-          false,
-          stroke,
-        );
+        // Not sad, just waiting for its friends: a small, flat little mouth,
+        // so a fresh board looks calm instead of gloomy.
+        canvas.drawLine(m.translate(-r * 0.09, r * 0.02), m.translate(r * 0.09, r * 0.02), stroke);
       case Mood.surprised:
       case Mood.excited:
         canvas.drawOval(Rect.fromCenter(center: m, width: r * 0.17, height: r * 0.21), Paint()..color = ink);

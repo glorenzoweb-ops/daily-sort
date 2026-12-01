@@ -138,7 +138,7 @@ class _Side extends StatelessWidget {
       decoration: BoxDecoration(
         color: done ? Palette.picked : Palette.card,
         borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(color: done ? Palette.gold : Palette.line, width: 1.5),
+        border: Border.all(color: done ? Palette.goldEdge : Palette.line, width: 1.5),
       ),
       child: Column(
         children: [

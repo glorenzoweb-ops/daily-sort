@@ -200,7 +200,7 @@ class _ThemeRow extends StatelessWidget {
             color: inUse ? Palette.picked : Palette.panel,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(Radii.card),
-              side: BorderSide(color: inUse ? Palette.gold : Palette.line, width: 2),
+              side: BorderSide(color: inUse ? Palette.goldEdge : Palette.line, width: 2),
             ),
             child: InkWell(
               borderRadius: BorderRadius.circular(Radii.card),
@@ -361,7 +361,7 @@ class _OutfitChip extends StatelessWidget {
           color: inUse ? Palette.picked : Palette.panel,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(Radii.medium),
-            side: BorderSide(color: inUse ? Palette.gold : Palette.line, width: 2),
+            side: BorderSide(color: inUse ? Palette.goldEdge : Palette.line, width: 2),
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(Radii.medium),

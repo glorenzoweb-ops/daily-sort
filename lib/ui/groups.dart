@@ -132,7 +132,7 @@ class LeagueView extends StatelessWidget {
           decoration: BoxDecoration(
             color: Palette.picked,
             borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(color: Palette.gold, width: 1.5),
+            border: Border.all(color: Palette.goldEdge, width: 1.5),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -209,7 +209,7 @@ class _LeagueRowView extends StatelessWidget {
         decoration: BoxDecoration(
           color: r.isMe ? Palette.picked : Palette.card,
           borderRadius: BorderRadius.circular(Radii.card),
-          border: Border.all(color: r.isMe ? Palette.gold : Palette.line, width: 1.5),
+          border: Border.all(color: r.isMe ? Palette.goldEdge : Palette.line, width: 1.5),
         ),
         child: Row(
           children: [

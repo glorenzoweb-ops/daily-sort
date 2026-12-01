@@ -186,7 +186,7 @@ class BoardRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: e.isMe ? Palette.picked : Palette.card,
         borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(color: e.isMe ? Palette.gold : Palette.line, width: 1.5),
+        border: Border.all(color: e.isMe ? Palette.goldEdge : Palette.line, width: 1.5),
       ),
       child: Row(
         children: [
@@ -670,7 +670,7 @@ class _ReactButton extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: sent == null ? Palette.panel : Palette.picked,
-        border: Border.all(color: sent == null ? Palette.line : Palette.gold, width: 1.5),
+        border: Border.all(color: sent == null ? Palette.line : Palette.goldEdge, width: 1.5),
       ),
       child: sent == null
           ? Icon(Icons.add_reaction_outlined, size: 19, color: Palette.inkSoft)

@@ -255,62 +255,68 @@ class WeekDots extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final weekday = now.weekday; // 1 = Monday
+    // On a soft surface of its own, so the sky's snow and stars pass behind
+    // the letters instead of between them.
     return Semantics(
       container: true,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          for (var i = 0; i < 7; i++)
-            Builder(
-              builder: (_) {
-                final n = today - (weekday - 1) + i;
-                final isToday = i == weekday - 1;
-                final future = i > weekday - 1;
-                final solved = !future && n >= 1 && (storage.day(n)?.solved ?? false);
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 5),
-                  child: Semantics(
-                    label:
-                        '${weekdayLong[i]}'
-                        '${solved ? ', solved' : (future ? '' : ', not solved')}',
-                    excludeSemantics: true,
-                    child: Column(
-                      children: [
-                        Text(
-                          weekdayLetter[i],
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            color: isToday ? Palette.ink : Palette.inkSoft,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Container(
-                          width: 22,
-                          height: 22,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: solved
-                                ? Palette.gold
-                                : (future ? Colors.transparent : Palette.card),
-                            border: Border.all(
-                              color: isToday
-                                  ? Palette.ink
-                                  : Palette.inkSoft.withValues(alpha: future ? 0.5 : 0.8),
-                              width: isToday ? 2.5 : 1.5,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
+        decoration: BoxDecoration(
+          color: Palette.card.withValues(alpha: Palette.dark ? 0.55 : 0.6),
+          borderRadius: BorderRadius.circular(Radii.card),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < 7; i++)
+              Builder(
+                builder: (_) {
+                  final n = today - (weekday - 1) + i;
+                  final isToday = i == weekday - 1;
+                  final future = i > weekday - 1;
+                  final solved = !future && n >= 1 && (storage.day(n)?.solved ?? false);
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    child: Semantics(
+                      label:
+                          '${weekdayLong[i]}'
+                          '${solved ? ', solved' : (future ? '' : ', not solved')}',
+                      excludeSemantics: true,
+                      child: Column(
+                        children: [
+                          Text(
+                            weekdayLetter[i],
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              color: isToday ? Palette.ink : Palette.inkSoft,
                             ),
                           ),
-                          child: solved
-                              ? const Icon(Icons.check_rounded, size: 14, color: Palette.navy)
-                              : const SizedBox.shrink(),
-                        ),
-                      ],
+                          const SizedBox(height: 4),
+                          Container(
+                            width: 22,
+                            height: 22,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: solved ? Palette.gold : (future ? Colors.transparent : Palette.card),
+                              border: Border.all(
+                                color: isToday ? Palette.ink : Palette.inkSoft.withValues(alpha: future ? 0.5 : 0.8),
+                                width: isToday ? 2.5 : 1.5,
+                              ),
+                            ),
+                            child: solved
+                                ? const Icon(Icons.check_rounded, size: 14, color: Palette.navy)
+                                : const SizedBox.shrink(),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                );
-              },
-            ),
-        ],
+                  );
+                },
+              ),
+          ],
+        ),
       ),
     );
   }

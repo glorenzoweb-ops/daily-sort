@@ -194,7 +194,7 @@ class _Tile extends StatelessWidget {
         color: Palette.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(Radii.card),
-          side: BorderSide(color: solved ? Palette.gold : Palette.line, width: 1.5),
+          side: BorderSide(color: solved ? Palette.goldEdge : Palette.line, width: 1.5),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

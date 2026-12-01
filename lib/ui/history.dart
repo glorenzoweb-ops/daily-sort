@@ -98,7 +98,7 @@ class _HistoryCalendarState extends State<HistoryCalendar> {
                   ? Palette.ink
                   : (day.solved
                         ? Palette.goldEdge
-                        : (isToday ? Palette.gold : (before || future ? Colors.transparent : Palette.line))),
+                        : (isToday ? Palette.goldEdge : (before || future ? Colors.transparent : Palette.line))),
               width: _picked == n || isToday ? 2 : 1,
             ),
           ),

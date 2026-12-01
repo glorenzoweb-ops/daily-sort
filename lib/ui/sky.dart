@@ -214,7 +214,8 @@ class SkyPainter extends CustomPainter {
         final tw = 0.5 + 0.5 * math.sin(t * (0.6 + rnd.nextDouble()) + i);
         final s = 0.8 + rnd.nextDouble() * 1.6;
         // Keep the title and the line under it clear: no star sits on text.
-        if (p.dy < H * 0.24 && (p.dx - w / 2).abs() < w * 0.36) continue;
+        // The top bar's icons stay clear too.
+        if (p.dy < H * 0.24 && (p.dx - w / 2).abs() < w * 0.36 || p.dy < H * 0.085) continue;
         final a = nightA * (0.35 + 0.65 * tw);
         final half = 12 * s * (1.2 + 0.4 * tw) / 4.5 * 1.05;
         paint.color = Colors.white.withValues(alpha: a.clamp(0.0, 1.0));

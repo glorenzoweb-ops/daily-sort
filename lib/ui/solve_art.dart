@@ -68,7 +68,7 @@ class SolveArtPainter extends CustomPainter {
             ..style = PaintingStyle.stroke
             ..strokeCap = StrokeCap.round
             ..strokeWidth = base * (0.7 + 0.35 * p.count)
-            ..color = color.withValues(alpha: 0.16),
+            ..color = color.withValues(alpha: Palette.dark ? 0.3 : 0.42),
         );
       }
     }
