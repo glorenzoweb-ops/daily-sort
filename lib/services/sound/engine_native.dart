@@ -19,6 +19,9 @@ class _NativeEngine implements NoteEngine {
   int _loopCount = 0;
   final Map<int, int> _lastPlay = {};
 
+  /// One output buffer: 2048 frames at 48 kHz.
+  static const _bufferTime = Duration(microseconds: 2048 * 1000000 ~/ 48000);
+
   Future<void>? _ready;
   Future<void> _init() => _ready ??= _start();
 
@@ -52,13 +55,22 @@ class _NativeEngine implements NoteEngine {
   }
 
   @override
-  void play(int note, double volume) {
+  void play(int note, double volume, {double delay = 0, double speed = 1, double pan = 0}) {
     if (note < 0 || note >= _notes.length || !_soloud.isInitialized) return;
+    final source = _notes[note];
+    if (delay > 0) {
+      // On the engine's own clock: [play] below starts on the next buffer
+      // (43 ms), so a run of notes would clump by buffer. Scheduled notes
+      // land exactly [delay] after the one played now.
+      final at = _soloud.getEngineTime() + _bufferTime + Duration(microseconds: (delay * 1e6).round());
+      _soloud.playScheduled(source, at, volume: volume, pan: pan, scale: speed);
+      return;
+    }
     // The same sound twice within 30 ms only adds up into a harsh spike.
     final now = DateTime.now().microsecondsSinceEpoch;
     if (now - (_lastPlay[note] ?? 0) < 30000) return;
     _lastPlay[note] = now;
-    _soloud.play(_notes[note], volume: volume);
+    _soloud.play(source, volume: volume, pan: pan, scale: speed);
   }
 
   @override

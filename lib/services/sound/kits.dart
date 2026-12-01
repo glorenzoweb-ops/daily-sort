@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'master.dart';
 import 'synth.dart';
 
 /// Each marble theme has its own instrument for the pour notes (and so for
@@ -56,15 +57,6 @@ double _attack(double t, double seconds) => t < seconds ? math.sin(t / seconds *
 double _partial(double freq, double ratio, double t) =>
     freq * ratio > 9000 ? 0 : math.sin(2 * math.pi * freq * ratio * t);
 
-/// Fades the last [frames] to silence, so a sample never ends with a click.
-Float32List _tail(Float32List out, [int frames = 2000]) {
-  final n = out.length;
-  for (var i = math.max(0, n - frames); i < n; i++) {
-    out[i] *= (n - i) / frames;
-  }
-  return out;
-}
-
 /// Adds [repeats] quieter copies of the sound after itself, like a small room.
 Float32List _echo(Float32List dry, {double delay = 0.16, double feedback = 0.32, int repeats = 2}) {
   final d = (delay * sampleRate).round();
@@ -76,7 +68,7 @@ Float32List _echo(Float32List dry, {double delay = 0.16, double feedback = 0.32,
       out[i + d * r] += dry[i] * gain;
     }
   }
-  return _tail(out);
+  return out;
 }
 
 /// A music box tine: a pure tone with a soft metallic overtone and a long,
@@ -91,7 +83,7 @@ Float32List synthMusicBox(double freq) {
     final tine = _partial(freq, 4.2, t) * 0.05 * math.exp(-t * 22);
     out[i] = 0.4 * _attack(t, 0.003) * (body + shine + tine);
   }
-  return _tail(out);
+  return finishOneShot(out, sampleRate);
 }
 
 /// A harp string, an octave lower than the kalimba: warm harmonics that
@@ -109,7 +101,7 @@ Float32List synthHarp(double freq) {
     }
     out[i] = 0.42 * _attack(t, 0.006) * v;
   }
-  return _tail(out);
+  return finishOneShot(out, sampleRate);
 }
 
 /// A warm synth: two slightly detuned voices with a few soft harmonics, a
@@ -126,22 +118,24 @@ Float32List synthWarmSynth(double freq) {
     }
     dry[i] = 0.26 * _attack(t, 0.012) * v * math.exp(-t * 4.5);
   }
-  return _echo(_tail(dry, 1500));
+  return finishOneShot(_echo(declick(dry, sampleRate, seconds: 0.03)), sampleRate);
 }
 
 /// A soft wooden "tok": a short hollow knock.
 Float32List synthWoodTok(double freq) {
-  final n = (sampleRate * 0.18).round();
+  final n = (sampleRate * 0.24).round();
   final out = Float32List(n);
   final rnd = math.Random(freq.round());
   for (var i = 0; i < n; i++) {
     final t = i / sampleRate;
-    final knock = math.sin(2 * math.pi * freq * t) * math.exp(-t * 38);
-    final hollow = math.sin(2 * math.pi * freq * 1.58 * t) * 0.35 * math.exp(-t * 55);
-    final tap = (rnd.nextDouble() * 2 - 1) * 0.12 * math.exp(-t * 400);
-    out[i] = 0.35 * _attack(t, 0.0015) * (knock + hollow + tap);
+    final knock = math.sin(2 * math.pi * freq * t) * math.exp(-t * 24);
+    final hollow = math.sin(2 * math.pi * freq * 1.58 * t) * 0.35 * math.exp(-t * 40);
+    final tap = (rnd.nextDouble() * 2 - 1) * 0.05 * math.exp(-t * 400);
+    // A 4 ms attack: soft as a fingertip, and no spike that sticks out
+    // above the other themes' landings.
+    out[i] = 0.35 * _attack(t, 0.004) * (knock + hollow + tap);
   }
-  return _tail(out, 400);
+  return finishOneShot(out, sampleRate, highPassHz: 80, tail: 0.02);
 }
 
 /// A warm crystal chime: harmonic partials, so it rings like a bell rather
@@ -157,7 +151,7 @@ Float32List synthCrystal(double freq) {
         _partial(freq, 3.0, t) * 0.1 * math.exp(-t * 16);
     out[i] = 0.18 * _attack(t, 0.002) * v;
   }
-  return _tail(out);
+  return finishOneShot(out, sampleRate);
 }
 
 /// A round blip that drops a little in pitch, with a short echo.
@@ -171,7 +165,11 @@ Float32List synthBlip(double freq) {
     phase += 2 * math.pi * f / sampleRate;
     dry[i] = 0.24 * _attack(t, 0.002) * math.sin(phase) * math.exp(-t * 22);
   }
-  return _echo(_tail(dry, 400), delay: 0.12, feedback: 0.3);
+  return finishOneShot(
+    _echo(declick(dry, sampleRate, seconds: 0.01), delay: 0.12, feedback: 0.3),
+    sampleRate,
+    tail: 0.02,
+  );
 }
 
 /// Marbles rolling down the glass: a soft low rumble with one bump per
@@ -195,5 +193,7 @@ Float32List synthRoll(int marbles) {
     final env = _attack(t, 0.03) * (1 - t / seconds);
     out[i] = env * (2.2 * lower + 0.12 * bumps);
   }
-  return _tail(out, 600);
+  // The rumble itself sits below what a phone speaker plays; the high-pass
+  // keeps only the part you can hear (and takes out the DC drift).
+  return finishOneShot(out, sampleRate, highPassHz: 140, tail: 0.03);
 }

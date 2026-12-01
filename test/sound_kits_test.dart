@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:daily_sort/services/clip.dart';
 import 'package:daily_sort/services/sound/kits.dart';
+import 'package:daily_sort/services/sound/master.dart';
 import 'package:daily_sort/services/sound/synth.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -43,7 +44,7 @@ void main() {
   test('the roll gets longer with more marbles and stays soft', () {
     for (var m = 1; m <= 5; m++) {
       final s = synthRoll(m);
-      expect(_peak(s), lessThan(0.6), reason: '$m marbles');
+      expect(_peak(s), lessThanOrEqualTo(peakCeiling), reason: '$m marbles');
       expect(_rms(s), greaterThan(0.005), reason: '$m marbles');
       if (m > 1) expect(s.length, greaterThan(synthRoll(m - 1).length));
     }
