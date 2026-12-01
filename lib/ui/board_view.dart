@@ -413,7 +413,8 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
                 // For screen readers: one button per tube, over the drawing.
                 for (var i = 0; i < game.board.tubeCount; i++)
                   Positioned.fromRect(
-                    rect: layout.tubeRect(i),
+                    // The same area a finger can tap, so the target is as wide as the tube plus its gap.
+                    rect: layout.tubeRect(i).inflate(layout.gap / 2),
                     child: Semantics(
                       button: true,
                       selected: game.selected == i,
