@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -327,21 +328,26 @@ class _TileFace extends StatelessWidget {
                 ),
               ),
             )
-          else ...[
-            // An empty frame, waiting to be filled.
-            Container(
-              width: 54,
-              height: 54,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Palette.card,
-                border: Border.all(color: Palette.line, width: 1.5),
+          else
+            // A blank canvas waiting for its painting: the ring of tube
+            // colors the ribbons will run between, with the weekday inside.
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: CustomPaint(
+                    painter: _BlankCanvas(seed: day.day),
+                    child: Center(
+                      child: Text(
+                        weekdayShort[day.weekday - 1],
+                        style: Palette.display(size: 17, color: Palette.inkSoft),
+                      ),
+                    ),
+                  ),
+                ),
               ),
-              alignment: Alignment.center,
-              child: Text(weekdayShort[day.weekday - 1], style: Palette.display(size: 16, color: Palette.inkSoft)),
             ),
-            const SizedBox(height: 6),
-          ],
           if (solved && stars == 0)
             const Text(
               '✓',
@@ -371,4 +377,38 @@ class StarRow extends StatelessWidget {
       for (var i = 0; i < 3; i++) Icon(Icons.star_rounded, size: size, color: i < count ? Palette.gold : Palette.line),
     ],
   );
+}
+
+/// An unpainted day: a dashed ring with a soft dot of each marble color
+/// where the tubes will sit, turned a little differently for every day.
+class _BlankCanvas extends CustomPainter {
+  final int seed;
+  const _BlankCanvas({required this.seed});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.shortestSide * 0.4;
+    final ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round
+      ..color = Palette.inkSoft.withValues(alpha: 0.35);
+    const dashes = 28;
+    for (var i = 0; i < dashes; i++) {
+      final a0 = 2 * math.pi * i / dashes;
+      canvas.drawArc(Rect.fromCircle(center: c, radius: r), a0, math.pi / dashes, false, ring);
+    }
+    final colors = Palette.balls;
+    final turn = seed * 0.7;
+    for (var i = 0; i < colors.length; i++) {
+      final a = turn - math.pi / 2 + 2 * math.pi * i / colors.length;
+      final o = c + Offset(math.cos(a), math.sin(a)) * r;
+      canvas.drawCircle(o, r * 0.13, Paint()..color = Palette.card);
+      canvas.drawCircle(o, r * 0.09, Paint()..color = colors[i].withValues(alpha: 0.75));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BlankCanvas old) => old.seed != seed;
 }

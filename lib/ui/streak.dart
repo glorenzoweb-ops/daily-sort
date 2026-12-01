@@ -298,7 +298,7 @@ class StreakSheet extends StatelessWidget {
             height: 52,
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF2EA383),
+                backgroundColor: const Color(0xFF1E7F60),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
                 textStyle: Palette.body(size: 16, weight: FontWeight.w900),

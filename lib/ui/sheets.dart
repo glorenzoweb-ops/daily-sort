@@ -40,7 +40,8 @@ Future<T?> showCozySheet<T>(BuildContext context, Widget child) {
     // Tall sheets (settings) stop below the status bar, notch and Dynamic Island.
     useSafeArea: true,
     backgroundColor: Colors.transparent,
-    barrierColor: const Color(0x55241A10),
+    // A clear scrim (like iOS sheets) so what's behind reads as background.
+    barrierColor: Palette.dark ? const Color(0x99000000) : const Color(0x701E1A33),
     sheetAnimationStyle: const AnimationStyle(
       duration: Duration(milliseconds: 420),
       curve: Curves.easeOutCubic,

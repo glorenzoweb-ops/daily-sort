@@ -18,7 +18,17 @@ class SolveArtPainter extends CustomPainter {
   final double progress;
   final bool showGuides;
 
-  SolveArtPainter({required this.pours, required this.tubeCount, this.progress = 1, this.showGuides = true});
+  /// In the app (not on share cards): the unpainted part waits as a faint
+  /// sketch, and the nodes follow light or dark mode.
+  final bool inApp;
+
+  SolveArtPainter({
+    required this.pours,
+    required this.tubeCount,
+    this.progress = 1,
+    this.showGuides = true,
+    this.inApp = false,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -41,23 +51,33 @@ class SolveArtPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.5
-          ..color = const Color(0x12000000),
+          ..color = inApp ? Palette.ink.withValues(alpha: 0.08) : const Color(0x12000000),
       );
     }
 
     final shown = progress * pours.length;
+    // Until the brush has finished, the whole picture waits underneath as a
+    // soft pencil sketch, so the canvas is never a blank frame.
+    if (inApp && progress < 1) {
+      for (var k = 0; k < pours.length; k++) {
+        final p = pours[k];
+        final color = Palette.balls[p.color % Palette.balls.length];
+        canvas.drawPath(
+          _ribbon(k, node, c, radius),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeCap = StrokeCap.round
+            ..strokeWidth = base * (0.7 + 0.35 * p.count)
+            ..color = color.withValues(alpha: 0.16),
+        );
+      }
+    }
     for (var k = 0; k < pours.length; k++) {
       final part = (shown - k).clamp(0.0, 1.0);
       if (part <= 0) break;
       final p = pours[k];
-      final a = node(p.move.from), b = node(p.move.to);
-      // The bend point drifts around the center as the solve goes on
-      // (golden angle), so ribbons fan out instead of stacking.
-      final ga = k * 2.39996;
-      final bend = c + Offset(math.cos(ga), math.sin(ga)) * radius * (0.12 + 0.3 * (k / pours.length));
-      final path = Path()
-        ..moveTo(a.dx, a.dy)
-        ..quadraticBezierTo(bend.dx * 2 - (a.dx + b.dx) / 2, bend.dy * 2 - (a.dy + b.dy) / 2, b.dx, b.dy);
+      final b = node(p.move.to);
+      final path = _ribbon(k, node, c, radius);
       final drawn = part >= 1 ? path : _partial(path, part);
       final color = Palette.balls[p.color % Palette.balls.length];
       final width = base * (0.7 + 0.35 * p.count);
@@ -111,10 +131,24 @@ class SolveArtPainter extends CustomPainter {
     }
     for (var i = 0; i < tubeCount; i++) {
       final o = node(i);
-      final col = last[i] == null ? const Color(0xFFE6DDCC) : Palette.balls[last[i]! % Palette.balls.length];
-      canvas.drawCircle(o, base * 2.1, Paint()..color = Colors.white);
+      final col = last[i] == null
+          ? (inApp ? Palette.line : const Color(0xFFE6DDCC))
+          : Palette.balls[last[i]! % Palette.balls.length];
+      canvas.drawCircle(o, base * 2.1, Paint()..color = inApp && Palette.dark ? Palette.card : Colors.white);
       canvas.drawCircle(o, base * 1.5, Paint()..color = col);
     }
+  }
+
+  /// Pour [k]'s ribbon. The bend point drifts around the center as the
+  /// solve goes on (golden angle), so ribbons fan out instead of stacking.
+  Path _ribbon(int k, Offset Function(int) node, Offset c, double radius) {
+    final p = pours[k];
+    final a = node(p.move.from), b = node(p.move.to);
+    final ga = k * 2.39996;
+    final bend = c + Offset(math.cos(ga), math.sin(ga)) * radius * (0.12 + 0.3 * (k / pours.length));
+    return Path()
+      ..moveTo(a.dx, a.dy)
+      ..quadraticBezierTo(bend.dx * 2 - (a.dx + b.dx) / 2, bend.dy * 2 - (a.dy + b.dy) / 2, b.dx, b.dy);
   }
 
   static Path _partial(Path p, double t) {
@@ -221,7 +255,7 @@ class SolveArtPlayerState extends State<SolveArtPlayer> with SingleTickerProvide
           child: AnimatedBuilder(
             animation: _c,
             builder: (_, _) => CustomPaint(
-              painter: SolveArtPainter(pours: widget.pours, tubeCount: widget.tubeCount, progress: _artT),
+              painter: SolveArtPainter(pours: widget.pours, tubeCount: widget.tubeCount, progress: _artT, inApp: true),
             ),
           ),
         ),

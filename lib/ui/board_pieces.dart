@@ -14,12 +14,21 @@ extension _Pieces on _BoardPainter {
       rr,
       Paint()
         ..shader = LinearGradient(
-          colors: [
-            tint.withValues(alpha: pickyColor != null ? 0.32 : 0.30),
-            Colors.white.withValues(alpha: 0.55),
-            Colors.white.withValues(alpha: 0.45),
-            tint.withValues(alpha: pickyColor != null ? 0.38 : 0.36),
-          ],
+          // At night the glass stays clear: a milky white fill would read as
+          // grey liquid against the dark sky.
+          colors: Palette.dark
+              ? [
+                  tint.withValues(alpha: pickyColor != null ? 0.26 : 0.16),
+                  Colors.white.withValues(alpha: 0.07),
+                  Colors.white.withValues(alpha: 0.04),
+                  tint.withValues(alpha: pickyColor != null ? 0.30 : 0.20),
+                ]
+              : [
+                  tint.withValues(alpha: pickyColor != null ? 0.32 : 0.30),
+                  Colors.white.withValues(alpha: 0.55),
+                  Colors.white.withValues(alpha: 0.45),
+                  tint.withValues(alpha: pickyColor != null ? 0.38 : 0.36),
+                ],
           stops: const [0, 0.3, 0.62, 1],
         ).createShader(r),
     );

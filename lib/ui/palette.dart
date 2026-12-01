@@ -38,7 +38,7 @@ class Palette {
       ? const Color(0xFF15172A)
       : const Color(0xFFFFF7EA);
   static Color get ink => dark ? const Color(0xFFF4EFE6) : navy;
-  static Color get inkSoft => dark ? const Color(0xFFA9A3BC) : const Color(0xFF8A8070);
+  static Color get inkSoft => dark ? const Color(0xFFA9A3BC) : const Color(0xFF655C4E);
 
   /// Cards, buttons and sheets.
   static Color get card => _oled

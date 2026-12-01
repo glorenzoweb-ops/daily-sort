@@ -281,9 +281,13 @@ class WeekDots extends StatelessWidget {
                           height: 22,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: solved ? Palette.gold : (future ? Colors.transparent : Palette.card),
+                            color: solved
+                                ? Palette.gold
+                                : (future ? Palette.ink.withValues(alpha: 0.06) : Palette.card),
                             border: Border.all(
-                              color: isToday ? Palette.ink : (future ? Palette.line : Palette.tubeStroke),
+                              color: isToday
+                                  ? Palette.ink
+                                  : (future ? Palette.inkSoft.withValues(alpha: 0.75) : Palette.tubeStroke),
                               width: isToday ? 2.5 : 1.5,
                             ),
                           ),
@@ -308,38 +312,50 @@ class _BottomIcons extends StatelessWidget {
   const _BottomIcons({required this.items});
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-    children: [
-      for (final (icon, label, onTap) in items)
-        Expanded(
-          child: Squish(
-            pressedScale: 0.85,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(Radii.medium),
-              onTap: onTap,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(icon, size: 26, color: Palette.ink),
-                    const SizedBox(height: 3),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Palette.inkSoft),
+  Widget build(BuildContext context) => Container(
+    // A soft floating bar, so the icons sit on a surface of their own
+    // instead of straight on the hills.
+    margin: const EdgeInsets.fromLTRB(4, 0, 4, 10),
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    decoration: BoxDecoration(
+      color: Palette.card.withValues(alpha: Palette.dark ? 0.72 : 0.78),
+      borderRadius: BorderRadius.circular(Radii.card),
+      border: Border.all(color: Palette.line),
+      boxShadow: const [BoxShadow(color: Color(0x14241A10), blurRadius: 16, offset: Offset(0, 4))],
+    ),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        for (final (icon, label, onTap) in items)
+          Expanded(
+            child: Squish(
+              pressedScale: 0.85,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(Radii.medium),
+                onTap: onTap,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(icon, size: 26, color: Palette.ink),
+                      const SizedBox(height: 3),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Palette.inkSoft),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-    ],
+      ],
+    ),
   );
 }
 

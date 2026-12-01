@@ -412,7 +412,7 @@ class ModeSwitch extends StatelessWidget {
               height: h,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: unwind ? const Color(0xFF2EA383) : Palette.ink,
+                  color: unwind ? const Color(0xFF1E7F60) : Palette.ink,
                   borderRadius: BorderRadius.circular(h),
                 ),
               ),

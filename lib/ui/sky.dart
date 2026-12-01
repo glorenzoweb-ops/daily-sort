@@ -274,9 +274,12 @@ class SkyPainter extends CustomPainter {
       final x = (bx * w + math.sin(t * 0.6 + ph) * (winter ? 14 : 30)) % w;
       final c = Offset(x, y);
       if (winter) {
-        paint.color = const Color(0x338090B0);
+        // Flakes melt away over the bottom bar, so they never sit on labels.
+        final melt = ((H - y) / (H * 0.16)).clamp(0.0, 1.0);
+        if (melt <= 0) continue;
+        paint.color = const Color(0x338090B0).withValues(alpha: 0.2 * melt);
         canvas.drawCircle(c, 3.2 * size0 + 0.6, paint);
-        paint.color = Colors.white.withValues(alpha: 0.9);
+        paint.color = Colors.white.withValues(alpha: 0.8 * melt);
         canvas.drawCircle(c, 3.2 * size0, paint);
         continue;
       }
