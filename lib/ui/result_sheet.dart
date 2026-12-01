@@ -183,9 +183,9 @@ class _ResultSheetState extends State<ResultSheet> {
           Text(
             '${g.movesUsed} moves · par ${g.puzzle.par}${g.attempts > 1 ? ' · ${ordinal(g.attempts)} try' : ''}',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 16, color: Palette.inkSoft, fontWeight: FontWeight.w700),
+            style: Styles.body.copyWith(fontSize: 16),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           AspectRatio(
             aspectRatio: 1.6,
             child: Container(
@@ -202,23 +202,23 @@ class _ResultSheetState extends State<ResultSheet> {
               ),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(
             'Your solve, painted. Every solution makes a different picture and song.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: Palette.inkSoft, fontWeight: FontWeight.w700),
+            style: Styles.small,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
           BigButton(label: 'Next puzzle', icon: Icons.arrow_forward_rounded, onTap: widget.onPractice),
           if (!g.puzzle.isPractice) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: 6),
             Text(
               'Today\'s daily is done. Unwind has endless calm puzzles.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: Palette.inkSoft, fontWeight: FontWeight.w700),
+              style: Styles.tiny,
             ),
           ],
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
@@ -257,18 +257,15 @@ class _ResultSheetState extends State<ResultSheet> {
           Text(
             'Unwind puzzles solved: ${widget.storage.practiceSolved}',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 15, color: Palette.inkSoft, fontWeight: FontWeight.w800),
+            style: Styles.noteStrong.copyWith(fontSize: 15),
           ),
         ] else
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              _Stat('${stats.solved}', 'Solved'),
-              _Stat('${stats.currentStreak(g.puzzle.number)}', 'Streak'),
-              _Stat('${stats.maxStreak}', 'Best'),
-              _Stat('$perfectPct%', 'Perfect'),
-            ],
-          ),
+          _StatStrip([
+            _Stat('${stats.solved}', 'Solved'),
+            _Stat('${stats.currentStreak(g.puzzle.number)}', 'Streak'),
+            _Stat('${stats.maxStreak}', 'Best'),
+            _Stat('$perfectPct%', 'Perfect'),
+          ]),
         if (!g.puzzle.isPractice) ...[
           const SizedBox(height: 22),
           HistoryCalendar(storage: widget.storage, today: puzzleNumberFor(DateTime.now())),
@@ -295,11 +292,7 @@ class _ResultSheetState extends State<ResultSheet> {
         ),
         const SizedBox(height: 22),
         if (solved && !g.puzzle.isPractice && !g.archive) ...[
-          Text(
-            'Next daily puzzle in',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 14, color: Palette.inkSoft, fontWeight: FontWeight.w700),
-          ),
+          Text('Next daily puzzle in', textAlign: TextAlign.center, style: Styles.note),
           const MidnightCountdown(),
           const SizedBox(height: 18),
         ],
@@ -510,4 +503,30 @@ class _MidnightCountdownState extends State<MidnightCountdown> {
       style: Palette.display(size: 34).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
     );
   }
+}
+
+/// The four headline numbers on one soft panel, split by hairlines.
+class _StatStrip extends StatelessWidget {
+  final List<Widget> stats;
+  const _StatStrip(this.stats);
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(vertical: 14),
+    decoration: BoxDecoration(
+      color: Palette.panel,
+      borderRadius: BorderRadius.circular(Radii.card),
+      border: Border.all(color: Palette.line, width: 1.5),
+    ),
+    child: IntrinsicHeight(
+      child: Row(
+        children: [
+          for (final (i, s) in stats.indexed) ...[
+            if (i > 0) VerticalDivider(width: 1, thickness: 1, indent: 6, endIndent: 6, color: Palette.line),
+            Expanded(child: s),
+          ],
+        ],
+      ),
+    ),
+  );
 }

@@ -427,7 +427,7 @@ class TwistChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: Palette.card,
         borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(color: color.withValues(alpha: 0.6), width: 2),
+        border: Border.all(color: color == Palette.ink ? Palette.line : color.withValues(alpha: 0.6), width: 2),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
