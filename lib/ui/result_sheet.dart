@@ -54,7 +54,8 @@ class _ResultSheetState extends State<ResultSheet> {
     }
   }
 
-  Future<Uint8List>? _png;
+  /// The 4:5 chat picture (Share) and the 9:16 story picture (Story).
+  Future<Uint8List>? _png, _storyPng;
 
   Future<Uint8List> _render() => renderShareCard(_cardData());
 
@@ -127,7 +128,7 @@ class _ResultSheetState extends State<ResultSheet> {
     );
   }
 
-  Future<void> _shareImage() async {
+  Future<void> _shareImage({bool story = false}) async {
     if (_sharing) return;
     final g = widget.game;
     final p = g.puzzle;
@@ -135,9 +136,12 @@ class _ResultSheetState extends State<ResultSheet> {
     if (!mounted) return;
     setState(() => _sharing = true);
     try {
-      final png = await (_png ??= _render());
-      Analytics.send('Result.shared', {'puzzle': p.number});
-      final r = await shareImage(png, 'daily-sort-${p.isPractice ? 'practice' : p.number}.png', _text());
+      final png = await (story
+          ? (_storyPng ??= renderShareCard(_cardData(), format: ShareFormat.story))
+          : (_png ??= _render()));
+      Analytics.send(story ? 'Result.sharedStory' : 'Result.shared', {'puzzle': p.number});
+      final name = 'daily-sort-${p.isPractice ? 'practice' : p.number}${story ? '-story' : ''}.png';
+      final r = await shareImage(png, name, _text());
       _toast(r);
     } finally {
       if (mounted) setState(() => _sharing = false);
@@ -238,14 +242,28 @@ class _ResultSheetState extends State<ResultSheet> {
               ),
             ],
           ),
-          if (SolveClip.supported) ...[
-            const SizedBox(height: 8),
-            SmallButton(
-              label: _clip == null ? 'Share a video' : 'Making the video… ${(_clip! * 100).round()}%',
-              icon: Icons.movie_rounded,
-              onTap: _shareClip,
-            ),
-          ],
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: SmallButton(
+                  label: 'Story',
+                  icon: Icons.amp_stories_rounded,
+                  onTap: () => _shareImage(story: true),
+                ),
+              ),
+              if (SolveClip.supported) ...[
+                const SizedBox(width: 8),
+                Expanded(
+                  child: SmallButton(
+                    label: _clip == null ? 'Video' : 'Video ${(_clip! * 100).round()}%',
+                    icon: Icons.movie_rounded,
+                    onTap: _shareClip,
+                  ),
+                ),
+              ],
+            ],
+          ),
           const SizedBox(height: 22),
         ] else ...[
           const SheetTitle('Statistics'),
