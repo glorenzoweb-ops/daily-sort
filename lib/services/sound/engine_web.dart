@@ -33,33 +33,44 @@ class _WebEngine implements NoteEngine {
   }
 
   /// One context for every sound (browsers limit how many a page may
-  /// open), with a compressor on the way out so many notes never clip.
+  /// open), with a peak limiter on the way out, set like the phone's: it
+  /// only catches the moment many notes ring together. (It was a -10 dB,
+  /// 8:1 compressor, which also adds automatic make-up gain: the web build
+  /// was squashed and about 5 dB louder than the apps, and every pour
+  /// pumped the soundscape down.)
   web.AudioNode? _out;
   web.AudioContext _context() {
     final ready = _ctx;
     if (ready != null) return ready;
-    final ctx = _ctx = web.AudioContext();
+    final ctx = _ctx = web.AudioContext(web.AudioContextOptions(latencyHint: 'interactive'.toJS));
     final comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -10;
-    comp.knee.value = 8;
-    comp.ratio.value = 8;
-    comp.attack.value = 0.003;
-    comp.release.value = 0.15;
+    comp.threshold.value = -2;
+    comp.knee.value = 0;
+    comp.ratio.value = 20;
+    comp.attack.value = 0.001;
+    comp.release.value = 0.12;
     comp.connect(ctx.destination);
     _out = comp;
     return ctx;
   }
 
   @override
-  void play(int note, double volume) {
+  void play(int note, double volume, {double delay = 0, double speed = 1, double pan = 0}) {
     final ctx = _ctx;
     if (ctx == null || note < 0 || note >= _buffers.length) return;
     if (ctx.state != 'running') ctx.resume();
     final src = ctx.createBufferSource()..buffer = _buffers[note];
+    src.playbackRate.value = speed;
     final gain = ctx.createGain()..gain.value = volume;
     src.connect(gain);
-    gain.connect(_out ?? ctx.destination);
-    src.start();
+    if (pan != 0) {
+      final panner = ctx.createStereoPanner()..pan.value = pan;
+      gain.connect(panner);
+      panner.connect(_out ?? ctx.destination);
+    } else {
+      gain.connect(_out ?? ctx.destination);
+    }
+    src.start(delay > 0 ? ctx.currentTime + delay : 0);
   }
 
   @override

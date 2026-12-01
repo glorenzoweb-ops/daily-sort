@@ -4,7 +4,12 @@ import 'dart:typed_data';
 abstract class NoteEngine {
   /// One-shot sounds (notes, clinks, chimes, the solve chord) at [sampleRate].
   Future<void> load(List<Float32List> notes);
-  void play(int note, double volume);
+
+  /// Plays sound [note]. [delay] (seconds) schedules it on the audio clock,
+  /// sample-accurately, so quick runs of notes keep an even rhythm (timers
+  /// on the UI thread wobble by tens of milliseconds). [speed] shifts pitch
+  /// and length together; [pan] places it from left (-1) to right (1).
+  void play(int note, double volume, {double delay = 0, double speed = 1, double pan = 0});
 
   /// Starts a looping background sound on [channel] (replacing whatever that
   /// channel played). Channels mix: a soundscape and music can play together.

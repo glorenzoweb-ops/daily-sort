@@ -1,56 +1,78 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'master.dart';
 import 'synth.dart';
 
-/// Sample rate of the music pad loop.
-const int padRate = 22050;
-const double _padSeconds = 32;
+/// Sample rate of the music pad loop: half of 48 kHz, so the phone's
+/// mixer only has to double it (the pad has nothing above 6 kHz).
+const int padRate = 24000;
+const double padSeconds = 32;
 
-/// A slow, warm pad: four chords in C major (the same key as the pour notes),
-/// eight seconds each, melting into each other. Every frequency is rounded so
-/// it completes whole cycles in 32 s, which makes the loop seamless.
+/// The pad's four chords, eight seconds each: Cadd9, Am7, Fmaj7, G6 (the
+/// key of the pour notes). The music box can follow along with [padChordAt].
+const List<List<double>> _chords = [
+  [130.81, 196.00, 293.66, 329.63], // C3 G3 D4 E4
+  [110.00, 164.81, 196.00, 261.63], // A2 E3 G3 C4
+  [87.31, 174.61, 220.00, 329.63], // F2 F3 A3 E4
+  [98.00, 196.00, 246.94, 329.63], // G2 G3 B3 E4
+];
+
+/// The chord the pad is on [elapsed] after it started (0..3).
+int padChordAt(Duration elapsed) =>
+    ((elapsed.inMilliseconds / 1000 % padSeconds) / (padSeconds / _chords.length)).floor() % _chords.length;
+
+/// A slow, warm pad, its chords melting into each other. Voiced in the
+/// octave a phone speaker can play (130 to 700 Hz, with soft overtones up
+/// to about 2 kHz): the first pad sat mostly below 200 Hz, which phone
+/// speakers can't reproduce, so on an iPhone it was nearly silent. The
+/// lowest note of each chord stays for headphones, quietly. Every
+/// frequency completes whole cycles in 32 s, so the loop is seamless.
 Future<Float32List> synthPadAsync([Future<void> Function()? pause]) async {
-  final n = (padRate * _padSeconds).round();
+  final n = (padRate * padSeconds).round();
   final out = Float32List(n);
-  const chords = [
-    [130.81, 164.81, 196.00, 293.66], // Cadd9
-    [110.00, 130.81, 164.81, 196.00], // Am7
-    [87.31, 130.81, 174.61, 220.00], // F
-    [98.00, 146.83, 196.00, 246.94], // G
-  ];
-  double lock(double f) => (f * _padSeconds).roundToDouble() / _padSeconds;
-  const seg = _padSeconds / 4;
-  for (var c = 0; c < chords.length; c++) {
+  double lock(double f) => (f * padSeconds).roundToDouble() / padSeconds;
+  const seg = padSeconds / 4;
+  for (var c = 0; c < _chords.length; c++) {
     final center = c * seg + seg / 2;
     // Cyclic distance from the chord's center, so the last chord fades into
     // the first across the loop seam.
     final env = Float32List(n);
     for (var i = 0; i < n; i++) {
       var d = (i / padRate - center).abs();
-      if (d > _padSeconds / 2) d = _padSeconds - d;
+      if (d > padSeconds / 2) d = padSeconds - d;
       env[i] = d >= seg ? 0 : 0.5 + 0.5 * math.cos(d / seg * math.pi);
     }
-    for (final base in chords[c]) {
-      // Two slightly detuned voices plus a soft octave: a gentle chorus.
-      final voices = [lock(base - 0.4), lock(base + 0.4), lock(base * 2 + 0.25)];
-      const amps = [1.0, 1.0, 0.25];
-      for (var v = 0; v < voices.length; v++) {
+    for (final (k, base) in _chords[c].indexed) {
+      final amp = k == 0 ? 0.3 : 1.0;
+      // Two voices a breath apart (a slow chorus), each with a soft
+      // second and third harmonic: warm, like a reed organ far away.
+      for (final detune in const [-0.3, 0.3]) {
         await pause?.call(); // let a frame paint between voices
-        // Oscillator by rotation: much cheaper than sin() per sample.
-        final dw = 2 * math.pi * voices[v] / padRate;
-        final cs = math.cos(dw), sn = math.sin(dw);
-        var x = 1.0, y = 0.0;
+        final f = lock(base + detune);
+        // Oscillators by rotation: much cheaper than sin() per sample.
+        final osc = [
+          for (final h in const [1, 2, 3])
+            (math.cos(2 * math.pi * lock(f * h) / padRate), math.sin(2 * math.pi * lock(f * h) / padRate)),
+        ];
+        final x = [1.0, math.cos(0.3), math.cos(0.7)], y = [0.0, math.sin(0.3), math.sin(0.7)];
+        const harm = [1.0, 0.5, 0.25];
         for (var i = 0; i < n; i++) {
-          if (env[i] > 0) out[i] += amps[v] * env[i] * y;
-          final nx = x * cs - y * sn;
-          y = x * sn + y * cs;
-          x = nx;
+          final e = env[i];
+          if (e > 0) out[i] += amp * e * (harm[0] * y[0] + harm[1] * y[1] + harm[2] * y[2]);
+          for (var h = 0; h < 3; h++) {
+            final (cs, sn) = osc[h];
+            final nx = x[h] * cs - y[h] * sn;
+            y[h] = x[h] * sn + y[h] * cs;
+            x[h] = nx;
+          }
         }
       }
     }
   }
-  return normalize(out, rms: 0.05, peak: 0.6);
+  // Rotation drifts a hair in amplitude over a million steps; the master
+  // step below sets the level anyway. The high-pass runs around the loop.
+  return masterTo(highPass(out, padRate, 80, loop: true), padRate, lufs: loopLufs, loop: true);
 }
 
 /// The solve, when a soundscape or music is on: a warm chord rolled upward
@@ -69,10 +91,7 @@ Float32List synthSunrise() {
       out[start + i] += note[i] * amp;
     }
   }
-  for (var i = n - 4000; i < n; i++) {
-    out[i] *= (n - i) / 4000;
-  }
-  return normalize(out, peak: 0.3);
+  return finishOneShot(out, sampleRate, tail: 0.3);
 }
 
 /// A soft cork "pop": a quick falling thump with a breath of air.
@@ -88,22 +107,5 @@ Float32List synthPop() {
     final env = (t < 0.002 ? t / 0.002 : 1) * math.exp(-t * 38);
     out[i] = env * (math.sin(phase) + 0.25 * (r.nextDouble() * 2 - 1) * math.exp(-t * 90));
   }
-  return normalize(out, peak: 0.5);
-}
-
-/// Scales [out] in place to the given loudness ([rms]) without exceeding
-/// [peak], and returns it.
-Float32List normalize(Float32List out, {double? rms, double peak = 0.8}) {
-  var sum = 0.0, top = 0.0;
-  for (final v in out) {
-    sum += v * v;
-    if (v.abs() > top) top = v.abs();
-  }
-  if (top == 0) return out;
-  var gain = rms == null ? peak / top : rms / math.sqrt(sum / out.length);
-  if (top * gain > peak) gain = peak / top;
-  for (var i = 0; i < out.length; i++) {
-    out[i] *= gain;
-  }
-  return out;
+  return finishOneShot(out, sampleRate, highPassHz: 90, tail: 0.02);
 }

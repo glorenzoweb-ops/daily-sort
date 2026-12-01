@@ -225,13 +225,14 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
       }
     });
     // A finished tube's chord takes the place of the landing sound.
-    if (!p.completedTube) PerfLog.time('sound: clink', Sounds.clink);
+    if (!p.completedTube) PerfLog.time('sound: clink', () => Sounds.clink(pan: _panOf(p.move.to)));
     _landAt[p.move.to] = _now;
     _splash(p.move.to, p.color, p.before.tubes[p.move.to].length + p.count - 1);
     _wake();
     if (p.completedTube) {
-      PerfLog.time('sound: tube done', () => Sounds.tubeComplete(p.color));
-      Future<void>.delayed(const Duration(milliseconds: 520), Sounds.pop);
+      PerfLog.time('sound: tube done', () => Sounds.tubeComplete(p.color, pan: _panOf(p.move.to)));
+      final pan = _panOf(p.move.to);
+      Future<void>.delayed(const Duration(milliseconds: 520), () => Sounds.pop(pan: pan));
       _glowTube = p.move.to;
       _glow.forward(from: 0);
       PerfLog.time('board: confetti', () => _burst(p.move.to, p.color));
@@ -323,7 +324,8 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
         // Play the note right away: browsers only allow audio in a tap.
         PerfLog.time(
           'sound: pour',
-          () => Sounds.pour(out.color, out.before.tubes[out.move.to].length, count: out.count),
+          () =>
+              Sounds.pour(out.color, out.before.tubes[out.move.to].length, count: out.count, pan: _panOf(out.move.to)),
         );
         _pending = out;
         final ms = 330 + 70 * (out.count - 1);
@@ -332,12 +334,21 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
         _lift.value = 0;
       case Invalid(:final tube):
         Haptics.invalid();
+        Sounds.invalid(pan: _panOf(tube));
         _shakeTube = tube;
         _shake.forward(from: 0);
         _lift.reverse();
       case Ignored():
         break;
     }
+  }
+
+  /// Where tube [i] sits, left (-0.4) to right (0.4): its sounds come from
+  /// there (on stereo speakers and headphones), never hard to one side.
+  double _panOf(int i) {
+    final L = _layout;
+    if (L == null || L.size.width <= 0) return 0;
+    return ((L.cx(i) / L.size.width) * 2 - 1).clamp(-1.0, 1.0) * 0.4;
   }
 
   /// Tells a screen reader what a tap did.
