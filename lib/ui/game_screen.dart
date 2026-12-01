@@ -10,6 +10,7 @@ import '../game/game_controller.dart';
 import '../services/analytics.dart';
 import '../services/background.dart';
 import '../services/cloud_sync.dart';
+import '../services/feedback.dart';
 import '../services/friends.dart';
 import '../services/gallery.dart';
 import '../services/league.dart';
@@ -85,6 +86,21 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, _F
 
   /// The guided first puzzle is on screen.
   bool _tutorial = false;
+
+  /// Starts over, with a few seconds to take it back: Restart sits right
+  /// next to Undo, and a stray tap would wipe a whole solve in progress.
+  void _restart(GameController g) {
+    final moves = List.of(g.history), attempts = g.attempts;
+    if (moves.isEmpty) return;
+    g.restart();
+    Haptics.select();
+    showToast(
+      context,
+      'Started over',
+      icon: Icons.refresh_rounded,
+      action: toastAction('Undo', () => g.restore(moves, attempts)),
+    );
+  }
 
   void _tutorialDone() {
     widget.storage.setSeenHowTo();
@@ -749,6 +765,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, _F
           onNext: _startPractice,
           onHint: _useHint,
           hintLabel: _hintLabel(g),
+          onRestart: () => _restart(g),
         ),
         const SizedBox(height: 16),
       ],

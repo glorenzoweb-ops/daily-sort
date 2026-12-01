@@ -99,6 +99,10 @@ class GameBottomBar extends StatelessWidget {
   final VoidCallback onNext;
   final VoidCallback onHint;
   final String hintLabel;
+
+  /// Starts over. The screen wraps [GameController.restart] so a mistaken
+  /// tap can be taken back.
+  final VoidCallback onRestart;
   const GameBottomBar({
     super.key,
     required this.game,
@@ -106,6 +110,7 @@ class GameBottomBar extends StatelessWidget {
     required this.onNext,
     required this.onHint,
     required this.hintLabel,
+    required this.onRestart,
   });
 
   @override
@@ -173,6 +178,25 @@ class GameBottomBar extends StatelessWidget {
             ),
           ],
         );
+      case GameStatus.playing when g.stuck:
+        // Nothing can pour anywhere: say so, instead of letting the player
+        // tap around wondering what's wrong.
+        child = Column(
+          key: const ValueKey('stuck'),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('No moves left from here', style: Styles.title),
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                RoundAction(Icons.undo_rounded, 'Undo', g.canUndo ? g.undo : null, primary: true),
+                const SizedBox(width: 18),
+                RoundAction(Icons.refresh_rounded, 'Restart', onRestart),
+              ],
+            ),
+          ],
+        );
       case GameStatus.playing:
         child = Row(
           key: const ValueKey('play'),
@@ -189,7 +213,7 @@ class GameBottomBar extends StatelessWidget {
               glow: g.hint != null || g.hintUndo > 0,
             ),
             const SizedBox(width: 18),
-            RoundAction(Icons.refresh_rounded, 'Restart', g.history.isNotEmpty ? g.restart : null),
+            RoundAction(Icons.refresh_rounded, 'Restart', g.history.isNotEmpty ? onRestart : null),
           ],
         );
     }
