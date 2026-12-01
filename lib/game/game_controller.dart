@@ -173,6 +173,10 @@ class GameController extends ChangeNotifier {
     hintUndo = 0;
   }
 
+  /// No pour is possible at all: the player has to undo or start over. Set
+  /// after every change, since the board can't move on its own.
+  bool stuck = false;
+
   int get movesUsed => history.length;
   int get movesLeft => puzzle.moveLimit - movesUsed;
   bool get canUndo => history.isNotEmpty && status != GameStatus.won;
@@ -243,6 +247,7 @@ class GameController extends ChangeNotifier {
     }
     selected = null;
     status = GameStatus.playing;
+    stuck = board.legalMoves().isEmpty;
     if (_pendingHintMove) {
       _pendingHintMove = false;
       final sol = solveOptimal(board, maxDepth: puzzle.isPractice ? 40 : movesLeft, maxStates: 150000);
@@ -251,6 +256,24 @@ class GameController extends ChangeNotifier {
     _persist();
     notifyListeners();
     assert(m.from >= 0);
+  }
+
+  /// Puts back a game that [restart] just cleared (an accidental tap on
+  /// Restart): the same moves and the same attempt count as before.
+  void restore(List<Move> moves, int previousAttempts) {
+    if (status == GameStatus.won || history.isNotEmpty) return;
+    board = puzzle.start;
+    for (final m in moves) {
+      if (!board.canPour(m.from, m.to)) break;
+      moveColors.add(board.topColor(m.from)!);
+      board = board.apply(m);
+      history.add(m);
+    }
+    attempts = previousAttempts;
+    selected = null;
+    _updateStatus();
+    _persist();
+    notifyListeners();
   }
 
   void restart() {
@@ -263,6 +286,7 @@ class GameController extends ChangeNotifier {
     selected = null;
     attempts++;
     status = GameStatus.playing;
+    stuck = false;
     _persist();
     notifyListeners();
   }
@@ -278,6 +302,7 @@ class GameController extends ChangeNotifier {
     } else {
       status = GameStatus.playing;
     }
+    stuck = status == GameStatus.playing && board.legalMoves().isEmpty;
   }
 
   /// Every pour so far, with what the song and painting need.
