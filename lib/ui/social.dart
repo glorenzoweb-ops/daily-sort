@@ -521,6 +521,7 @@ class _FriendsSheetState extends State<FriendsSheet> {
                   isDense: true,
                   counterText: '',
                   hintText: 'So friends know it\'s you',
+                  hintStyle: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Palette.inkSoft),
                   filled: true,
                   fillColor: Palette.background,
                   border: OutlineInputBorder(

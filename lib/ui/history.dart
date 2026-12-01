@@ -81,7 +81,7 @@ class _HistoryCalendarState extends State<HistoryCalendar> {
       final isToday = n == widget.today;
       final Color fill;
       if (day.solved) {
-        fill = Palette.gold.withValues(alpha: stars == 3 ? 1 : (stars == 2 ? 0.62 : 0.34));
+        fill = Palette.gold.withValues(alpha: stars == 3 ? 1 : (stars == 2 ? 0.7 : 0.4));
       } else {
         fill = before || future ? Colors.transparent : Palette.panel;
       }
@@ -96,20 +96,44 @@ class _HistoryCalendarState extends State<HistoryCalendar> {
             border: Border.all(
               color: _picked == n
                   ? Palette.ink
-                  : (isToday ? Palette.gold : (before || future ? Colors.transparent : Palette.line)),
+                  : (day.solved
+                        ? Palette.goldEdge
+                        : (isToday ? Palette.gold : (before || future ? Colors.transparent : Palette.line))),
               width: _picked == n || isToday ? 2 : 1,
             ),
           ),
           alignment: Alignment.center,
-          child: Text(
-            before ? '' : '${date.day}',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              color: future
-                  ? Palette.inkSoft.withValues(alpha: 0.4)
-                  : (day.solved && stars >= 2 ? Palette.navy : Palette.inkSoft),
-            ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                before ? '' : '${date.day}',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  color: future
+                      ? Palette.inkSoft.withValues(alpha: 0.6)
+                      : (day.solved && (stars >= 2 || !Palette.dark) ? Palette.navy : Palette.inkSoft),
+                ),
+              ),
+              // One pip per star, so the score never rests on color alone.
+              if (day.solved && stars > 0)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var k = 0; k < stars; k++)
+                      Container(
+                        width: 3.5,
+                        height: 3.5,
+                        margin: const EdgeInsets.symmetric(horizontal: 1),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: stars >= 2 || !Palette.dark ? Palette.navy : Palette.ink,
+                        ),
+                      ),
+                  ],
+                ),
+            ],
           ),
         ),
       );
@@ -206,7 +230,7 @@ class _Mini extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              for (final a in [0.34, 0.62, 1.0])
+              for (final a in [0.4, 0.7, 1.0])
                 Container(
                   width: 16,
                   height: 16,
@@ -214,6 +238,7 @@ class _Mini extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: Palette.gold.withValues(alpha: a),
                     borderRadius: BorderRadius.circular(5),
+                    border: Border.all(color: Palette.goldEdge, width: 1.5),
                   ),
                 ),
             ],

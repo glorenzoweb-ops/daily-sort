@@ -319,6 +319,14 @@ class _BoardPainter extends CustomPainter {
       final gy = top.top + top.height * (0.3 + k * 0.22);
       canvas.drawLine(Offset(left + 10 + k * 23, gy), Offset(right - 14 - k * 31, gy), grain);
     }
+    // A bevel: light catches the front edge of the top board.
+    canvas.drawLine(
+      Offset(left + h * 0.4, top.bottom - 1.2),
+      Offset(right - h * 0.4, top.bottom - 1.2),
+      Paint()
+        ..strokeWidth = 1.2
+        ..color = Colors.white.withValues(alpha: Palette.dark ? 0.16 : 0.45),
+    );
     // Contact shadows.
     for (var i = 0; i < L.tubes; i++) {
       final c = Offset(L.cx(i), y + h * 0.05);

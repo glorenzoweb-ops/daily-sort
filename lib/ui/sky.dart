@@ -213,6 +213,8 @@ class SkyPainter extends CustomPainter {
         final p = Offset(rnd.nextDouble() * w, rnd.nextDouble() * H * 0.42);
         final tw = 0.5 + 0.5 * math.sin(t * (0.6 + rnd.nextDouble()) + i);
         final s = 0.8 + rnd.nextDouble() * 1.6;
+        // Keep the title and the line under it clear: no star sits on text.
+        if (p.dy < H * 0.24 && (p.dx - w / 2).abs() < w * 0.36) continue;
         final a = nightA * (0.35 + 0.65 * tw);
         final half = 12 * s * (1.2 + 0.4 * tw) / 4.5 * 1.05;
         paint.color = Colors.white.withValues(alpha: a.clamp(0.0, 1.0));
@@ -279,7 +281,7 @@ class SkyPainter extends CustomPainter {
         if (melt <= 0) continue;
         paint.color = const Color(0x338090B0).withValues(alpha: 0.2 * melt);
         canvas.drawCircle(c, 3.2 * size0 + 0.6, paint);
-        paint.color = Colors.white.withValues(alpha: 0.8 * melt);
+        paint.color = Colors.white.withValues(alpha: (Palette.dark ? 0.5 : 0.8) * melt);
         canvas.drawCircle(c, 3.2 * size0, paint);
         continue;
       }
