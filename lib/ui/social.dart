@@ -524,9 +524,14 @@ class _FriendsSheetState extends State<FriendsSheet> {
                   hintStyle: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Palette.inkSoft),
                   filled: true,
                   fillColor: Palette.background,
+                  // A hairline edge, so the field reads as a field on any surface.
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(Radii.medium),
+                    borderSide: BorderSide(color: Palette.line, width: 1.5),
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(Radii.medium),
-                    borderSide: BorderSide.none,
+                    borderSide: BorderSide(color: Palette.goldEdge, width: 1.5),
                   ),
                 ),
                 onChanged: (v) {

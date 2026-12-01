@@ -238,7 +238,7 @@ class _Tile extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
-                    color: solved ? const Color(0xFF1F9A7A) : Palette.inkSoft,
+                    color: solved ? Palette.solvedGreen : Palette.inkSoft,
                   ),
                 ),
               ],
@@ -349,10 +349,7 @@ class _TileFace extends StatelessWidget {
               ),
             ),
           if (solved && stars == 0)
-            const Text(
-              '✓',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF1F9A7A)),
-            )
+            Icon(Icons.check_rounded, size: 18, color: Palette.solvedGreen)
           else if (solved)
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
