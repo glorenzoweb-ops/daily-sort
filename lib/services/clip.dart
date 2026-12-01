@@ -105,8 +105,8 @@ class SolveClip {
       add(notes[n], intro + perMove * n, 0.8);
     }
     final end = intro + perMove * notes.length;
-    for (final (k, i) in const [0, 2, 4, 7, 9].indexed) {
-      add(i, end + 0.15 + k * 0.09, 0.7);
+    for (final (k, i) in Sounds.winNotes.indexed) {
+      add(i, end + 0.15 + k * Sounds.winGap, 0.7);
     }
     final out = ByteData(mix.length * 2);
     for (var k = 0; k < mix.length; k++) {

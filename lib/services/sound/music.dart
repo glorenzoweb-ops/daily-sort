@@ -7,10 +7,36 @@ import 'synth.dart';
 /// Sample rate of the music pad loop: half of 48 kHz, so the phone's
 /// mixer only has to double it (the pad has nothing above 6 kHz).
 const int padRate = 24000;
-const double padSeconds = 32;
+const double padSeconds = 40;
 
-/// The pad's four chords, eight seconds each: Cadd9, Am7, Fmaj7, G6 (the
-/// key of the pour notes). The music box can follow along with [padChordAt].
+/// One breath of the music, in seconds: 4 s swelling, 6 s easing off, the
+/// same 4-in, 6-out breath as Unwind's glow. Six cycles a minute is the
+/// pace used in slow-breathing relaxation and HRV training (Lehrer &
+/// Gevirtz 2014), and breathing out for longer than in felt more relaxing
+/// (Van Diest et al. 2014). Musical swells near this 10 s period moved
+/// with blood pressure and breathing in Bernardi et al. 2009 (not yet
+/// firmly replicated), so the swell stays small: about 4 dB. It paces;
+/// it doesn't claim to entrain anyone.
+const double breathSeconds = 10;
+
+/// The music's pulse: 72 beats a minute, 12 to a breath. Music therapists'
+/// relaxation picks were mostly slow, steady and simple, though what
+/// relaxed listeners most was music they liked (Tan et al. 2012); and
+/// slower music lowered breathing rate, while faster music raised it
+/// (Bernardi, Porta & Sleight 2006).
+const double beatSeconds = breathSeconds / 12;
+
+/// How full the music is at [seconds] into a breath, 0..1: quick to swell,
+/// slow to settle, smooth at both ends.
+double breathAt(double seconds) {
+  final p = seconds % breathSeconds;
+  double ease(double x) => 0.5 - 0.5 * math.cos(math.pi * x);
+  return p < 4 ? ease(p / 4) : 1 - ease((p - 4) / 6);
+}
+
+/// The pad's four chords, one breath each: Cadd9, Am7, Fmaj7, G6 (the key
+/// of the pour notes). Each changes at the bottom of a breath, so the
+/// harmony moves while the music is at its softest. The music box can follow along with [padChordAt].
 const List<List<double>> _chords = [
   [130.81, 196.00, 293.66, 329.63], // C3 G3 D4 E4
   [110.00, 164.81, 196.00, 261.63], // A2 E3 G3 C4
@@ -27,7 +53,10 @@ int padChordAt(Duration elapsed) =>
 /// to about 2 kHz): the first pad sat mostly below 200 Hz, which phone
 /// speakers can't reproduce, so on an iPhone it was nearly silent. The
 /// lowest note of each chord stays for headphones, quietly. Every
-/// frequency completes whole cycles in 32 s, so the loop is seamless.
+/// frequency completes whole cycles in 40 s, so the loop is seamless.
+///
+/// The pad breathes: a gentle swell of about 4 dB every 10 s ([breathAt]),
+/// small enough to feel like a slow tide rather than a pulse.
 Future<Float32List> synthPadAsync([Future<void> Function()? pause]) async {
   final n = (padRate * padSeconds).round();
   final out = Float32List(n);
@@ -70,22 +99,26 @@ Future<Float32List> synthPadAsync([Future<void> Function()? pause]) async {
       }
     }
   }
+  for (var i = 0; i < n; i++) {
+    out[i] *= 0.6 + 0.4 * breathAt(i / padRate);
+  }
   // Rotation drifts a hair in amplitude over a million steps; the master
   // step below sets the level anyway. The high-pass runs around the loop.
   return masterTo(highPass(out, padRate, 80, loop: true), padRate, lufs: loopLufs, loop: true);
 }
 
 /// The solve, when a soundscape or music is on: a warm chord rolled upward
-/// on the music's felt notes (C4 E4 G4 C5 E5), like a sigh of relief. It
+/// on the music's felt notes (C4 E4 G4 C5 E5), like a sigh of relief,
+/// rolled slowly (170 ms a note) rather than strummed. It
 /// replaced a synthesized birdsong whose 3 to 4 kHz chirps sounded shrill on
 /// phone speakers.
 Float32List synthSunrise() {
-  final n = (sampleRate * 4.0).round();
+  final n = (sampleRate * 4.4).round();
   final out = Float32List(n);
   const notes = [261.63, 329.63, 392.00, 523.25, 659.25];
   for (var k = 0; k < notes.length; k++) {
     final note = synthFelt(notes[k]);
-    final start = (k * 0.11 * sampleRate).round();
+    final start = (k * 0.17 * sampleRate).round();
     final amp = 1.0 - k * 0.12;
     for (var i = 0; i < note.length && start + i < n; i++) {
       out[start + i] += note[i] * amp;
@@ -94,7 +127,8 @@ Float32List synthSunrise() {
   return finishOneShot(out, sampleRate, tail: 0.3);
 }
 
-/// A soft cork "pop": a quick falling thump with a breath of air.
+/// A soft cork "pop": a quick falling thump with a breath of air, eased in
+/// over 5 ms (it peaked 19 dB over its loudness, the spikiest effect).
 Float32List synthPop() {
   final r = math.Random(99);
   final n = (sampleRate * 0.16).round();
@@ -102,10 +136,10 @@ Float32List synthPop() {
   var phase = 0.0;
   for (var i = 0; i < n; i++) {
     final t = i / sampleRate;
-    final f = 520 * math.exp(-t * 28) + 140;
+    final f = 330 * math.exp(-t * 28) + 230;
     phase += 2 * math.pi * f / sampleRate;
-    final env = (t < 0.002 ? t / 0.002 : 1) * math.exp(-t * 38);
-    out[i] = env * (math.sin(phase) + 0.25 * (r.nextDouble() * 2 - 1) * math.exp(-t * 90));
+    final env = softAttack(t, 0.005) * math.exp(-t * 34);
+    out[i] = env * (math.sin(phase) + 0.08 * (r.nextDouble() * 2 - 1) * math.exp(-t * 90));
   }
-  return finishOneShot(out, sampleRate, highPassHz: 90, tail: 0.02);
+  return finishOneShot(lowPass(out, sampleRate, 3000), sampleRate, highPassHz: 90, tail: 0.02);
 }

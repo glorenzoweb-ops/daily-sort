@@ -14,6 +14,11 @@ class _BoardPainter extends CustomPainter {
   final double winT;
   final bool won;
   final double time;
+
+  /// Where Unwind's breathing glow is in its breath, in seconds: the
+  /// music's own clock while music plays, so the glow and the music swell
+  /// and settle together.
+  final double breathTime;
   final Map<int, double> landAt;
   final List<_Spark> sparks;
   final double shakeAt;
@@ -40,6 +45,7 @@ class _BoardPainter extends CustomPainter {
     required this.dpr,
     this.breathe = false,
     required this.time,
+    required this.breathTime,
     required this.landAt,
     required this.sparks,
     required this.shakeAt,
@@ -363,16 +369,11 @@ class _BoardPainter extends CustomPainter {
     canvas.drawPath(arrow, Paint()..color = Palette.gold);
   }
 
-  /// 10-second breath: 4 s in, 6 s out (about 6 breaths a minute, the pace
-  /// used in slow-breathing relaxation exercises).
-  static double breathAt(double t) {
-    final ph = t % 10;
-    return ph < 4 ? Curves.easeInOut.transform(ph / 4) : 1 - Curves.easeInOut.transform((ph - 4) / 6);
-  }
-
   void _breathing(Canvas canvas, Size size) {
     final L = layout;
-    final b = breathAt(time);
+    // 10-second breath: 4 s in, 6 s out (about 6 breaths a minute, the
+    // pace used in slow-breathing relaxation exercises), the music's curve.
+    final b = breathAt(breathTime);
     final row = Rect.fromLTRB(L.x0, L.tubeTop, L.x0 + L.tubes * L.tubeW + (L.tubes - 1) * L.gap, L.tubeTop + L.tubeH);
     // Pre-blurred once; each frame just scales and fades it.
     final base = row.inflate(L.ball * 0.6);
