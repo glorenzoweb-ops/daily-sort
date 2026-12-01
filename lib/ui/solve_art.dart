@@ -132,7 +132,7 @@ class SolveArtPainter extends CustomPainter {
     for (var i = 0; i < tubeCount; i++) {
       final o = node(i);
       final col = last[i] == null
-          ? (inApp ? Palette.line : const Color(0xFFE6DDCC))
+          ? (inApp ? (Palette.dark ? Palette.inkSoft : Palette.line) : const Color(0xFFE6DDCC))
           : Palette.balls[last[i]! % Palette.balls.length];
       canvas.drawCircle(o, base * 2.1, Paint()..color = inApp && Palette.dark ? Palette.card : Colors.white);
       canvas.drawCircle(o, base * 1.5, Paint()..color = col);

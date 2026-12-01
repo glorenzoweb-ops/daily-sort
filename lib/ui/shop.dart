@@ -222,7 +222,11 @@ class _ThemeRow extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(theme.name, style: Styles.title),
-                          Text('${theme.blurb} · ${SoundKit.byTheme(theme.id).instrument}', style: Styles.tiny),
+                          // No line break next to the dot: the sound's name stays whole.
+                          Text(
+                            '${theme.blurb}\u00A0·\u00A0${SoundKit.byTheme(theme.id).instrument.replaceAll(' ', '\u00A0')}',
+                            style: Styles.tiny,
+                          ),
                         ],
                       ),
                     ),

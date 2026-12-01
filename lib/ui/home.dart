@@ -109,55 +109,67 @@ class _HomeViewState extends State<HomeView> {
           child: Column(
             children: [
               Expanded(
-                child: LayoutBuilder(
-                  builder: (context, inner) => SingleChildScrollView(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(minHeight: inner.maxHeight),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            greeting(now, widget.storage.myName),
-                            textAlign: TextAlign.center,
-                            style: soft.copyWith(fontSize: 17),
-                          ),
-                          const SizedBox(height: 10),
-                          const SecretTaps(child: DroppingLogo()),
-                          SizedBox(height: compact ? 12 : 26),
-                          _TodayCard(game: d, storage: widget.storage, now: now, onPlay: widget.onPlay),
-                          SizedBox(height: compact ? 12 : 18),
-                          // A brand-new player sees just Play; the flame shows up
-                          // with their first solve.
-                          if (stats.maxStreak > 0 || stats.freezes > 0)
-                            StreakFlame(
-                              streak: stats.currentStreak(today),
-                              litToday: stats.lastSolvedNumber >= today,
-                              freezes: stats.freezes,
-                              onTap: widget.onStreak,
+                // If a short phone has to scroll, the content fades out
+                // before the bar instead of being cut by it.
+                child: ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (r) => const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.white, Colors.white, Color(0x00FFFFFF)],
+                    stops: [0, 0.96, 1],
+                  ).createShader(r),
+                  child: LayoutBuilder(
+                    builder: (context, inner) => SingleChildScrollView(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: inner.maxHeight),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              greeting(now, widget.storage.myName),
+                              textAlign: TextAlign.center,
+                              style: soft.copyWith(fontSize: 17),
                             ),
-                          const SizedBox(height: 10),
-                          WeekDots(storage: widget.storage, today: today, now: now),
-                          SizedBox(height: compact ? 14 : 22),
-                          _DoorCard.unwind(
-                            solved: widget.storage.practiceSolved,
-                            compact: compact,
-                            onTap: widget.onUnwind,
-                          ),
-                          if (widget.onAdvent case final open? when adventSeason(now)) ...[
-                            SizedBox(height: compact ? 8 : 10),
-                            _DoorCard.advent(compact: compact, onTap: open),
+                            const SizedBox(height: 10),
+                            const SecretTaps(child: DroppingLogo()),
+                            SizedBox(height: compact ? 8 : 26),
+                            _TodayCard(game: d, storage: widget.storage, now: now, onPlay: widget.onPlay),
+                            SizedBox(height: compact ? 10 : 18),
+                            // A brand-new player sees just Play; the flame shows up
+                            // with their first solve.
+                            if (stats.maxStreak > 0 || stats.freezes > 0)
+                              StreakFlame(
+                                streak: stats.currentStreak(today),
+                                litToday: stats.lastSolvedNumber >= today,
+                                freezes: stats.freezes,
+                                onTap: widget.onStreak,
+                              ),
+                            const SizedBox(height: 10),
+                            WeekDots(storage: widget.storage, today: today, now: now),
+                            SizedBox(height: compact ? 10 : 22),
+                            _DoorCard.unwind(
+                              solved: widget.storage.practiceSolved,
+                              compact: compact,
+                              onTap: widget.onUnwind,
+                            ),
+                            if (widget.onAdvent case final open? when adventSeason(now)) ...[
+                              SizedBox(height: compact ? 8 : 10),
+                              _DoorCard.advent(compact: compact, onTap: open),
+                            ],
+                            if (_yesterday(widget.storage, today) case final y?) ...[
+                              const SizedBox(height: 14),
+                              Text(y, textAlign: TextAlign.center, style: soft.copyWith(fontSize: 14)),
+                            ],
+                            SizedBox(height: compact ? 8 : 16),
                           ],
-                          if (_yesterday(widget.storage, today) case final y?) ...[
-                            const SizedBox(height: 14),
-                            Text(y, textAlign: TextAlign.center, style: soft.copyWith(fontSize: 14)),
-                          ],
-                          SizedBox(height: compact ? 12 : 16),
-                        ],
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
+              SizedBox(height: compact ? 6 : 10),
               _BottomIcons(
                 compact: compact,
                 items: [
@@ -205,7 +217,7 @@ class _TodayCard extends StatelessWidget {
       status = 'Same puzzle for everyone today';
     }
     return Container(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
       decoration: BoxDecoration(
         color: Palette.card.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(28),
@@ -232,7 +244,7 @@ class _TodayCard extends StatelessWidget {
           if (g?.status == GameStatus.won) ...[const SizedBox(height: 10), StarRow(count: g!.stars, size: 22)],
           const SizedBox(height: 10),
           Text(status, textAlign: TextAlign.center, style: soft),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           BigButton(
             label: label,
             icon: g?.status == GameStatus.won ? Icons.auto_awesome_rounded : Icons.play_arrow_rounded,
@@ -260,7 +272,7 @@ class WeekDots extends StatelessWidget {
     return Semantics(
       container: true,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
+        padding: const EdgeInsets.fromLTRB(8, 4, 8, 6),
         decoration: BoxDecoration(
           color: Palette.card.withValues(alpha: Palette.dark ? 0.55 : 0.6),
           borderRadius: BorderRadius.circular(Radii.card),
