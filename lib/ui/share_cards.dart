@@ -174,7 +174,7 @@ Future<Uint8List> renderClipFrame(ShareCardData d, {int? atMove, List<List<int>>
   c.scale(size.width / 1080);
   _story(c, const Size(1080, 1920), d, atMove: atMove, tubes: tubes);
   final img = await rec.endRecording().toImage(size.width.toInt(), size.height.toInt());
-  final bytes = await img.toByteData(format: ui.ImageByteFormat.rawRgba);
+  final bytes = await img.toByteData();
   img.dispose();
   return bytes!.buffer.asUint8List();
 }

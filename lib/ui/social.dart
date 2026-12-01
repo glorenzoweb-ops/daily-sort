@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../game/daily.dart';
@@ -527,8 +529,8 @@ class _FriendsSheetState extends State<FriendsSheet> {
                   ),
                 ),
                 onChanged: (v) {
-                  widget.storage.setMyName(cleanName(v));
-                  widget.storage.setAskedName();
+                  unawaited(widget.storage.setMyName(cleanName(v)));
+                  unawaited(widget.storage.setAskedName());
                 },
               ),
             ),

@@ -1,5 +1,7 @@
 import 'package:web/web.dart' as web;
 
+import 'log.dart';
+
 /// The `r` parameter of the link that opened the app, if any.
 String? incomingResultParam() {
   try {
@@ -39,5 +41,7 @@ void clearIncomingParam() {
     final query = q.isEmpty ? '' : '?${Uri(queryParameters: q).query}';
     final clean = '${u.path}$query${u.hasFragment ? '#${u.fragment}' : ''}';
     web.window.history.replaceState(null, '', clean);
-  } catch (_) {}
+  } catch (e) {
+    logQuietly('link_web', e);
+  }
 }

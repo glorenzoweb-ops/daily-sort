@@ -46,7 +46,7 @@ class SettingsSheet extends StatefulWidget {
 class _SettingsSheetState extends State<SettingsSheet> {
   void _pick(Ambience a) {
     Sounds.setAmbience(a);
-    widget.storage.setAmbience(a.name);
+    unawaited(widget.storage.setAmbience(a.name));
     setState(() {});
     widget.onChanged();
   }
@@ -239,28 +239,28 @@ class _SettingsSheetState extends State<SettingsSheet> {
         const SizedBox(height: 14),
         _switch('Calm music', 'A soft pad and a wandering kalimba, never the same twice', Sounds.music, (v) {
           Sounds.setMusic(v);
-          widget.storage.setMusic(v);
+          unawaited(widget.storage.setMusic(v));
         }),
         const SizedBox(height: 8),
         _volume(Icons.music_note_rounded, 'Pours', Sounds.effectsLevel, (v) {
           Sounds.setEffectsLevel(v);
-          widget.storage.setVolume('effects', v);
-          widget.storage.setSound(v > 0);
+          unawaited(widget.storage.setVolume('effects', v));
+          unawaited(widget.storage.setSound(v > 0));
         }),
         _volume(Icons.waves_rounded, 'Soundscape', Sounds.ambienceLevel, (v) {
           Sounds.setAmbienceLevel(v);
-          widget.storage.setVolume('ambience', v);
+          unawaited(widget.storage.setVolume('ambience', v));
         }, enabled: Sounds.ambience != Ambience.off),
         _volume(Icons.piano_rounded, 'Music', Sounds.musicLevel, (v) {
           Sounds.setMusicLevel(v);
-          widget.storage.setVolume('music', v);
+          unawaited(widget.storage.setVolume('music', v));
         }, enabled: Sounds.music),
         Text('On iPhone, turn off the silent switch to hear sound.', textAlign: TextAlign.center, style: Styles.tiny),
         Divider(height: 32, color: Palette.line),
         _heading('Comfort'),
         _switch('Vibration', 'A soft tap when you pick and pour', Haptics.enabled, (v) {
           Haptics.enabled = v;
-          widget.storage.setHaptics(v);
+          unawaited(widget.storage.setHaptics(v));
           if (v) Haptics.select();
         }),
         _switch(
@@ -284,10 +284,10 @@ class _SettingsSheetState extends State<SettingsSheet> {
             (v) {
               if (!v) {
                 Analytics.send('Analytics.off');
-                Analytics.flush();
+                unawaited(Analytics.flush());
                 Analytics.stopped();
               }
-              widget.storage.setAnalytics(v);
+              unawaited(widget.storage.setAnalytics(v));
             },
           ),
         Divider(height: 32, color: Palette.line),

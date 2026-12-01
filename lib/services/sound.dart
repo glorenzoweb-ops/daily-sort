@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'background.dart';
+import 'log.dart';
 import 'sound/ambience.dart';
 import 'sound/cache.dart';
 import 'sound/engine.dart';
@@ -61,7 +62,9 @@ class Sounds {
     musicLevel = v.clamp(0.0, 1.0);
     try {
       if (_musicPlaying) _engine?.setLoopVolume('music', _musicVolume * musicLevel, seconds: 0.3);
-    } catch (_) {}
+    } catch (e) {
+      logQuietly('sound', e);
+    }
   }
 
   /// Endless calm music: a slow pad plus a felt music box that wanders an
@@ -128,7 +131,7 @@ class Sounds {
   /// Switches to a marble theme's sounds (loading them the first time).
   static void setKit(SoundKit k) {
     kit = k;
-    if (_engine != null && !_kitBase.containsKey(k)) _loadKit(k);
+    if (_engine != null && !_kitBase.containsKey(k)) unawaited(_loadKit(k));
   }
 
   static Future<void> _loadKit(SoundKit k) => _loadQueue = _loadQueue.then((_) async {
@@ -142,7 +145,9 @@ class Sounds {
       await e.load(sounds);
       _kitBase[k] = _loaded;
       _loaded += sounds.length;
-    } catch (_) {}
+    } catch (e) {
+      logQuietly('sound', e);
+    }
   });
 
   static Future<Float32List?> _prepareAmbience(Ambience a) async {
@@ -156,7 +161,7 @@ class Sounds {
     if (ready != null) return ready;
     return _pad = await (_padJob ??= cachedSamples(
       'pad',
-      () => hasBackgroundThread ? runInBackground(() => synthPadAsync()) : synthPadAsync(breathe),
+      () => hasBackgroundThread ? runInBackground(synthPadAsync) : synthPadAsync(breathe),
     ));
   }
 
@@ -168,7 +173,9 @@ class Sounds {
     if (!enabled) return;
     try {
       _engine?.play(_base + index.clamp(0, scale.length - 1), volume * effectsLevel);
-    } catch (_) {}
+    } catch (e) {
+      logQuietly('sound', e);
+    }
   }
 
   /// A pour plays one note per marble, each a step higher than the one below
@@ -215,13 +222,17 @@ class Sounds {
   static void _applyCalm({required double seconds}) {
     try {
       _engine?.setLoopVolume('ambience', _ambienceVolume * ambienceLevel * (1 - 0.6 * _calm), seconds: seconds);
-    } catch (_) {}
+    } catch (e) {
+      logQuietly('sound', e);
+    }
   }
 
   static void _oneShot(int index, double volume) {
     try {
       _engine?.play(index, volume);
-    } catch (_) {}
+    } catch (e) {
+      logQuietly('sound', e);
+    }
   }
 
   static Future<void> win() async {
@@ -258,13 +269,17 @@ class Sounds {
         return;
       }
       _musicPlaying = true;
-      _preparePad().then((pad) {
-        if (!music || !_musicPlaying) return;
-        e.playLoop('music', pad, padRate, _musicVolume * musicLevel);
-      });
+      unawaited(
+        _preparePad().then((pad) {
+          if (!music || !_musicPlaying) return;
+          unawaited(e.playLoop('music', pad, padRate, _musicVolume * musicLevel));
+        }),
+      );
       // The kalimba can start right away; the pad fades in when it's ready.
       _scheduleMelody(const Duration(seconds: 2));
-    } catch (_) {}
+    } catch (e) {
+      logQuietly('sound', e);
+    }
   }
 
   /// A felt music box that strolls up and down the scale: small steps, the odd
@@ -296,10 +311,14 @@ class Sounds {
         return;
       }
       _ambiencePlaying = true;
-      _prepareAmbience(a).then((samples) {
-        if (samples == null || ambience != a) return;
-        e.playLoop('ambience', samples, ambienceRate, _ambienceVolume * ambienceLevel * (1 - 0.6 * _calm));
-      });
-    } catch (_) {}
+      unawaited(
+        _prepareAmbience(a).then((samples) {
+          if (samples == null || ambience != a) return;
+          unawaited(e.playLoop('ambience', samples, ambienceRate, _ambienceVolume * ambienceLevel * (1 - 0.6 * _calm)));
+        }),
+      );
+    } catch (e) {
+      logQuietly('sound', e);
+    }
   }
 }

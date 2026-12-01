@@ -8,8 +8,8 @@ import 'game/game_controller.dart';
 import 'services/analytics.dart';
 import 'services/cloud_sync.dart';
 import 'services/comfort.dart';
-import 'services/link.dart';
 import 'services/feedback.dart';
+import 'services/link.dart';
 import 'services/premium.dart';
 import 'services/premium_revenuecat.dart';
 import 'services/reminders.dart';
@@ -19,11 +19,11 @@ import 'ui/appearance.dart';
 import 'ui/game_screen.dart';
 import 'ui/outfits.dart';
 import 'ui/palette.dart';
-import 'ui/styles.dart';
 import 'ui/perf.dart';
 import 'ui/perf_log.dart';
-import 'ui/warmup.dart';
+import 'ui/styles.dart';
 import 'ui/toast.dart';
+import 'ui/warmup.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -67,7 +67,10 @@ PremiumService _premium() {
   if (const bool.fromEnvironment('FAKE_STORE')) return FakeStorePremium();
   final key = RevenueCatPremium.keyForPlatform();
   if (key == null) return ComingSoonPremium();
-  return RevenueCatPremium(key)..init();
+  final store = RevenueCatPremium(key);
+  // Connects in the background; until then the store reads as not bought.
+  unawaited(store.init());
+  return store;
 }
 
 /// The largest text size the app follows from the phone's settings.
@@ -114,13 +117,13 @@ class _DailySortAppState extends State<DailySortApp> with WidgetsBindingObserver
     if (state == AppLifecycleState.paused) {
       GameController.flushAll();
       _leftAt = DateTime.now();
-      Analytics.flush();
-      CloudSync.push(widget.storage);
+      unawaited(Analytics.flush());
+      unawaited(CloudSync.push(widget.storage));
     } else if (state == AppLifecycleState.resumed) {
       final left = _leftAt;
       if (left != null && DateTime.now().difference(left) > const Duration(minutes: 5)) Analytics.newSession();
-      DailyReminder.reschedule(widget.storage);
-      _checkCloud();
+      unawaited(DailyReminder.reschedule(widget.storage));
+      unawaited(_checkCloud());
     }
   }
 

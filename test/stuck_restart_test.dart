@@ -9,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// empty tube leaves no pour anywhere.
 DailyPuzzle _trap() => DailyPuzzle(
   number: 0,
-  day: dayOf(DateTime(2026, 12, 1)),
+  day: dayOf(DateTime(2026, 12)),
   spec: weekdaySpecs[DateTime.monday]!,
   start: BoardState([
     [1, 2, 2],

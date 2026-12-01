@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../ui/perf_log.dart';
+import 'log.dart';
 
 /// Haptics in one place, so they can be switched off and tuned together.
 /// On web these are no-ops (browsers mostly don't expose vibration).
@@ -22,7 +25,7 @@ class Haptics {
 
   /// Wakes the generators ahead of the first tap (call at launch).
   static void prepare() {
-    if (enabled && _native) _send('prepare');
+    if (enabled && _native) unawaited(_send('prepare'));
   }
 
   static void _tap(String kind, int strength, VoidCallback fallback) {
@@ -32,7 +35,7 @@ class Haptics {
     _lastAt = now;
     _lastStrength = strength;
     if (_native && _nativeWorks) {
-      _send(kind);
+      unawaited(_send(kind));
     } else {
       fallback();
     }
@@ -44,7 +47,9 @@ class Haptics {
       if (micros is int) PerfLog.record('haptic: $kind (on iPhone)', micros / 1000);
     } on MissingPluginException {
       _nativeWorks = false;
-    } catch (_) {}
+    } catch (e) {
+      logQuietly('feedback', e);
+    }
   }
 
   static void select() => _tap('selection', 1, HapticFeedback.selectionClick);

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_soloud/flutter_soloud.dart';
 
+import '../log.dart';
 import 'engine.dart';
 import 'synth.dart';
 
@@ -26,6 +27,9 @@ class _NativeEngine implements NoteEngine {
   /// heard as cracks. A limiter only catches peaks: its threshold is also a
   /// "drive" (below 0 dB it boosts everything first), so it stays at 0 dB.
   Future<void> _start() async {
+    // Pinned on purpose (tuned on the iPhone in Nov 2026), even where it
+    // matches today's default, so a package update can't change it quietly.
+    // ignore: avoid_redundant_argument_values
     if (!_soloud.isInitialized) await _soloud.init(sampleRate: 48000, bufferSize: 2048);
     try {
       _soloud.setMaxActiveVoiceCount(24);
@@ -34,7 +38,9 @@ class _NativeEngine implements NoteEngine {
       limiter.threshold.value = 0;
       limiter.outputCeiling.value = -1;
       limiter.releaseTime.value = 120;
-    } catch (_) {}
+    } catch (e) {
+      logQuietly('engine_native', e);
+    }
   }
 
   @override
@@ -75,7 +81,9 @@ class _NativeEngine implements NoteEngine {
     try {
       _soloud.fadeVolume(handle, 0, const Duration(milliseconds: 600));
       _soloud.scheduleStop(handle, const Duration(milliseconds: 650));
-    } catch (_) {}
+    } catch (e) {
+      logQuietly('engine_native', e);
+    }
     Future<void>.delayed(const Duration(milliseconds: 800), () => _soloud.disposeSource(source));
   }
 

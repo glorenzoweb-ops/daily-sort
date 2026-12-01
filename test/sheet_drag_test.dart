@@ -9,7 +9,7 @@ void main() {
         home: Builder(
           builder: (context) => Scaffold(
             body: Center(
-              child: TextButton(onPressed: () => showCozySheet(context, content), child: const Text('open')),
+              child: TextButton(onPressed: () => showCozySheet<void>(context, content), child: const Text('open')),
             ),
           ),
         ),

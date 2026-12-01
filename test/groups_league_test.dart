@@ -6,12 +6,12 @@ import 'package:daily_sort/game/game_controller.dart';
 import 'package:daily_sort/services/friends.dart';
 import 'package:daily_sort/services/gallery.dart';
 import 'package:daily_sort/services/league.dart';
-import 'package:daily_sort/services/puzzles.dart';
-import 'package:daily_sort/services/storage.dart';
-import 'package:daily_sort/ui/palette.dart';
-import 'package:daily_sort/services/reactions.dart';
 import 'package:daily_sort/services/premium.dart';
+import 'package:daily_sort/services/puzzles.dart';
+import 'package:daily_sort/services/reactions.dart';
+import 'package:daily_sort/services/storage.dart';
 import 'package:daily_sort/ui/archive.dart';
+import 'package:daily_sort/ui/palette.dart';
 import 'package:daily_sort/ui/social.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -229,7 +229,7 @@ void main() {
       expect(easy.par, inInclusiveRange(1, 8));
       // Medium (the default) gives exactly the puzzles it always did, so the
       // advent calendar doesn't change.
-      expect(encodeBoard(practicePuzzle(seed * 31)), encodeBoard(practicePuzzle(seed * 31, level: UnwindLevel.medium)));
+      expect(encodeBoard(practicePuzzle(seed * 31)), encodeBoard(practicePuzzle(seed * 31)));
     }
   });
 

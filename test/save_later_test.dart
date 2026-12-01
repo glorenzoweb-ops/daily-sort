@@ -3,8 +3,8 @@ import 'package:daily_sort/game/game_controller.dart';
 import 'package:daily_sort/services/storage.dart';
 import 'package:daily_sort/ui/perf.dart';
 import 'package:daily_sort/ui/perf_log.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

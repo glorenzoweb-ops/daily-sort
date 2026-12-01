@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:path_provider/path_provider.dart';
 
+import '../log.dart';
+
 /// Bump when any synth changes, so phones rebuild the sounds.
 const _version = 2;
 
@@ -31,12 +33,16 @@ Future<Float32List> cachedSamples(String key, Future<Float32List> Function() mak
         return Float32List.sublistView(Uint8List.fromList(bytes));
       }
     }
-  } catch (_) {}
+  } catch (e) {
+    logQuietly('cache_native', e);
+  }
   final samples = await make();
   if (f != null) {
     try {
       await f.writeAsBytes(samples.buffer.asUint8List(samples.offsetInBytes, samples.lengthInBytes), flush: true);
-    } catch (_) {}
+    } catch (e) {
+      logQuietly('cache_native', e);
+    }
   }
   return samples;
 }

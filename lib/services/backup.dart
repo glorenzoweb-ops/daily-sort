@@ -31,7 +31,7 @@ class Backup {
   static String _slimDay(String raw) {
     try {
       final j = jsonDecode(raw) as Map<String, dynamic>;
-      if (j['solved'] == true) j['moves'] = const [];
+      if (j['solved'] == true) j['moves'] = const <Object>[];
       return jsonEncode(j);
     } catch (_) {
       return raw;

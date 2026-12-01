@@ -124,7 +124,7 @@ void main() {
       expect(adventDoorOpen(5, DateTime(2027, 1, 6, 20)), isTrue);
       expect(adventDoorOpen(5, DateTime(2027, 1, 7)), isFalse);
       expect(adventSeason(DateTime(2026, 11, 23)), isTrue);
-      expect(adventSeason(DateTime(2026, 11, 1)), isFalse);
+      expect(adventSeason(DateTime(2026, 11)), isFalse);
     });
 
     test('each door is the same puzzle for everyone, and doors differ', () {

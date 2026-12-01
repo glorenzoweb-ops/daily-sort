@@ -21,7 +21,7 @@ Float32List pluck(double freq, {double seconds = 0.9}) {
     // The metal tine, left out where it would ring above 9 kHz (harsh on
     // phone speakers).
     final tine = freq * 5.4 > 9000 ? 0.0 : math.sin(2 * math.pi * freq * 5.4 * t) * 0.08 * math.exp(-t * 28);
-    out[i] = (0.42 * attack * (body + bell + tine)).toDouble();
+    out[i] = 0.42 * attack * (body + bell + tine);
   }
   return out;
 }
@@ -70,7 +70,7 @@ Float32List synthClink(double freq) {
       if (freq * partials[p] > 9000) continue;
       v += amps[p] * math.sin(2 * math.pi * freq * partials[p] * t) * math.exp(-t * (14 + p * 9));
     }
-    out[i] = (0.22 * v * (t < 0.002 ? t / 0.002 : 1)).toDouble();
+    out[i] = 0.22 * v * (t < 0.002 ? t / 0.002 : 1);
   }
   return out;
 }

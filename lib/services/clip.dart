@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../game/board.dart';
 import '../ui/share_cards.dart';
 import 'background.dart';
+import 'log.dart';
 import 'sound.dart';
 import 'sound/kits.dart';
 import 'sound/synth.dart';
@@ -75,7 +76,9 @@ class SolveClip {
     } catch (_) {
       try {
         await _channel.invokeMethod<void>('cancel');
-      } catch (_) {}
+      } catch (e) {
+        logQuietly('clip', e);
+      }
       return null;
     }
   }

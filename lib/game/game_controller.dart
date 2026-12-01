@@ -342,7 +342,7 @@ class GameController extends ChangeNotifier {
     _saveTimer = null;
     _waiting.remove(this);
     final r = _record;
-    if (r != null && !puzzle.isPractice) storage.saveDay(puzzle.number, r);
+    if (r != null && !puzzle.isPractice) unawaited(storage.saveDay(puzzle.number, r));
   }
 
   @override
@@ -360,10 +360,10 @@ class GameController extends ChangeNotifier {
   void _recordWin() {
     if (tutorial) return;
     if (puzzle.isPractice) {
-      storage.addPracticeSolve();
+      unawaited(storage.addPracticeSolve());
       final s = storage.stats;
       earnedFreeze = s.addUnwindSolve();
-      storage.saveStats(s);
+      unawaited(storage.saveStats(s));
       Analytics.send('Unwind.solved', {'moves': history.length});
       return;
     }
@@ -376,9 +376,9 @@ class GameController extends ChangeNotifier {
       ..par = puzzle.par
       ..attempts = attempts
       ..moves = List.of(history);
-    storage.saveDay(puzzle.number, r);
+    unawaited(storage.saveDay(puzzle.number, r));
     // The painting, for the gallery.
-    storage.setArt(puzzle.number, encodeArt(puzzle.start.tubeCount, pours));
+    unawaited(storage.setArt(puzzle.number, encodeArt(puzzle.start.tubeCount, pours)));
     if (archive) {
       Analytics.send('Archive.solved', {'puzzle': puzzle.number, 'stars': starsFor(history.length, puzzle.par)});
       return;
@@ -390,9 +390,9 @@ class GameController extends ChangeNotifier {
     streakAfter = s.streak;
     final st = starsFor(history.length, puzzle.par);
     s.stars[st] = (s.stars[st] ?? 0) + 1;
-    storage.saveStats(s);
+    unawaited(storage.saveStats(s));
     final now = DateTime.now();
-    storage.addPlayMinute(now.hour * 60 + now.minute);
+    unawaited(storage.addPlayMinute(now.hour * 60 + now.minute));
     Analytics.send('Daily.solved', {
       'puzzle': puzzle.number,
       'stars': st,

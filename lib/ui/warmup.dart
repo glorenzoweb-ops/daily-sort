@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../services/log.dart';
 import 'palette.dart';
 
 /// Draws one of every kind of effect the game uses into a tiny hidden image,
@@ -128,7 +129,9 @@ void warmUpText() {
     final pic = rec.endRecording();
     pic.toImageSync(512, 512).dispose();
     pic.dispose();
-  } catch (_) {}
+  } catch (e) {
+    logQuietly('warmup', e);
+  }
 }
 
 /// Starts loading every bundled font weight (they otherwise load the first
@@ -140,5 +143,7 @@ Future<void> preloadFonts() async {
     }
     GoogleFonts.fredoka(fontWeight: FontWeight.w700);
     await GoogleFonts.pendingFonts().timeout(const Duration(seconds: 2));
-  } catch (_) {}
+  } catch (e) {
+    logQuietly('warmup', e);
+  }
 }

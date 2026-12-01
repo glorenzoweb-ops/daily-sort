@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -216,7 +217,7 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
     // One tap per landing: the strongest thing that happened.
     PerfLog.time('haptic (send)', () {
       if (p.won) {
-        Haptics.win();
+        unawaited(Haptics.win());
       } else if (p.completedTube) {
         Haptics.tubeComplete();
       } else {
@@ -362,7 +363,7 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
       case Ignored():
         return;
     }
-    SemanticsService.sendAnnouncement(View.of(context), msg, Directionality.of(context));
+    unawaited(SemanticsService.sendAnnouncement(View.of(context), msg, Directionality.of(context)));
   }
 
   /// What a screen reader says for tube [i].

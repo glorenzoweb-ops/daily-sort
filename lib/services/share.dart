@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../game/daily.dart';
-import 'storage.dart';
 import '../ui/palette.dart';
+import 'storage.dart';
 
 /// Public URL of the web build. Change after you pick a custom domain.
 const String shareUrl = 'https://glorenzoweb-ops.github.io/daily-sort/';
@@ -137,7 +137,6 @@ Future<ShareOutcome> shareImage(Uint8List png, String fileName, String text) asy
         fileNameOverrides: [fileName],
         text: text,
         mailToFallbackEnabled: false,
-        downloadFallbackEnabled: true,
       ),
     );
     return ShareOutcome.shared;

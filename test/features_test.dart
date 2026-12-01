@@ -134,7 +134,7 @@ void main() {
   test('history counts first tries and hint-free solves, and keeps par', () async {
     SharedPreferences.setMockInitialValues({});
     final storage = await Storage.open();
-    await storage.saveDay(1, DayRecord(solved: true, solvedMoves: 10, attempts: 1, par: 9));
+    await storage.saveDay(1, DayRecord(solved: true, solvedMoves: 10, par: 9));
     await storage.saveDay(2, DayRecord(solved: true, solvedMoves: 12, attempts: 3, par: 12));
     await storage.saveDay(3, DayRecord(attempts: 2));
     await storage.addHint(2);

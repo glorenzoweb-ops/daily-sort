@@ -75,7 +75,7 @@ void main() {
         [],
       ],
       2,
-      rules: const Rules(pickyTube: 2, pickyColor: 0),
+      rules: const Rules(pickyTube: 2),
     );
     expect(b.canPour(0, 2), isFalse); // top is 1
     expect(b.canPour(1, 2), isTrue); // top is 0

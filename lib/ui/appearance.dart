@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:material_ui/material_ui.dart';
@@ -47,13 +48,13 @@ class Appearance extends ChangeNotifier {
 
   void setReduceMotion(bool v) {
     reduceMotionChoice = v;
-    storage.setReduceMotion(v);
+    unawaited(storage.setReduceMotion(v));
     _apply();
   }
 
   void setBallTheme(String id) {
     ballTheme = id;
-    storage.setBallTheme(id);
+    unawaited(storage.setBallTheme(id));
     _apply();
   }
 
@@ -69,19 +70,19 @@ class Appearance extends ChangeNotifier {
 
   void setChoice(ThemeChoice c) {
     choice = c;
-    storage.setTheme(c.name);
+    unawaited(storage.setTheme(c.name));
     _apply();
   }
 
   void setTrueBlack(bool v) {
     trueBlack = v;
-    storage.setTrueBlack(v);
+    unawaited(storage.setTrueBlack(v));
     _apply();
   }
 
   void setColorblind(bool v) {
     colorblind = v;
-    storage.setColorblind(v);
+    unawaited(storage.setColorblind(v));
     _apply();
   }
 
