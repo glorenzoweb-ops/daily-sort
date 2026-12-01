@@ -6,7 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import '../log.dart';
 
 /// Bump when any synth changes, so phones rebuild the sounds.
-const _version = 3;
+const _version = 4;
 
 Directory? _dir;
 

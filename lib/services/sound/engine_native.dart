@@ -16,6 +16,7 @@ class _NativeEngine implements NoteEngine {
   final _soloud = SoLoud.instance;
   final List<AudioSource> _notes = [];
   final Map<String, (AudioSource, SoundHandle)> _loops = {};
+  final Map<String, double> _loopStart = {};
   int _loopCount = 0;
   final Map<int, int> _lastPlay = {};
 
@@ -80,12 +81,22 @@ class _NativeEngine implements NoteEngine {
     final source = await _soloud.loadMem('loop${_loopCount++}.wav', toWav(samples, rate: rate));
     // Fade in, so a loop never starts with a click.
     final handle = _soloud.play(source, volume: 0, looping: true);
+    _loopStart[channel] = now;
     _soloud.fadeVolume(handle, volume, const Duration(milliseconds: 1500));
     _loops[channel] = (source, handle);
   }
 
+  /// Engine time is where mixing has got to; a sound played now starts
+  /// with the next buffer.
+  @override
+  double get now => _soloud.isInitialized ? (_soloud.getEngineTime() + _bufferTime).inMicroseconds / 1e6 : 0;
+
+  @override
+  double? loopStartedAt(String channel) => _loopStart[channel];
+
   @override
   void stopLoop(String channel) {
+    _loopStart.remove(channel);
     final loop = _loops.remove(channel);
     if (loop == null) return;
     final (source, handle) = loop;

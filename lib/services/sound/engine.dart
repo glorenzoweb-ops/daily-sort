@@ -16,6 +16,13 @@ abstract class NoteEngine {
   Future<void> playLoop(String channel, Float32List samples, int rate, double volume);
   void stopLoop(String channel);
 
+  /// The audio clock, in seconds: when a sound played now would start.
+  /// Music keeps its beat on this clock, not on the UI thread's timers.
+  double get now;
+
+  /// When the loop on [channel] started, on the audio clock ([now]).
+  double? loopStartedAt(String channel);
+
   /// Glides a looping channel to [volume] over [seconds].
   void setLoopVolume(String channel, double volume, {double seconds = 2.5});
 }

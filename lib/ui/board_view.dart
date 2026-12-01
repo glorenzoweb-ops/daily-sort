@@ -10,6 +10,7 @@ import '../game/board.dart';
 import '../game/game_controller.dart';
 import '../services/feedback.dart';
 import '../services/sound.dart';
+import '../services/sound/music.dart' show breathAt;
 import 'ambient_clock.dart';
 import 'motion.dart';
 import 'outfits.dart';
@@ -230,9 +231,8 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
     _splash(p.move.to, p.color, p.before.tubes[p.move.to].length + p.count - 1);
     _wake();
     if (p.completedTube) {
+      // The chord, then the cork's pop as it lands (both on the audio clock).
       PerfLog.time('sound: tube done', () => Sounds.tubeComplete(p.color, pan: _panOf(p.move.to)));
-      final pan = _panOf(p.move.to);
-      Future<void>.delayed(const Duration(milliseconds: 520), () => Sounds.pop(pan: pan));
       _glowTube = p.move.to;
       _glow.forward(from: 0);
       PerfLog.time('board: confetti', () => _burst(p.move.to, p.color));
@@ -461,6 +461,7 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
                             : (game.status == GameStatus.won ? 1.0 : 0.0),
                         won: game.status == GameStatus.won && _pending == null,
                         time: _time.value,
+                        breathTime: Sounds.musicTime ?? _time.value,
                         landAt: _landAt,
                         sparks: _sparks,
                         shakeAt: _shakeAt,

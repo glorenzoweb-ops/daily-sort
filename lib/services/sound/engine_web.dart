@@ -21,6 +21,7 @@ class _WebEngine implements NoteEngine {
   web.AudioContext? _ctx;
   final List<web.AudioBuffer> _buffers = [];
   final Map<String, _Loop> _loops = {};
+  final Map<String, double> _loopStart = {};
 
   @override
   Future<void> load(List<Float32List> notes) async {
@@ -91,11 +92,19 @@ class _WebEngine implements NoteEngine {
     src.connect(gain);
     gain.connect(_out ?? ctx.destination);
     src.start();
+    _loopStart[channel] = ctx.currentTime;
     _loops[channel] = _Loop(src, gain);
   }
 
   @override
+  double get now => _ctx?.currentTime ?? 0;
+
+  @override
+  double? loopStartedAt(String channel) => _loopStart[channel];
+
+  @override
   void stopLoop(String channel) {
+    _loopStart.remove(channel);
     final l = _loops.remove(channel);
     final ctx = _ctx;
     if (l == null || ctx == null) return;
