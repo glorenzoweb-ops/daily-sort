@@ -44,10 +44,18 @@
   <title>Daily Sort: one color puzzle a day</title>
   <meta name="theme-color" content="#FFF7EA" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0E1024" media="(prefers-color-scheme: dark)">
-  <meta property="og:title" content="Daily Sort">
-  <meta property="og:description" content="One color-sort puzzle a day, same for everyone. Can you hit par?">
-  <meta property="og:image" content="icons/Icon-512.png">
-  <meta name="twitter:card" content="summary">
+  <!-- The card WhatsApp, iMessage and others show under a shared link.
+       Chat apps need absolute URLs. web/og.png is made by tool/share_previews. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Daily Sort">
+  <meta property="og:title" content="Daily Sort: can you beat me?">
+  <meta property="og:description" content="One color puzzle a day, the same for everyone.">
+  <meta property="og:url" content="https://glorenzoweb-ops.github.io/daily-sort/">
+  <meta property="og:image" content="https://glorenzoweb-ops.github.io/daily-sort/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Daily Sort: a painting made by a solve, on an evening sky">
+  <meta name="twitter:card" content="summary_large_image">
   <style>
     html, body { margin: 0; background: #FFF7EA; }
     #splash { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
