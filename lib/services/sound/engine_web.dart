@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:web/web.dart' as web;
 
+import '../log.dart';
 import 'engine.dart';
 import 'synth.dart';
 
@@ -94,7 +95,9 @@ class _WebEngine implements NoteEngine {
       l.gain.gain.setValueAtTime(l.gain.gain.value, now);
       l.gain.gain.linearRampToValueAtTime(0, now + 0.6);
       l.src.stop(now + 0.65);
-    } catch (_) {}
+    } catch (e) {
+      logQuietly('engine_web', e);
+    }
   }
 
   @override

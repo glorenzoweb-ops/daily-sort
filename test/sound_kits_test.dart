@@ -50,7 +50,7 @@ void main() {
   });
 
   test('the solve song uses the theme instrument', () {
-    final candy = SolveClip.songPcm([0, 3, 5], kit: SoundKit.candy);
+    final candy = SolveClip.songPcm([0, 3, 5]);
     final harp = SolveClip.songPcm([0, 3, 5], kit: SoundKit.jewel);
     expect(harp.length, candy.length);
     expect(harp, isNot(equals(candy)));

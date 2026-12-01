@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../game/daily.dart';
 import '../game/game_controller.dart';
 import '../services/gallery.dart';
+import '../services/log.dart';
 import '../services/premium.dart';
 import '../services/storage.dart';
 import 'gallery.dart';
@@ -48,7 +51,7 @@ class _ArchiveSheetState extends State<ArchiveSheet> {
       final p = widget.gallery.saved(n);
       if (p != null) _paintings[n] = p;
     }
-    _paintMissing();
+    unawaited(_paintMissing());
   }
 
   /// Solves from before paintings were saved are painted again from their
@@ -60,7 +63,9 @@ class _ArchiveSheetState extends State<ArchiveSheet> {
         final p = await widget.gallery.load(n);
         if (!mounted) return;
         if (p != null) setState(() => _paintings[n] = p);
-      } catch (_) {}
+      } catch (e) {
+        logQuietly('archive', e);
+      }
     }
   }
 
@@ -68,16 +73,18 @@ class _ArchiveSheetState extends State<ArchiveSheet> {
     final p = _paintings[n];
     if (p == null) return widget.onPick(n);
     final r = widget.storage.day(n);
-    showCozySheet<void>(
-      context,
-      PaintingSheet(
-        painting: p,
-        moves: r?.solvedMoves,
-        par: r?.par,
-        onOpen: () {
-          Navigator.of(context).pop();
-          widget.onPick(n);
-        },
+    unawaited(
+      showCozySheet<void>(
+        context,
+        PaintingSheet(
+          painting: p,
+          moves: r?.solvedMoves,
+          par: r?.par,
+          onOpen: () {
+            Navigator.of(context).pop();
+            widget.onPick(n);
+          },
+        ),
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../game/daily.dart';
 import '../game/puzzle_cache.dart';
 import 'background.dart';
+import 'log.dart';
 import 'storage.dart';
 
 /// Hands out puzzles without making the player wait: daily puzzles are saved
@@ -42,7 +43,9 @@ class Puzzles {
       try {
         final p = await runInBackground(() => puzzleForDay(day));
         await storage.cachePuzzle(n, encodePuzzle(p), today: today);
-      } catch (_) {}
+      } catch (e) {
+        logQuietly('puzzles', e);
+      }
     }
   }
 

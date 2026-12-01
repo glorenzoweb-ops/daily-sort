@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../game/daily.dart';
@@ -75,7 +77,7 @@ class _AdventSheetState extends State<AdventSheet> {
       return;
     }
     if (!unlocked) {
-      _buy();
+      unawaited(_buy());
       return;
     }
     widget.onPlay(n);

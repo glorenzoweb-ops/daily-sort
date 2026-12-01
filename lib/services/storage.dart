@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../game/board.dart';
+import 'log.dart';
 
 /// Saved progress for one daily puzzle.
 class DayRecord {
@@ -174,7 +175,9 @@ class Storage {
       Map<String, dynamic>? j;
       try {
         j = jsonDecode(raw) as Map<String, dynamic>;
-      } catch (_) {}
+      } catch (e) {
+        logQuietly('storage', e);
+      }
       _days[number] = c = (raw, j);
     }
     final j = c.$2;

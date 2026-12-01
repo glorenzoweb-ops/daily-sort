@@ -212,24 +212,26 @@ mixin _FriendLinks on State<GameScreen> {
 
   void _openFriends() {
     if (Navigator.of(context).canPop()) Navigator.of(context).pop();
-    showCozySheet(
-      context,
-      FriendsSheet(
-        storage: widget.storage,
-        friends: _friends,
-        today: _today,
-        me: _myEntry(),
-        puzzle: _daily?.puzzle,
-        onInvite: _shareToFriends,
-        reactions: _reactions,
-        onReact: _react,
-        groups: _groups,
-        league: _league,
-        onInviteGroup: _inviteGroup,
-        onPasteLink: kIsWeb ? null : _pasteLink,
-      ),
-    ).then((_) {
-      if (mounted) setState(() {});
-    });
+    unawaited(
+      showCozySheet<void>(
+        context,
+        FriendsSheet(
+          storage: widget.storage,
+          friends: _friends,
+          today: _today,
+          me: _myEntry(),
+          puzzle: _daily?.puzzle,
+          onInvite: _shareToFriends,
+          reactions: _reactions,
+          onReact: _react,
+          groups: _groups,
+          league: _league,
+          onInviteGroup: _inviteGroup,
+          onPasteLink: kIsWeb ? null : _pasteLink,
+        ),
+      ).then((_) {
+        if (mounted) setState(() {});
+      }),
+    );
   }
 }

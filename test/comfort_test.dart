@@ -60,8 +60,8 @@ void main() {
       g.flushSave();
       await s.saveDay(1, DayRecord(solved: true, solvedMoves: 9, moves: [m, m, m]));
       final b = Backup.parse(Backup.of(s).encode())!;
-      final day1 = jsonDecode(b.data['day_1'] as String) as Map;
-      final day2 = jsonDecode(b.data['day_2'] as String) as Map;
+      final day1 = jsonDecode(b.data['day_1']! as String) as Map;
+      final day2 = jsonDecode(b.data['day_2']! as String) as Map;
       expect(day1['moves'], isEmpty);
       expect(day2['moves'], hasLength(1));
     });

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../services/feedback.dart';
@@ -333,7 +335,7 @@ String _milestoneLine(int days) => switch (days) {
 
 /// Full-screen celebration when the streak reaches a milestone.
 Future<void> showStreakMilestone(BuildContext context, int days) {
-  Haptics.win();
+  unawaited(Haptics.win());
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,

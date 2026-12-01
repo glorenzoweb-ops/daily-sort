@@ -4,6 +4,7 @@ import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../game/daily.dart';
+import 'log.dart';
 import 'reminder_time.dart';
 import 'storage.dart';
 
@@ -75,7 +76,9 @@ class TrialReminder {
     try {
       await _init();
       await _plugin.cancel(id: _id);
-    } catch (_) {}
+    } catch (e) {
+      logQuietly('reminders_native', e);
+    }
   }
 }
 
@@ -117,7 +120,9 @@ class DailyReminder {
       for (var i = 0; i < _days; i++) {
         await TrialReminder._plugin.cancel(id: _firstId + i);
       }
-    } catch (_) {}
+    } catch (e) {
+      logQuietly('reminders_native', e);
+    }
   }
 
   static Future<void> reschedule(Storage storage, {DateTime? now}) async {

@@ -46,7 +46,7 @@ class BoardState {
   final int movesMade;
 
   BoardState(List<List<int>> tubes, this.capacity, {this.rules = Rules.none, this.movesMade = 0})
-    : tubes = List.unmodifiable(tubes.map((t) => List<int>.unmodifiable(t)));
+    : tubes = List.unmodifiable(tubes.map(List<int>.unmodifiable));
 
   int get tubeCount => tubes.length;
 
@@ -102,7 +102,7 @@ class BoardState {
   BoardState apply(Move m) {
     final n = pourCount(m.from, m.to);
     assert(n > 0, 'illegal move $m');
-    final next = tubes.map((t) => List<int>.of(t)).toList();
+    final next = tubes.map(List<int>.of).toList();
     for (var k = 0; k < n; k++) {
       next[m.to].add(next[m.from].removeLast());
     }

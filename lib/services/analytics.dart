@@ -64,7 +64,7 @@ class Analytics {
       },
     });
     if (_queue.length >= 10) {
-      flush();
+      unawaited(flush());
     } else {
       _timer ??= Timer(const Duration(seconds: 20), flush);
     }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -176,7 +177,7 @@ class SolveArtPlayerState extends State<SolveArtPlayer> with SingleTickerProvide
     super.initState();
     _c.addListener(_onTick);
     _c.addStatusListener((s) {
-      if (s == AnimationStatus.completed) Sounds.win();
+      if (s == AnimationStatus.completed) unawaited(Sounds.win());
     });
     if (widget.autoplay) {
       // Starts once the stars have landed, so their notes don't overlap.

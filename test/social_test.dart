@@ -41,7 +41,7 @@ void main() {
     test('the board ranks by moves, then tries', () {
       final rows = rankDay(const [
         FriendResult(name: 'A', number: 1, moves: 12, attempts: 2),
-        FriendResult(name: 'B', number: 1, moves: 12, attempts: 1),
+        FriendResult(name: 'B', number: 1, moves: 12),
         FriendResult(name: 'C', number: 1, moves: 15),
       ], me: const BoardEntry('Me', 11, 3, 0, isMe: true));
       expect(rows.map((r) => r.name), ['Me', 'B', 'A', 'C']);

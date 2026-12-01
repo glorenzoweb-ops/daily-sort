@@ -15,6 +15,7 @@ import '../services/friends.dart';
 import '../services/gallery.dart';
 import '../services/league.dart';
 import '../services/link.dart';
+import '../services/log.dart';
 import '../services/premium.dart';
 import '../services/puzzles.dart';
 import '../services/reactions.dart';
@@ -103,7 +104,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, _F
   }
 
   void _tutorialDone() {
-    widget.storage.setSeenHowTo();
+    unawaited(widget.storage.setSeenHowTo());
     setState(() => _tutorial = false);
   }
 
@@ -144,7 +145,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, _F
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _loadDaily();
+    unawaited(_loadDaily());
     // Compile the graphics effects once the first screen is up, before the
     // first tube completes.
     WidgetsBinding.instance.addPostFrameCallback(
@@ -171,7 +172,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, _F
     if (state == AppLifecycleState.resumed &&
         _daily != null &&
         puzzleNumberFor(DateTime.now()) != _daily!.puzzle.number) {
-      _loadDaily();
+      unawaited(_loadDaily());
     }
   }
 
@@ -201,7 +202,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, _F
       await Future<void>.delayed(const Duration(milliseconds: 400));
       if (!mounted) return;
       unawaited(widget.storage.setSeenHowTo());
-      await showCozySheet(context, const HowToSheet());
+      await showCozySheet<void>(context, const HowToSheet());
     }
     final joined = _joinedToast;
     if (joined != null) {
@@ -226,18 +227,20 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, _F
 
   void _openArchive() {
     if (Navigator.of(context).canPop()) Navigator.of(context).pop();
-    showCozySheet(
-      context,
-      ArchiveSheet(
-        today: _today,
-        storage: widget.storage,
-        premium: widget.premium,
-        gallery: _gallery,
-        onPick: (n) {
-          Navigator.of(context).pop();
-          _playArchive(n);
-        },
-        onUnlock: _openPaywall,
+    unawaited(
+      showCozySheet<void>(
+        context,
+        ArchiveSheet(
+          today: _today,
+          storage: widget.storage,
+          premium: widget.premium,
+          gallery: _gallery,
+          onPick: (n) {
+            Navigator.of(context).pop();
+            unawaited(_playArchive(n));
+          },
+          onUnlock: _openPaywall,
+        ),
       ),
     );
   }
@@ -320,14 +323,14 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, _F
     if (!unwind && !_inUnwind && _archive != null) _backToToday();
     if (unwind == _inUnwind) return;
     setState(() => _inUnwind = unwind);
-    if (unwind && (_unwind == null || _unwind!.status == GameStatus.won)) _newUnwind();
+    if (unwind && (_unwind == null || _unwind!.status == GameStatus.won)) unawaited(_newUnwind());
   }
 
   /// "Unwind" from the daily result, or "Next puzzle" inside Unwind.
   void _startPractice() {
     if (_inUnwind) {
       if (Navigator.of(context).canPop()) Navigator.of(context).pop();
-      _newUnwind();
+      unawaited(_newUnwind());
     } else {
       _setMode(true);
     }
@@ -335,29 +338,33 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, _F
 
   void _openShop() {
     if (Navigator.of(context).canPop()) Navigator.of(context).pop();
-    showCozySheet(
-      context,
-      ShopSheet(
-        premium: widget.premium,
-        appearance: widget.appearance,
-        onPlus: () => _openPaywall(reopenArchive: false),
-        onAdvent: _openAdvent,
+    unawaited(
+      showCozySheet<void>(
+        context,
+        ShopSheet(
+          premium: widget.premium,
+          appearance: widget.appearance,
+          onPlus: () => _openPaywall(reopenArchive: false),
+          onAdvent: _openAdvent,
+        ),
       ),
     );
   }
 
   void _openAdvent() {
     if (Navigator.of(context).canPop()) Navigator.of(context).pop();
-    showCozySheet(
-      context,
-      AdventSheet(
-        premium: widget.premium,
-        storage: widget.storage,
-        onPlus: () => _openPaywall(reopenArchive: false),
-        onPlay: (n) {
-          Navigator.of(context).pop();
-          _playAdvent(n);
-        },
+    unawaited(
+      showCozySheet<void>(
+        context,
+        AdventSheet(
+          premium: widget.premium,
+          storage: widget.storage,
+          onPlus: () => _openPaywall(reopenArchive: false),
+          onPlay: (n) {
+            Navigator.of(context).pop();
+            unawaited(_playAdvent(n));
+          },
+        ),
       ),
     );
   }
@@ -376,16 +383,18 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, _F
   }
 
   void _openSettings() {
-    showCozySheet(
-      context,
-      SettingsSheet(
-        storage: widget.storage,
-        appearance: widget.appearance,
-        onChanged: () {
-          if (mounted) setState(() {});
-        },
-        onRestored: widget.onRestored,
-        onShop: _openShop,
+    unawaited(
+      showCozySheet<void>(
+        context,
+        SettingsSheet(
+          storage: widget.storage,
+          appearance: widget.appearance,
+          onChanged: () {
+            if (mounted) setState(() {});
+          },
+          onRestored: widget.onRestored,
+          onShop: _openShop,
+        ),
       ),
     );
   }
@@ -393,7 +402,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, _F
   void _onWin() {
     if (!Motion.reduced) _confetti.burst();
     final door = _adventDoor;
-    if (door != null && _inUnwind) widget.storage.addAdventSolved(door);
+    if (door != null && _inUnwind) unawaited(widget.storage.addAdventSolved(door));
     // A calm moment: prepare what comes next.
     if (_inUnwind) {
       _puzzles.prefetchUnwind();
@@ -404,8 +413,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, _F
     final freshDaily = won != null && !won.puzzle.isPractice && !won.archive;
     if (freshDaily) {
       // Today is done: no reminder today, and iCloud gets the new streak.
-      DailyReminder.reschedule(widget.storage);
-      CloudSync.push(widget.storage);
+      unawaited(DailyReminder.reschedule(widget.storage));
+      unawaited(CloudSync.push(widget.storage));
     }
     Future<void>.delayed(const Duration(milliseconds: 700), () async {
       if (!mounted) return;
@@ -438,7 +447,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, _F
           Analytics.send('Review.asked');
           await review.requestReview();
         }
-      } catch (_) {}
+      } catch (e) {
+        logQuietly('game_screen', e);
+      }
       return;
     }
     if (s.stats.solved >= 2 && !s.dailyReminder && !s.offeredReminder) {
@@ -532,13 +543,15 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, _F
   void _openStreak() {
     final d = _daily;
     if (d == null) return;
-    showCozySheet(
-      context,
-      StreakSheet(
-        stats: widget.storage.stats,
-        today: d.puzzle.number,
-        solvedToday: d.status == GameStatus.won,
-        onUnwind: () => _setMode(true),
+    unawaited(
+      showCozySheet<void>(
+        context,
+        StreakSheet(
+          stats: widget.storage.stats,
+          today: d.puzzle.number,
+          solvedToday: d.status == GameStatus.won,
+          onUnwind: () => _setMode(true),
+        ),
       ),
     );
   }
@@ -546,7 +559,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, _F
   Future<void> _openResults({bool statsOnly = false}) async {
     final g = _game;
     if (g == null) return;
-    await showCozySheet(
+    await showCozySheet<void>(
       context,
       ResultSheet(
         game: g,
@@ -622,7 +635,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, _F
             onExtras: _openShop,
             onStats: () => _openResults(statsOnly: _daily?.status != GameStatus.won),
             onSettings: _openSettings,
-            onHowTo: () => showCozySheet(context, const HowToSheet()),
+            onHowTo: () => showCozySheet<void>(context, const HowToSheet()),
             onStreak: _openStreak,
             onAdvent: _openAdvent,
           )
