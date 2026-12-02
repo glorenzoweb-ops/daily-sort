@@ -148,26 +148,34 @@ class Sounds {
       }
 
       const candy = SoundKit.candy;
-      await load([for (final (i, f) in scale.indexed) await _make('note$i', () => candy.note(f))]);
-      await load([for (final (i, f) in candy.landFreqs.indexed) await _make('clink$i', () => candy.land(f))]);
+      await load([for (final (i, f) in scale.indexed) await _make('note$i', candy.note, f)]);
+      await load([for (final (i, f) in candy.landFreqs.indexed) await _make('clink$i', candy.land, f)]);
       _engine = e;
-      await load([await _make('sunrise', synthSunrise)]);
-      await load([await _make('pop', synthPop)]);
-      await load([await _make('bump', synthBump)]);
-      await load([for (final (i, f) in _feltFreqs.indexed) await _make('felt$i', () => synthFelt(f))]);
-      await load([for (var m = 1; m <= _rolls; m++) await _make('roll$m', () => synthRoll(m))]);
-      await load([for (final a in _accented) await _make('accent_${a.name}', () => synthAccent(a)!)]);
+      await load([await _make('sunrise', _call, synthSunrise)]);
+      await load([await _make('pop', _call, synthPop)]);
+      await load([await _make('bump', _call, synthBump)]);
+      await load([for (final (i, f) in _feltFreqs.indexed) await _make('felt$i', synthFelt, f)]);
+      await load([for (var m = 1; m <= _rolls; m++) await _make('roll$m', synthRoll, m)]);
+      await load([for (final a in _accented) await _make('accent_${a.name}', _accentSynth, a)]);
       if (kit != SoundKit.candy) await _loadKit(kit);
       await _prepareAmbience(ambience);
       if (music) await _preparePad();
-    } catch (_) {
-      // Sound is a nice-to-have; never block the game.
+    } catch (e) {
+      // Sound is a nice-to-have; never block the game. But say so: a
+      // silent catch here once hid an app with no sound at all.
+      logQuietly('sound', e);
     }
   }
 
-  /// After the first launch every sound comes from disk.
-  static Future<Float32List> _make(String key, Float32List Function() synth) =>
-      cachedSamples(key, () => runInBackground(synth));
+  /// After the first launch every sound comes from disk. [synth] runs on
+  /// [input] in the background, so it must be a top-level or static
+  /// function or a tear-off, never an inline closure (see [runInBackground]).
+  static Future<Float32List> _make<A>(String key, Float32List Function(A) synth, A input) =>
+      cachedSamples(key, () => runInBackground(synth, input));
+
+  static Float32List _call(Float32List Function() synth) => synth();
+  static Float32List _accentSynth(Ambience a) => synthAccent(a)!;
+  static Future<Float32List> _padInBackground(Object? _) => synthPadAsync();
 
   /// Switches to a marble theme's sounds (loading them the first time).
   static void setKit(SoundKit k) {
@@ -180,8 +188,8 @@ class Sounds {
     if (e == null || _kitBase.containsKey(k)) return;
     try {
       final sounds = [
-        for (final (i, f) in scale.indexed) await _make('${k.name}_note$i', () => k.note(f)),
-        for (final (i, f) in k.landFreqs.indexed) await _make('${k.name}_land$i', () => k.land(f)),
+        for (final (i, f) in scale.indexed) await _make('${k.name}_note$i', k.note, f),
+        for (final (i, f) in k.landFreqs.indexed) await _make('${k.name}_land$i', k.land, f),
       ];
       await e.load(sounds);
       _kitBase[k] = _loaded;
@@ -193,7 +201,7 @@ class Sounds {
 
   static Future<Float32List?> _prepareAmbience(Ambience a) async {
     if (a == Ambience.off) return null;
-    return _loops[a] ??= await cachedSamples('ambience_${a.name}', () => runInBackground(() => synthAmbience(a)));
+    return _loops[a] ??= await cachedSamples('ambience_${a.name}', () => runInBackground(synthAmbience, a));
   }
 
   static Future<Float32List>? _padJob;
@@ -202,7 +210,7 @@ class Sounds {
     if (ready != null) return ready;
     return _pad = await (_padJob ??= cachedSamples(
       'pad',
-      () => hasBackgroundThread ? runInBackground(synthPadAsync) : synthPadAsync(breathe),
+      () => hasBackgroundThread ? runInBackground(_padInBackground, null) : synthPadAsync(breathe),
     ));
   }
 

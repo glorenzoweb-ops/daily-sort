@@ -24,13 +24,13 @@ class Puzzles {
       final p = decodePuzzle(raw, number: n, day: day, spec: specFor(day));
       if (p != null) return p;
     }
-    final p = await runInBackground(() => puzzleForDay(day));
+    final p = await runInBackground(puzzleForDay, day);
     await storage.cachePuzzle(n, encodePuzzle(p));
     return p;
   }
 
   /// A past daily puzzle for the archive (not cached: it's a one-off).
-  Future<DailyPuzzle> archive(int number) => runInBackground(() => puzzleForDay(dayForNumber(number)));
+  Future<DailyPuzzle> archive(int number) => runInBackground(puzzleForDay, dayForNumber(number));
 
   /// Quietly prepares the next [days] daily puzzles, one at a time (call it
   /// at a calm moment). They open instantly, even offline.
@@ -41,7 +41,7 @@ class Puzzles {
       final n = puzzleNumberFor(day);
       if (storage.cachedPuzzle(n) != null) continue;
       try {
-        final p = await runInBackground(() => puzzleForDay(day));
+        final p = await runInBackground(puzzleForDay, day);
         await storage.cachePuzzle(n, encodePuzzle(p), today: today);
       } catch (e) {
         logQuietly('puzzles', e);
@@ -71,6 +71,8 @@ class Puzzles {
 
   Future<DailyPuzzle> _makeUnwind(UnwindLevel level) {
     final seed = _rnd.nextInt(0x7FFFFFFF);
-    return runInBackground(() => practicePuzzle(seed, level: level));
+    return runInBackground(_practice, (seed, level));
   }
+
+  static DailyPuzzle _practice((int, UnwindLevel) a) => practicePuzzle(a.$1, level: a.$2);
 }

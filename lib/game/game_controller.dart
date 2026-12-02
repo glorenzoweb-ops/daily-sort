@@ -74,6 +74,8 @@ List<PourInfo> poursFor(BoardState start, List<Move> moves) {
 /// shortest solution in the moves left ([moveLimit] null: Unwind, up to 40),
 /// or else how many moves to undo before one fits. Pure, so it can run in
 /// the background.
+({Move? move, int undo}) _hintJob((BoardState, List<Move>, int?) a) => computeHint(a.$1, a.$2, a.$3);
+
 ({Move? move, int undo}) computeHint(BoardState start, List<Move> moves, int? moveLimit) {
   final states = <BoardState>[start];
   for (final m in moves) {
@@ -154,7 +156,7 @@ class GameController extends ChangeNotifier {
     if (status != GameStatus.playing) return false;
     final start = puzzle.start, moves = List.of(history);
     final limit = puzzle.isPractice ? null : puzzle.moveLimit;
-    final r = await runInBackground(() => computeHint(start, moves, limit));
+    final r = await runInBackground(_hintJob, (start, moves, limit));
     if (status != GameStatus.playing || history.length != moves.length) return false;
     _applyHint(r);
     return true;
