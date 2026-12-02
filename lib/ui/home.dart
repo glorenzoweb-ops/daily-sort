@@ -102,64 +102,85 @@ class _HomeViewState extends State<HomeView> {
         // Short phones (iPhone SE): tighter gaps, so everything down to the
         // bottom icons fits without scrolling.
         final compact = box.maxHeight < 700;
-        return SingleChildScrollView(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: box.maxHeight),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-              child: Column(
-                // The content sits in the middle; the icons stay at the bottom.
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const SizedBox.shrink(),
-                  Column(
-                    children: [
-                      Text(
-                        greeting(now, widget.storage.myName),
-                        textAlign: TextAlign.center,
-                        style: soft.copyWith(fontSize: 17),
-                      ),
-                      const SizedBox(height: 10),
-                      const SecretTaps(child: DroppingLogo()),
-                      SizedBox(height: compact ? 16 : 26),
-                      _TodayCard(game: d, storage: widget.storage, now: now, onPlay: widget.onPlay),
-                      SizedBox(height: compact ? 12 : 18),
-                      // A brand-new player sees just Play; the flame shows up
-                      // with their first solve.
-                      if (stats.maxStreak > 0 || stats.freezes > 0)
-                        StreakFlame(
-                          streak: stats.currentStreak(today),
-                          litToday: stats.lastSolvedNumber >= today,
-                          freezes: stats.freezes,
-                          onTap: widget.onStreak,
+        // The bottom bar is pinned; only the content above it scrolls (when
+        // a short phone needs it), centered in the space that's left.
+        return Padding(
+          padding: EdgeInsets.fromLTRB(20, compact ? 8 : 16, 20, compact ? 4 : 8),
+          child: Column(
+            children: [
+              Expanded(
+                // If a short phone has to scroll, the content fades out
+                // before the bar instead of being cut by it.
+                child: ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (r) => const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.white, Colors.white, Color(0x00FFFFFF)],
+                    stops: [0, 0.96, 1],
+                  ).createShader(r),
+                  child: LayoutBuilder(
+                    builder: (context, inner) => SingleChildScrollView(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: inner.maxHeight),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              greeting(now, widget.storage.myName),
+                              textAlign: TextAlign.center,
+                              style: soft.copyWith(fontSize: 17),
+                            ),
+                            const SizedBox(height: 10),
+                            const SecretTaps(child: DroppingLogo()),
+                            SizedBox(height: compact ? 8 : 26),
+                            _TodayCard(game: d, storage: widget.storage, now: now, onPlay: widget.onPlay),
+                            SizedBox(height: compact ? 10 : 18),
+                            // A brand-new player sees just Play; the flame shows up
+                            // with their first solve.
+                            if (stats.maxStreak > 0 || stats.freezes > 0)
+                              StreakFlame(
+                                streak: stats.currentStreak(today),
+                                litToday: stats.lastSolvedNumber >= today,
+                                freezes: stats.freezes,
+                                onTap: widget.onStreak,
+                              ),
+                            const SizedBox(height: 10),
+                            WeekDots(storage: widget.storage, today: today, now: now),
+                            SizedBox(height: compact ? 10 : 22),
+                            _DoorCard.unwind(
+                              solved: widget.storage.practiceSolved,
+                              compact: compact,
+                              onTap: widget.onUnwind,
+                            ),
+                            if (widget.onAdvent case final open? when adventSeason(now)) ...[
+                              SizedBox(height: compact ? 8 : 10),
+                              _DoorCard.advent(compact: compact, onTap: open),
+                            ],
+                            if (_yesterday(widget.storage, today) case final y?) ...[
+                              const SizedBox(height: 14),
+                              Text(y, textAlign: TextAlign.center, style: soft.copyWith(fontSize: 14)),
+                            ],
+                            SizedBox(height: compact ? 8 : 16),
+                          ],
                         ),
-                      const SizedBox(height: 10),
-                      WeekDots(storage: widget.storage, today: today, now: now),
-                      SizedBox(height: compact ? 14 : 22),
-                      _DoorCard.unwind(solved: widget.storage.practiceSolved, compact: compact, onTap: widget.onUnwind),
-                      if (widget.onAdvent case final open? when adventSeason(now)) ...[
-                        SizedBox(height: compact ? 8 : 10),
-                        _DoorCard.advent(compact: compact, onTap: open),
-                      ],
-                      if (_yesterday(widget.storage, today) case final y?) ...[
-                        const SizedBox(height: 14),
-                        Text(y, textAlign: TextAlign.center, style: soft.copyWith(fontSize: 14)),
-                      ],
-                      const SizedBox(height: 16),
-                    ],
+                      ),
+                    ),
                   ),
-                  _BottomIcons(
-                    items: [
-                      (Icons.brush_rounded, 'My puzzles', widget.onArchive),
-                      (Icons.palette_rounded, 'Extras', widget.onExtras),
-                      (Icons.bar_chart_rounded, 'Stats', widget.onStats),
-                      (Icons.help_outline_rounded, 'How to', widget.onHowTo),
-                      (Icons.tune_rounded, 'Settings', widget.onSettings),
-                    ],
-                  ),
+                ),
+              ),
+              SizedBox(height: compact ? 6 : 10),
+              _BottomIcons(
+                compact: compact,
+                items: [
+                  (Icons.brush_rounded, 'My puzzles', widget.onArchive),
+                  (Icons.palette_rounded, 'Extras', widget.onExtras),
+                  (Icons.bar_chart_rounded, 'Stats', widget.onStats),
+                  (Icons.help_outline_rounded, 'How to', widget.onHowTo),
+                  (Icons.tune_rounded, 'Settings', widget.onSettings),
                 ],
               ),
-            ),
+            ],
           ),
         );
       },
@@ -196,7 +217,7 @@ class _TodayCard extends StatelessWidget {
       status = 'Same puzzle for everyone today';
     }
     return Container(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
       decoration: BoxDecoration(
         color: Palette.card.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(28),
@@ -223,7 +244,7 @@ class _TodayCard extends StatelessWidget {
           if (g?.status == GameStatus.won) ...[const SizedBox(height: 10), StarRow(count: g!.stars, size: 22)],
           const SizedBox(height: 10),
           Text(status, textAlign: TextAlign.center, style: soft),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           BigButton(
             label: label,
             icon: g?.status == GameStatus.won ? Icons.auto_awesome_rounded : Icons.play_arrow_rounded,
@@ -246,58 +267,68 @@ class WeekDots extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final weekday = now.weekday; // 1 = Monday
+    // On a soft surface of its own, so the sky's snow and stars pass behind
+    // the letters instead of between them.
     return Semantics(
       container: true,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          for (var i = 0; i < 7; i++)
-            Builder(
-              builder: (_) {
-                final n = today - (weekday - 1) + i;
-                final isToday = i == weekday - 1;
-                final future = i > weekday - 1;
-                final solved = !future && n >= 1 && (storage.day(n)?.solved ?? false);
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 5),
-                  child: Semantics(
-                    label:
-                        '${weekdayLong[i]}'
-                        '${solved ? ', solved' : (future ? '' : ', not solved')}',
-                    excludeSemantics: true,
-                    child: Column(
-                      children: [
-                        Text(
-                          weekdayLetter[i],
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            color: isToday ? Palette.ink : Palette.inkSoft,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Container(
-                          width: 22,
-                          height: 22,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: solved ? Palette.gold : (future ? Colors.transparent : Palette.card),
-                            border: Border.all(
-                              color: isToday ? Palette.ink : (future ? Palette.line : Palette.tubeStroke),
-                              width: isToday ? 2.5 : 1.5,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(8, 4, 8, 6),
+        decoration: BoxDecoration(
+          color: Palette.card.withValues(alpha: Palette.dark ? 0.55 : 0.6),
+          borderRadius: BorderRadius.circular(Radii.card),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < 7; i++)
+              Builder(
+                builder: (_) {
+                  final n = today - (weekday - 1) + i;
+                  final isToday = i == weekday - 1;
+                  final future = i > weekday - 1;
+                  final solved = !future && n >= 1 && (storage.day(n)?.solved ?? false);
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    child: Semantics(
+                      label:
+                          '${weekdayLong[i]}'
+                          '${solved ? ', solved' : (future ? '' : ', not solved')}',
+                      excludeSemantics: true,
+                      child: Column(
+                        children: [
+                          Text(
+                            weekdayLetter[i],
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              color: isToday ? Palette.ink : Palette.inkSoft,
                             ),
                           ),
-                          child: solved
-                              ? const Icon(Icons.check_rounded, size: 14, color: Palette.navy)
-                              : const SizedBox.shrink(),
-                        ),
-                      ],
+                          const SizedBox(height: 4),
+                          Container(
+                            width: 22,
+                            height: 22,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: solved ? Palette.gold : (future ? Colors.transparent : Palette.card),
+                              border: Border.all(
+                                color: isToday ? Palette.ink : Palette.inkSoft.withValues(alpha: future ? 0.5 : 0.8),
+                                width: isToday ? 2.5 : 1.5,
+                              ),
+                            ),
+                            child: solved
+                                ? const Icon(Icons.check_rounded, size: 14, color: Palette.navy)
+                                : const SizedBox.shrink(),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                );
-              },
-            ),
-        ],
+                  );
+                },
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -305,41 +336,54 @@ class WeekDots extends StatelessWidget {
 
 class _BottomIcons extends StatelessWidget {
   final List<(IconData, String, VoidCallback)> items;
-  const _BottomIcons({required this.items});
+  final bool compact;
+  const _BottomIcons({required this.items, this.compact = false});
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-    children: [
-      for (final (icon, label, onTap) in items)
-        Expanded(
-          child: Squish(
-            pressedScale: 0.85,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(Radii.medium),
-              onTap: onTap,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(icon, size: 26, color: Palette.ink),
-                    const SizedBox(height: 3),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Palette.inkSoft),
+  Widget build(BuildContext context) => Container(
+    // A soft floating bar, so the icons sit on a surface of their own
+    // instead of straight on the hills.
+    margin: EdgeInsets.fromLTRB(4, 0, 4, compact ? 4 : 10),
+    padding: EdgeInsets.symmetric(vertical: compact ? 2 : 4),
+    decoration: BoxDecoration(
+      color: Palette.card.withValues(alpha: Palette.dark ? 0.72 : 0.78),
+      borderRadius: BorderRadius.circular(Radii.card),
+      border: Border.all(color: Palette.line),
+      boxShadow: const [BoxShadow(color: Color(0x14241A10), blurRadius: 16, offset: Offset(0, 4))],
+    ),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        for (final (icon, label, onTap) in items)
+          Expanded(
+            child: Squish(
+              pressedScale: 0.85,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(Radii.medium),
+                onTap: onTap,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(icon, size: 26, color: Palette.ink),
+                      const SizedBox(height: 3),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Palette.inkSoft),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-    ],
+      ],
+    ),
   );
 }
 

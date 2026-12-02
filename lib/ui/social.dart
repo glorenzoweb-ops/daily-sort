@@ -186,7 +186,7 @@ class BoardRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: e.isMe ? Palette.picked : Palette.card,
         borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(color: e.isMe ? Palette.gold : Palette.line, width: 1.5),
+        border: Border.all(color: e.isMe ? Palette.goldEdge : Palette.line, width: 1.5),
       ),
       child: Row(
         children: [
@@ -521,11 +521,17 @@ class _FriendsSheetState extends State<FriendsSheet> {
                   isDense: true,
                   counterText: '',
                   hintText: 'So friends know it\'s you',
+                  hintStyle: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Palette.inkSoft),
                   filled: true,
                   fillColor: Palette.background,
+                  // A hairline edge, so the field reads as a field on any surface.
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(Radii.medium),
+                    borderSide: BorderSide(color: Palette.line, width: 1.5),
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(Radii.medium),
-                    borderSide: BorderSide.none,
+                    borderSide: BorderSide(color: Palette.goldEdge, width: 1.5),
                   ),
                 ),
                 onChanged: (v) {
@@ -669,7 +675,7 @@ class _ReactButton extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: sent == null ? Palette.panel : Palette.picked,
-        border: Border.all(color: sent == null ? Palette.line : Palette.gold, width: 1.5),
+        border: Border.all(color: sent == null ? Palette.line : Palette.goldEdge, width: 1.5),
       ),
       child: sent == null
           ? Icon(Icons.add_reaction_outlined, size: 19, color: Palette.inkSoft)

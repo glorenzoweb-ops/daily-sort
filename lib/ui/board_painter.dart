@@ -319,6 +319,14 @@ class _BoardPainter extends CustomPainter {
       final gy = top.top + top.height * (0.3 + k * 0.22);
       canvas.drawLine(Offset(left + 10 + k * 23, gy), Offset(right - 14 - k * 31, gy), grain);
     }
+    // A bevel: light catches the front edge of the top board.
+    canvas.drawLine(
+      Offset(left + h * 0.4, top.bottom - 1.2),
+      Offset(right - h * 0.4, top.bottom - 1.2),
+      Paint()
+        ..strokeWidth = 1.2
+        ..color = Colors.white.withValues(alpha: Palette.dark ? 0.16 : 0.45),
+    );
     // Contact shadows.
     for (var i = 0; i < L.tubes; i++) {
       final c = Offset(L.cx(i), y + h * 0.05);
@@ -401,7 +409,7 @@ class _BoardPainter extends CustomPainter {
     final inhaling = time % 10 < 4;
     final label = inhaling ? 'breathe in' : 'breathe out';
     final edge = inhaling ? (time % 10) / 4 : ((time % 10) - 4) / 6;
-    final alpha = math.sin(edge * math.pi).clamp(0.0, 1.0) * 0.55;
+    final alpha = (Palette.dark ? 0.9 : 0.65) + math.sin(edge * math.pi).clamp(0.0, 1.0) * (Palette.dark ? 0.1 : 0.35);
     final tp = TextPainter(
       text: TextSpan(
         text: label,

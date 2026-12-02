@@ -12,7 +12,13 @@ import 'styles.dart';
 
 const _flameTop = Color(0xFFFFC23F);
 const _flameBottom = Color(0xFFFF6A3D);
-const _ice = Color(0xFF5AB8F0);
+
+/// Freeze blue: deeper by day so icons and the white badge text pass AA on
+/// light surfaces, the original sky blue at night.
+Color get _ice => Palette.dark ? const Color(0xFF5AB8F0) : const Color(0xFF2272A8);
+
+/// Text on the freeze blue.
+Color get _iceInk => Palette.dark ? Palette.navy : Colors.white;
 
 /// The icy card around streak freezes, by day and by night.
 Color get _iceCard =>
@@ -148,10 +154,10 @@ class _StreakFlameState extends State<StreakFlame> with SingleTickerProviderStat
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.ac_unit_rounded, size: 11, color: Colors.white),
+                          Icon(Icons.ac_unit_rounded, size: 11, color: _iceInk),
                           Text(
                             '${widget.freezes}',
-                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Colors.white),
+                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: _iceInk),
                           ),
                         ],
                       ),
@@ -229,7 +235,12 @@ class FreezeProgress extends StatelessWidget {
                     width: 12,
                     height: 12,
                     margin: const EdgeInsets.symmetric(horizontal: 2.5),
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: i < stats.freezeProgress ? _ice : _iceDot),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: i < stats.freezeProgress ? _ice : _iceDot,
+                      // Empty pips keep a clear ring, so the count reads at a glance.
+                      border: Border.all(color: _ice.withValues(alpha: 0.7), width: 1.5),
+                    ),
                   ),
               ],
             ],
@@ -298,7 +309,7 @@ class StreakSheet extends StatelessWidget {
             height: 52,
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF2EA383),
+                backgroundColor: const Color(0xFF1E7F60),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
                 textStyle: Palette.body(size: 16, weight: FontWeight.w900),
@@ -417,7 +428,8 @@ class _MilestoneState extends State<_Milestone> with SingleTickerProviderStateMi
                   child: FilledButton(
                     style: FilledButton.styleFrom(
                       backgroundColor: const Color(0xFFFF7A3D),
-                      foregroundColor: Colors.white,
+                      // Navy on the flame orange: 5.9:1 (white was 2.6:1).
+                      foregroundColor: Palette.navy,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
                       textStyle: Palette.body(size: 17, weight: FontWeight.w900),
                     ),

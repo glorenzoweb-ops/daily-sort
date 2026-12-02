@@ -213,6 +213,9 @@ class SkyPainter extends CustomPainter {
         final p = Offset(rnd.nextDouble() * w, rnd.nextDouble() * H * 0.42);
         final tw = 0.5 + 0.5 * math.sin(t * (0.6 + rnd.nextDouble()) + i);
         final s = 0.8 + rnd.nextDouble() * 1.6;
+        // Keep the title and the line under it clear: no star sits on text.
+        // The top bar's icons stay clear too.
+        if (p.dy < H * 0.24 && (p.dx - w / 2).abs() < w * 0.36 || p.dy < H * 0.085) continue;
         final a = nightA * (0.35 + 0.65 * tw);
         final half = 12 * s * (1.2 + 0.4 * tw) / 4.5 * 1.05;
         paint.color = Colors.white.withValues(alpha: a.clamp(0.0, 1.0));
@@ -274,9 +277,15 @@ class SkyPainter extends CustomPainter {
       final x = (bx * w + math.sin(t * 0.6 + ph) * (winter ? 14 : 30)) % w;
       final c = Offset(x, y);
       if (winter) {
-        paint.color = const Color(0x338090B0);
+        // Flakes melt away over the bottom bar, so they never sit on labels,
+        // and they only show up below the title block in the middle, so no
+        // flake ever crosses the title or the line under it.
+        final inTitle = (x - w / 2).abs() < w * 0.38 ? ((y - H * 0.2) / (H * 0.06)).clamp(0.0, 1.0) : 1.0;
+        final melt = ((H - y) / (H * 0.16)).clamp(0.0, 1.0) * inTitle;
+        if (melt <= 0) continue;
+        paint.color = const Color(0x338090B0).withValues(alpha: 0.2 * melt);
         canvas.drawCircle(c, 3.2 * size0 + 0.6, paint);
-        paint.color = Colors.white.withValues(alpha: 0.9);
+        paint.color = Colors.white.withValues(alpha: (Palette.dark ? 0.5 : 0.8) * melt);
         canvas.drawCircle(c, 3.2 * size0, paint);
         continue;
       }

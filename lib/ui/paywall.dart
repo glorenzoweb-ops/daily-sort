@@ -126,7 +126,7 @@ class _PaywallSheetState extends State<PaywallSheet> {
                         decoration: BoxDecoration(
                           color: Palette.card,
                           borderRadius: BorderRadius.circular(Radii.medium),
-                          border: Border.all(color: Palette.gold, width: 1.5),
+                          border: Border.all(color: Palette.goldEdge, width: 1.5),
                           boxShadow: const [BoxShadow(color: Color(0x33241A10), blurRadius: 8, offset: Offset(0, 3))],
                         ),
                         child: Column(
@@ -254,7 +254,7 @@ class _PlanCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: selected ? Palette.picked : Palette.card,
               borderRadius: BorderRadius.circular(Radii.card),
-              border: Border.all(color: selected ? Palette.gold : Palette.line, width: selected ? 2.5 : 1.5),
+              border: Border.all(color: selected ? Palette.goldEdge : Palette.line, width: selected ? 2.5 : 1.5),
             ),
             child: Column(
               children: [

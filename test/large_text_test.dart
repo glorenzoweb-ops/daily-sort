@@ -38,7 +38,9 @@ void main() {
       await tester.tap(find.text(name).last);
       await settle(tester);
       expect(tester.takeException(), isNull, reason: name);
-      await tester.tapAt(const Offset(187, 20)); // the dimmed area closes it
+      // Tall sheets reach the top at this text size, so close it like the
+      // system back gesture does.
+      await tester.binding.handlePopRoute();
       await settle(tester);
     }
 

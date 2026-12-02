@@ -436,7 +436,7 @@ class _AmbienceTile extends StatelessWidget {
       color: selected ? Palette.picked : Palette.panel,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Radii.card),
-        side: BorderSide(color: selected ? Palette.gold : Palette.line, width: 2),
+        side: BorderSide(color: selected ? Palette.goldEdge : Palette.line, width: 2),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(Radii.card),
@@ -470,7 +470,7 @@ class _ThemePicker extends StatelessWidget {
             color: on ? Palette.picked : Palette.panel,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(Radii.medium),
-              side: BorderSide(color: on ? Palette.gold : Palette.line, width: 2),
+              side: BorderSide(color: on ? Palette.goldEdge : Palette.line, width: 2),
             ),
             child: InkWell(
               borderRadius: BorderRadius.circular(Radii.medium),

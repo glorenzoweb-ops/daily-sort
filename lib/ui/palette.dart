@@ -38,7 +38,13 @@ class Palette {
       ? const Color(0xFF15172A)
       : const Color(0xFFFFF7EA);
   static Color get ink => dark ? const Color(0xFFF4EFE6) : navy;
-  static Color get inkSoft => dark ? const Color(0xFFA9A3BC) : const Color(0xFF8A8070);
+
+  /// "Solved" text and ticks: AA on cards in both modes.
+  static Color get solvedGreen => dark ? const Color(0xFF43DAB0) : const Color(0xFF177A60);
+
+  /// The outline of gold marks (solved days), at least 3:1 on cards.
+  static Color get goldEdge => dark ? const Color(0xFFE8B23A) : const Color(0xFFB07A12);
+  static Color get inkSoft => dark ? const Color(0xFFA9A3BC) : const Color(0xFF574E42);
 
   /// Cards, buttons and sheets.
   static Color get card => _oled
