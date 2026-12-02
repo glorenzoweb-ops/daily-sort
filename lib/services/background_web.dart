@@ -2,9 +2,9 @@ import 'dart:async';
 
 const bool hasBackgroundThread = false;
 
-Future<T> runInBackground<T>(FutureOr<T> Function() work) async {
+Future<T> runInBackground<A, T>(FutureOr<T> Function(A) work, A input) async {
   await breathe();
-  return await work();
+  return await work(input);
 }
 
 /// Yields so the browser can paint a frame before the next chunk of work.

@@ -371,7 +371,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, _F
 
   /// Plays advent door [n] in Unwind: no move limit.
   Future<void> _playAdvent(int n) async {
-    final puzzle = await runInBackground(() => adventPuzzle(n));
+    final puzzle = await runInBackground(adventPuzzle, n);
     if (!mounted) return;
     setState(() {
       _home = false;

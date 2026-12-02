@@ -37,7 +37,7 @@ class SolveClip {
     }
     final notes = [for (final p in d.pours) noteIndex(p.color, p.destSlot)];
     final kit = Sounds.kit;
-    final audio = await runInBackground(() => songPcm(notes, kit: kit));
+    final audio = await runInBackground(_song, (notes, kit));
     final total = intro + perMove * path.length + outro;
     final frames = (total * fps).ceil();
     try {
@@ -88,6 +88,8 @@ class SolveClip {
 
   /// The solve song as 16-bit mono PCM: one note per move on the theme's
   /// instrument, then the little win run, timed with the video.
+  static Uint8List _song((List<int>, SoundKit) a) => songPcm(a.$1, kit: a.$2);
+
   static Uint8List songPcm(List<int> notes, {SoundKit kit = SoundKit.candy}) {
     final plucks = <int, Float32List>{};
     Float32List note(int i) => plucks[i] ??= kit.note(scale[i]);
